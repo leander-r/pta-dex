@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { importSinglePokemon } from '../exportUtils.js';
+import { importSinglePokemon, sanitizeImportedInventory, sanitizeImportedCustomSpecies } from '../exportUtils.js';
 
 const validPokemonData = {
     type: 'pta-pokemon',
@@ -85,5 +85,72 @@ describe('importSinglePokemon', () => {
         const data = { type: 'pta-pokemon' };
         const result = importSinglePokemon(data);
         expect(result).toBeNull();
+    });
+});
+
+describe('sanitizeImportedInventory', () => {
+    it('returns an empty array for non-array input', () => {
+        expect(sanitizeImportedInventory(null)).toEqual([]);
+        expect(sanitizeImportedInventory({})).toEqual([]);
+        expect(sanitizeImportedInventory(undefined)).toEqual([]);
+    });
+
+    it('keeps valid items, sanitizing name and clamping quantity', () => {
+        const result = sanitizeImportedInventory([
+            { name: '<script>alert(1)</script>Potion', quantity: 3, type: 'healing' }
+        ]);
+        expect(result).toHaveLength(1);
+        expect(result[0].name).toBe('alert(1)Potion');
+        expect(result[0].quantity).toBe(3);
+    });
+
+    it('drops items with no usable name', () => {
+        const result = sanitizeImportedInventory([{ quantity: 5 }, { name: '' }, null, 'not-an-object']);
+        expect(result).toEqual([]);
+    });
+
+    it('clamps out-of-range or missing quantity to a sane default', () => {
+        const result = sanitizeImportedInventory([{ name: 'Potion', quantity: -5 }, { name: 'Elixir' }]);
+        expect(result[0].quantity).toBe(1);
+        expect(result[1].quantity).toBe(1);
+    });
+
+    it('caps array length to prevent unbounded localStorage growth', () => {
+        const huge = Array.from({ length: 2000 }, (_, i) => ({ name: `Item ${i}`, quantity: 1 }));
+        const result = sanitizeImportedInventory(huge);
+        expect(result.length).toBeLessThanOrEqual(1000);
+    });
+});
+
+describe('sanitizeImportedCustomSpecies', () => {
+    it('returns an empty array for non-array input', () => {
+        expect(sanitizeImportedCustomSpecies(null)).toEqual([]);
+        expect(sanitizeImportedCustomSpecies('nope')).toEqual([]);
+    });
+
+    it('keeps valid entries, sanitizing species name and types', () => {
+        const result = sanitizeImportedCustomSpecies([
+            { species: 'Fakemon<b>', types: ['Fire', 'water', 123], id: 'custom-1' }
+        ]);
+        expect(result).toHaveLength(1);
+        expect(result[0].species).toBe('Fakemon');
+        expect(result[0].types).toEqual(['Fire', 'water', 'Normal']);
+        expect(result[0].isCustom).toBe(true);
+    });
+
+    it('drops entries with no usable species name', () => {
+        const result = sanitizeImportedCustomSpecies([{ types: ['Fire'] }, {}, null]);
+        expect(result).toEqual([]);
+    });
+
+    it('falls back to Normal type when types is missing or empty', () => {
+        const result = sanitizeImportedCustomSpecies([{ species: 'Fakemon' }]);
+        expect(result[0].types).toEqual(['Normal']);
+    });
+
+    it('caps array length', () => {
+        const huge = Array.from({ length: 600 }, (_, i) => ({ species: `Fakemon ${i}` }));
+        const result = sanitizeImportedCustomSpecies(huge);
+        expect(result.length).toBeLessThanOrEqual(500);
     });
 });

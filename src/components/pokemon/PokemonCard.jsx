@@ -225,8 +225,6 @@ const PokemonCard = ({
     const secondaryType = pokemon.types?.[1] || null;
     const primaryColor = getTypeColor(primaryType);
     const secondaryColor = secondaryType ? getTypeColor(secondaryType) : primaryColor;
-    // For backwards compatibility
-    const borderColor = primaryColor;
 
     // Expanded-view header text color, based on primary type only (the header gradient
     // starts there). White-on-everything looked uniform but 13 of 18 type colors are too
@@ -3623,20 +3621,6 @@ const InfoSectionHeader = ({ label, isOpen, onToggle, summary }) => (
         )}
     </button>
 );
-
-const quickBtnStyle = {
-    width: '28px',
-    height: '28px',
-    border: '1px solid var(--border-medium)',
-    borderRadius: '4px',
-    background: 'var(--input-bg)',
-    cursor: 'pointer',
-    fontSize: '12px',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    color: 'var(--text-muted)'
-};
 
 const tileMenuStyle = {
     position: 'absolute',

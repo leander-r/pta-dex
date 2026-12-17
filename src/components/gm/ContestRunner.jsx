@@ -27,7 +27,7 @@ import {
     normalizeKeyword, KEYWORD_DESC, KEYWORD_COLOR,
     rollD4s, rollDiceStr, parsePasteInput,
 } from './contestHelpers.js';
-import { VoltageBar, JudgeCard, StepLabel, KeywordPill } from './ContestRunnerPieces.jsx';
+import { JudgeCard, StepLabel, KeywordPill } from './ContestRunnerPieces.jsx';
 
 // ── Main component ─────────────────────────────────────────────────────────
 

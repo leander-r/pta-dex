@@ -4,7 +4,6 @@
 // Wild encounter composition, stats formula, and Pokémon allying rules.
 
 import { useState } from 'react';
-import toast from '../../utils/toast.js';
 
 const ALLY_ACTIONS = [
     { value: -10, label: 'Attacking a Pokémon' },
@@ -34,7 +33,6 @@ const EncounterGuide = () => {
     const [customLevel, setCustomLevel]   = useState(10);
 
     const wildHp = customHpBase * 3 + customLevel * 3;
-    const wildStatValue = v => v + customLevel;
 
     const allyTier = ALLY_SCALE.find(tier => allyScore >= tier.value) ?? ALLY_SCALE[ALLY_SCALE.length - 1];
 

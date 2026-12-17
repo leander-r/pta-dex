@@ -266,7 +266,7 @@ export const PokemonProvider = ({ children }) => {
 
                 if (historyIdx !== -1) {
                     const restoredMove = newMoveHistory[historyIdx];
-                    const { replacedAtLevel, slotIndex, ...moveToRestore } = restoredMove;
+                    const { replacedAtLevel: _replacedAtLevel, slotIndex: _slotIndex, ...moveToRestore } = restoredMove;
                     newMoves[moveIndex] = moveToRestore;
                     newMoveHistory.splice(historyIdx, 1);
                 } else {

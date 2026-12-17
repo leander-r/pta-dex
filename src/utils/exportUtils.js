@@ -572,6 +572,62 @@ export const sanitizeImportedTrainer = (trainerData) => {
     };
 };
 
+// Full-backup import caps — same spirit as sanitizeImportedTrainer (light-touch, lossless for
+// legitimate backups) but these two collections bypassed sanitization entirely before, so a
+// hand-edited/corrupted backup could inject an unbounded array (localStorage-quota DoS) or an
+// item/species missing its `name`/`species` string, which crashes call sites that assume one
+// (e.g. InventoryTab's `item.name.toLowerCase()`).
+const MAX_IMPORTED_INVENTORY_ITEMS = 1000;
+const MAX_IMPORTED_CUSTOM_SPECIES = 500;
+
+const sanitizeImportedInventoryItem = (item) => {
+    if (!item || typeof item !== 'object') return null;
+    const name = sanitizeString(item.name, IMPORT_LIMITS.MAX_STRING_LENGTH);
+    if (!name) return null;
+    return {
+        ...item,
+        name,
+        quantity: clampNumber(item.quantity, 1, 9999, 1),
+        type: item.type ? sanitizeString(item.type, 30) : item.type,
+        effect: item.effect ? sanitizeString(item.effect, 500) : item.effect
+    };
+};
+
+export const sanitizeImportedInventory = (inventory) => {
+    if (!Array.isArray(inventory)) return [];
+    return inventory
+        .map(sanitizeImportedInventoryItem)
+        .filter(Boolean)
+        .slice(0, MAX_IMPORTED_INVENTORY_ITEMS);
+};
+
+const sanitizeImportedCustomSpeciesEntry = (sp) => {
+    if (!sp || typeof sp !== 'object') return null;
+    const species = sanitizeString(sp.species, IMPORT_LIMITS.MAX_STRING_LENGTH);
+    if (!species) return null;
+    let types = ['Normal'];
+    if (Array.isArray(sp.types)) {
+        types = sp.types.map(sanitizeType).filter(Boolean).slice(0, 3);
+        if (types.length === 0) types = ['Normal'];
+    }
+    return {
+        ...sp,
+        id: typeof sp.id === 'string' && sp.id ? sanitizeString(sp.id, 100) : `custom-${Date.now()}-${Math.random()}`,
+        species,
+        types,
+        baseStats: validateStats(sp.baseStats, IMPORT_LIMITS.MAX_STAT),
+        isCustom: true
+    };
+};
+
+export const sanitizeImportedCustomSpecies = (customSpecies) => {
+    if (!Array.isArray(customSpecies)) return [];
+    return customSpecies
+        .map(sanitizeImportedCustomSpeciesEntry)
+        .filter(Boolean)
+        .slice(0, MAX_IMPORTED_CUSTOM_SPECIES);
+};
+
 /**
  * Generate a printable character sheet as a standalone HTML string.
  * Open in a new tab — the page auto-triggers window.print().

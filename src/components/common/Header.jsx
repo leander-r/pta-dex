@@ -5,7 +5,6 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useTrainerContext, useData, useUI, useModal } from '../../contexts/index.js';
-import toast from '../../utils/toast.js';
 
 const MenuItem = ({ id, icon, label, onClick, danger, disabled, hoveredItem, setHoveredItem, title }) => (
     <button

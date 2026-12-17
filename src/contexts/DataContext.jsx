@@ -6,7 +6,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../utils/storageUtils.js';
 import { getActualStats, calculatePokemonHP, getBaseRelationViolations, calculateTrainerMaxHP } from '../utils/dataUtils.js';
-import { sanitizeImportedTrainer } from '../utils/exportUtils.js';
+import { sanitizeImportedTrainer, sanitizeImportedInventory, sanitizeImportedCustomSpecies } from '../utils/exportUtils.js';
 import { buildSpeciesUpdateFields } from '../utils/speciesFields.js';
 import { buildEmbed } from '../utils/discordEmbeds.js';
 import toast from '../utils/toast.js';
@@ -559,8 +559,8 @@ export const DataProvider = ({ children }) => {
                             ? data.activeTrainerId
                             : migratedTrainers[0]?.id;
                         setActiveTrainerId(validActiveId);
-                        if (data.inventory) setInventory(data.inventory);
-                        if (data.customSpecies) setCustomSpecies(data.customSpecies);
+                        if (data.inventory) setInventory(sanitizeImportedInventory(data.inventory));
+                        if (data.customSpecies) setCustomSpecies(sanitizeImportedCustomSpecies(data.customSpecies));
 
                         const totalPokemon = migratedTrainers.reduce((sum, t) => sum + (t.party?.length || 0) + (t.reserve?.length || 0), 0);
                         const inventoryCount = data.inventory?.length || 0;

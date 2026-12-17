@@ -20,11 +20,11 @@ import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/storageUti
  */
 const PokemonTab = () => {
     // Get state from contexts
-    const { pokedex, pokedexLoading, GAME_DATA, customSpecies, setCustomSpecies } = useGameData();
+    const { customSpecies, setCustomSpecies } = useGameData();
     const { pokemonView, setPokemonView, editingPokemon: editingPokemonId, setEditingPokemon: setEditingPokemonId } = useUI();
-    const { showDetail, setShowCustomSpeciesModal, setEditingCustomSpeciesId, setShowBulkExpModal, openComparison, showConfirm } = useModal();
+    const { setShowCustomSpeciesModal, setEditingCustomSpeciesId, setShowBulkExpModal, openComparison, showConfirm } = useModal();
     const { trainer, setTrainer, party, reserve, setParty, setReserve, moveToParty, moveToReserve, movePokemonUp, movePokemonDown, sortPokemonList, reorderPokemon } = useTrainerContext();
-    const { addPokemon, updatePokemon, restorePokemon, deletePokemon, importPokemon, getEvolutionOptions, evolvePokemon, devolvePokemon } = usePokemonContext();
+    const { addPokemon, updatePokemon, restorePokemon, deletePokemon, importPokemon, evolvePokemon, devolvePokemon } = usePokemonContext();
     const [filter, setFilter] = useState(() => ({
         search: '',
         type: safeLocalStorageGet('pta-pokemon-filter-type', '')
@@ -62,7 +62,6 @@ const PokemonTab = () => {
 
     const handleLoadPreset = (preset) => {
         const all = [...party, ...reserve];
-        const ids = new Set(preset.pokemonIds);
         const newParty = preset.pokemonIds.map(id => all.find(p => p.id === id)).filter(Boolean).slice(0, MAX_PARTY_SIZE);
         const newReserve = all.filter(p => !newParty.find(np => np.id === p.id));
         setParty(newParty);
