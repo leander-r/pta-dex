@@ -6,7 +6,7 @@
 
 import { useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
-import { useModal, useFilter } from '../../contexts/index.js';
+import { useDetailModal, useFilter } from '../../contexts/index.js';
 
 const GENERAL_CATEGORIES = ['General', 'General (Free)', 'Arms'];
 
@@ -15,7 +15,7 @@ const GENERAL_CATEGORIES = ['General', 'General (Free)', 'Arms'];
  * Uses ModalContext for showDetail, FilterContext for filter state
  */
 const TrainerFeaturesSection = () => {
-    const { showDetail } = useModal();
+    const { showDetail } = useDetailModal();
     const { trainerFeaturesFilter: filter, setTrainerFeaturesFilter: setFilter } = useFilter();
 
     const allFeatures = useMemo(() => Object.entries(GAME_DATA.features || {}), []);

@@ -7,7 +7,7 @@ import { getTypeColor } from '../../utils/typeUtils.js';
 import { calculateSTAB, getActualStats, calculatePokemonHP, parseDice, applyCombatStage, parseHealFormula, parseReviveAmount, parseStatusCure, parseCritThreshold, parseACFromFrequency, resolveAccuracyRoll } from '../../utils/dataUtils.js';
 import toast from '../../utils/toast.js';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/storageUtils.js';
-import { useGameData, useModal, useTrainerContext, usePokemonContext, useData, useUI } from '../../contexts/index.js';
+import { useGameData, useDetailModal, useTrainerContext, usePokemonContext, useData, useHelp } from '../../contexts/index.js';
 import { MAX_ROLL_HISTORY } from '../../data/constants.js';
 import { STATUS_CONDITIONS } from '../../data/statusConditions.js';
 import { getPokemonSprite, getPokemonDisplayImage, getMegaSprite } from '../../utils/pokemonSprite.js';
@@ -121,11 +121,11 @@ const buildPokemonRollEntry = ({
 
 const BattleTab = () => {
     const { GAME_DATA, pokedex } = useGameData();
-    const { showDetail } = useModal();
+    const { showDetail } = useDetailModal();
     const { trainer, setTrainer, party, calculateMaxHP } = useTrainerContext();
     const { updatePokemon } = usePokemonContext();
     const { sendToDiscord, inventory, setInventory } = useData();
-    const { showHelp } = useUI();
+    const { showHelp } = useHelp();
 
     const [mode, setMode] = useState('pokemon');
     const [subMode, setSubMode] = useState('battle');

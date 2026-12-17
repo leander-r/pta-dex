@@ -5,7 +5,7 @@
 
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal, usePokemonContext } from '../../contexts/index.js';
+import { useModal, useConfirmModal, usePokemonContext } from '../../contexts/index.js';
 import toast from '../../utils/toast.js';
 import { MAX_NATURAL_MOVES, MAX_TAUGHT_MOVES, MAX_TOTAL_MOVES } from '../../data/constants.js';
 
@@ -32,7 +32,8 @@ const DEFAULT_CUSTOM_MOVE = { name: '', type: 'Normal', category: 'Physical', fr
  */
 const CustomMoveModal = () => {
     // Get from contexts
-    const { showCustomMoveModal, setShowCustomMoveModal, customMove, setCustomMove, customMoveForPokemon, showConfirm } = useModal();
+    const { showCustomMoveModal, setShowCustomMoveModal, customMove, setCustomMove, customMoveForPokemon } = useModal();
+    const { showConfirm } = useConfirmModal();
     const { party, reserve, updatePokemon } = usePokemonContext();
 
     const doClose = () => {

@@ -4,7 +4,7 @@
 // Read-only browser for all species: search, type filter, accordion
 
 import React, { useState, useMemo, useCallback, memo, useRef, useEffect } from 'react';
-import { useGameData, useModal, useUI } from '../../contexts/index.js';
+import { useGameData, useDetailModal, useUI } from '../../contexts/index.js';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { getPokemonDisplayImage, getMegaSprite, getPokemonSprite } from '../../utils/pokemonSprite.js';
 import { POKEMON_TYPES, getCombinedTypeEffectiveness } from '../../data/typeChart.js';
@@ -216,7 +216,7 @@ const GenderBar = ({ genderRatio }) => {
 
 const SpeciesDetail = ({ species, evolvedFromMap, allSpecies }) => {
     const { GAME_DATA } = useGameData();
-    const { showDetail } = useModal();
+    const { showDetail } = useDetailModal();
     // Same DetailModal every other move/ability click in the app opens (PokemonCard,
     // MoveSelector) — the Pokédex previously showed these as plain, inert chips/text.
     const openMove = (name, extra) => showDetail && name && showDetail('move', name, { ...(GAME_DATA?.moves?.[name]), ...extra });

@@ -5,7 +5,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import ConfirmModal from '../ConfirmModal.jsx';
-import ModalContext from '../../../contexts/ModalContext.jsx';
+import ConfirmModalContext from '../../../contexts/ConfirmModalContext.jsx';
 
 afterEach(cleanup);
 
@@ -27,9 +27,9 @@ const BASE = {
 
 const renderModal = (confirmModal, setConfirmModal = vi.fn()) =>
     render(
-        <ModalContext.Provider value={{ confirmModal, setConfirmModal }}>
+        <ConfirmModalContext.Provider value={{ confirmModal, setConfirmModal }}>
             <ConfirmModal />
-        </ModalContext.Provider>
+        </ConfirmModalContext.Provider>
     );
 
 // ── Visibility ───────────────────────────────────────────────

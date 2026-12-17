@@ -4,7 +4,7 @@
 // Modal for creating custom trainer features
 
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal, useTrainerContext } from '../../contexts/index.js';
+import { useModal, useConfirmModal, useTrainerContext } from '../../contexts/index.js';
 import toast from '../../utils/toast.js';
 
 // Mirrors ModalContext's customFeature initial state — this modal's form
@@ -18,7 +18,8 @@ const DEFAULT_CUSTOM_FEATURE = { name: '', category: 'Custom', prerequisites: ''
  */
 const CustomFeatureModal = () => {
     // Get from contexts
-    const { showCustomFeatureModal, setShowCustomFeatureModal, customFeature, setCustomFeature, showConfirm } = useModal();
+    const { showCustomFeatureModal, setShowCustomFeatureModal, customFeature, setCustomFeature } = useModal();
+    const { showConfirm } = useConfirmModal();
     const { trainer, setTrainer } = useTrainerContext();
 
     const doClose = () => {

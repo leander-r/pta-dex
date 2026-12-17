@@ -1,11 +1,11 @@
 import { useRef } from 'react';
-import { useUI } from '../../contexts/index.js';
+import { useHelp } from '../../contexts/index.js';
 import toast from '../../utils/toast.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 
 const HPTracker = ({ label, currentHP, maxHP, onDamage, onHeal, onFull, level, isTrainer }) => {
     const inputRef = useRef(null);
-    const { showHelp } = useUI();
+    const { showHelp } = useHelp();
 
     const isFainted = currentHP <= 0;
     // Death threshold: HP ≤ −maxHP (GM Guide p.17)

@@ -13,6 +13,7 @@ import toast from '../utils/toast.js';
 import { useGameData } from './GameDataContext.jsx';
 import { useUI } from './UIContext.jsx';
 import { useModal } from './ModalContext.jsx';
+import { useConfirmModal } from './ConfirmModalContext.jsx';
 import { useTrainerContext } from './TrainerContext.jsx';
 import { useData } from './DataContext.jsx';
 
@@ -113,8 +114,8 @@ export const PokemonProvider = ({ children }) => {
     const { showLevelUpNotification,
             pokemonView, setPokemonView,
             editingPokemon, setEditingPokemon } = useUI();
-    const { showConfirm,
-            pendingMoveLearn, setPendingMoveLearn,
+    const { showConfirm } = useConfirmModal();
+    const { pendingMoveLearn, setPendingMoveLearn,
             showMoveLearnModal, setShowMoveLearnModal, setMoveLearnData } = useModal();
     const { party, reserve, setParty, setReserve } = useTrainerContext();
     const { inventory, setInventory } = useData();

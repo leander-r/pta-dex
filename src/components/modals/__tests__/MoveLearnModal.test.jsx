@@ -9,7 +9,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import MoveLearnModal from '../MoveLearnModal.jsx';
-import { ModalContext, GameDataContext, PokemonContext } from '../../../contexts/index.js';
+import { ModalContext, DetailModalContext, GameDataContext, PokemonContext } from '../../../contexts/index.js';
 
 afterEach(cleanup);
 
@@ -31,12 +31,12 @@ const moveLearnData = {
 
 const renderModal = ({ showDetail = vi.fn(), setShowMoveLearnModal = vi.fn(), setMoveLearnData = vi.fn() } = {}) => {
     const modalValue = {
-        showDetail,
         showMoveLearnModal: true,
         setShowMoveLearnModal,
         moveLearnData,
         setMoveLearnData,
     };
+    const detailModalValue = { showDetail };
     const pokemonValue = {
         learnMove: vi.fn(),
         updatePokemon: vi.fn(),
@@ -45,11 +45,13 @@ const renderModal = ({ showDetail = vi.fn(), setShowMoveLearnModal = vi.fn(), se
     };
     render(
         <ModalContext.Provider value={modalValue}>
-            <GameDataContext.Provider value={{ GAME_DATA }}>
-                <PokemonContext.Provider value={pokemonValue}>
-                    <MoveLearnModal />
-                </PokemonContext.Provider>
-            </GameDataContext.Provider>
+            <DetailModalContext.Provider value={detailModalValue}>
+                <GameDataContext.Provider value={{ GAME_DATA }}>
+                    <PokemonContext.Provider value={pokemonValue}>
+                        <MoveLearnModal />
+                    </PokemonContext.Provider>
+                </GameDataContext.Provider>
+            </DetailModalContext.Provider>
         </ModalContext.Provider>
     );
     return { showDetail, setShowMoveLearnModal, setMoveLearnData };

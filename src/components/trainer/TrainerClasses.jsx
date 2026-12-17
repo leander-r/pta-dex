@@ -3,7 +3,7 @@
 // ============================================================
 
 import { useState } from 'react';
-import { useTrainerContext, useGameData, useModal, useUI } from '../../contexts/index.js';
+import { useTrainerContext, useGameData, useConfirmModal, useHelp } from '../../contexts/index.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 import toast from '../../utils/toast.js';
 
@@ -14,8 +14,8 @@ import toast from '../../utils/toast.js';
 const TrainerClasses = () => {
     const { trainer, setTrainer } = useTrainerContext();
     const { GAME_DATA } = useGameData();
-    const { showConfirm } = useModal();
-    const { showHelp } = useUI();
+    const { showConfirm } = useConfirmModal();
+    const { showHelp } = useHelp();
     const maxClasses = trainer.level < 5 ? 1 : trainer.level < 12 ? 2 : trainer.level < 24 ? 3 : 4;
     const currentClasses = trainer.classes || [];
 

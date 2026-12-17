@@ -14,9 +14,25 @@ export { GameDataContext, GameDataProvider, useGameData };
 import UIContext, { UIProvider, useUI } from './UIContext.jsx';
 export { UIContext, UIProvider, useUI };
 
+// HelpContext
+import HelpContext, { HelpProvider, useHelp } from './HelpContext.jsx';
+export { HelpContext, HelpProvider, useHelp };
+
+// ThemeContext
+import ThemeContext, { ThemeProvider, useTheme } from './ThemeContext.jsx';
+export { ThemeContext, ThemeProvider, useTheme };
+
 // ModalContext
 import ModalContext, { ModalProvider, useModal } from './ModalContext.jsx';
 export { ModalContext, ModalProvider, useModal };
+
+// ConfirmModalContext
+import ConfirmModalContext, { ConfirmModalProvider, useConfirmModal } from './ConfirmModalContext.jsx';
+export { ConfirmModalContext, ConfirmModalProvider, useConfirmModal };
+
+// DetailModalContext
+import DetailModalContext, { DetailModalProvider, useDetailModal } from './DetailModalContext.jsx';
+export { DetailModalContext, DetailModalProvider, useDetailModal };
 
 // FilterContext
 import FilterContext, { FilterProvider, useFilter } from './FilterContext.jsx';

@@ -2,7 +2,7 @@
 // Trainer Profile Component
 // ============================================================
 
-import { useTrainerContext, useModal } from '../../contexts/index.js';
+import { useTrainerContext, useConfirmModal } from '../../contexts/index.js';
 import { CREATION_STAT_POINTS } from '../../data/constants.js';
 import { resizeImageFile } from '../../utils/imageUtils.js';
 
@@ -19,7 +19,7 @@ const TrainerProfile = () => {
         respecTrainer,
         calculateMaxHP
     } = useTrainerContext();
-    const { showConfirm } = useModal();
+    const { showConfirm } = useConfirmModal();
 
     const handleAvatarChange = (e) => {
         const file = e.target.files[0];

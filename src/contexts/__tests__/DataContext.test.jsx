@@ -15,6 +15,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor, cleanup } from '@testing-library/react';
 import { UIProvider } from '../UIContext.jsx';
 import { ModalProvider, useModal } from '../ModalContext.jsx';
+import { ConfirmModalProvider, useConfirmModal } from '../ConfirmModalContext.jsx';
 import { GameDataProvider, useGameData } from '../GameDataContext.jsx';
 import { TrainerProvider, useTrainerContext } from '../TrainerContext.jsx';
 import { DataProvider, useData } from '../DataContext.jsx';
@@ -34,11 +35,13 @@ vi.mock('../../data/gameDataLoader.js', () => ({
 const wrapper = ({ children }) => (
     <UIProvider>
         <ModalProvider>
-            <GameDataProvider>
-                <TrainerProvider>
-                    <DataProvider>{children}</DataProvider>
-                </TrainerProvider>
-            </GameDataProvider>
+            <ConfirmModalProvider>
+                <GameDataProvider>
+                    <TrainerProvider>
+                        <DataProvider>{children}</DataProvider>
+                    </TrainerProvider>
+                </GameDataProvider>
+            </ConfirmModalProvider>
         </ModalProvider>
     </UIProvider>
 );
@@ -47,6 +50,7 @@ const renderAll = () => renderHook(() => ({
     data: useData(),
     trainer: useTrainerContext(),
     modal: useModal(),
+    confirmModal: useConfirmModal(),
     gameData: useGameData(),
 }), { wrapper });
 
@@ -90,7 +94,7 @@ describe('importData — full-backup path (data.trainers)', () => {
         await waitFor(() => {
             expect(result.current.trainer.trainers[0].id).toBe(1);
         });
-        expect(result.current.modal.confirmModal.show).toBe(false);
+        expect(result.current.confirmModal.confirmModal.show).toBe(false);
         expect(result.current.trainer.trainers[0].name).toBe('Ash');
         expect(result.current.trainer.trainers[0].notes).not.toContain('<script>');
     });
@@ -130,10 +134,10 @@ describe('importData — full-backup path (data.trainers)', () => {
         // The confirm prompt is raised from inside the async FileReader callback, not
         // synchronously from the importData() call itself — wait for it rather than
         // asserting immediately.
-        await waitFor(() => expect(result.current.modal.confirmModal.show).toBe(true));
+        await waitFor(() => expect(result.current.confirmModal.confirmModal.show).toBe(true));
         expect(result.current.trainer.trainers[0].id).toBe(originalTrainerId);
 
-        act(() => result.current.modal.confirmModal.onConfirm());
+        act(() => result.current.confirmModal.confirmModal.onConfirm());
 
         await waitFor(() => {
             expect(result.current.trainer.trainers[0].name).toBe('NewTrainer');

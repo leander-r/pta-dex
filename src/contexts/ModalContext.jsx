@@ -1,8 +1,12 @@
 // ============================================================
 // Modal Context
 // ============================================================
-// Manages all modal state so modal open/close doesn't re-render
+// Manages the remaining modal state so modal open/close doesn't re-render
 // the entire app tree — only components subscribed to ModalContext.
+// confirmModal/showConfirm and detailModal/showDetail live in their own
+// ConfirmModalContext/DetailModalContext (see those files) since they're
+// consumed by far more components than any other modal here and would
+// otherwise force those components to re-render on every unrelated modal.
 
 import { createContext, useContext, useState, useCallback, useMemo } from 'react';
 
@@ -17,40 +21,6 @@ export const useModal = () => {
 };
 
 export const ModalProvider = ({ children }) => {
-    // Confirm / Prompt Modal
-    const [confirmModal, setConfirmModal] = useState({
-        show: false, title: '', message: '', confirmLabel: 'Confirm',
-        cancelLabel: 'Cancel', danger: false, inputConfig: null,
-        onConfirm: null, onCancel: null
-    });
-
-    const showConfirm = useCallback((options) => {
-        setConfirmModal({
-            show: true, confirmLabel: 'Confirm', cancelLabel: 'Cancel',
-            danger: false, inputConfig: null, onConfirm: null, onCancel: null,
-            ...options
-        });
-    }, []);
-
-    // Detail Modal
-    const [detailModal, setDetailModal] = useState({
-        show: false,
-        type: '',
-        name: '',
-        data: null
-    });
-
-    const showDetail = useCallback((type, name, data) => {
-        setDetailModal({ show: true, type, name, data });
-    }, []);
-
-    // Move / Feature / Reference info modals
-    const [showMoveModal, setShowMoveModal] = useState(false);
-    const [selectedMove, setSelectedMove] = useState(null);
-    const [showFeatureModal, setShowFeatureModal] = useState(false);
-    const [selectedFeature, setSelectedFeature] = useState(null);
-    const [showReferenceModal, setShowReferenceModal] = useState(false);
-
     // Custom Feature Modal
     const [showCustomFeatureModal, setShowCustomFeatureModal] = useState(false);
     const [customFeature, setCustomFeature] = useState({
@@ -120,28 +90,6 @@ export const ModalProvider = ({ children }) => {
     const closePrintSheet = useCallback(() => setShowPrintSheetModal(false), []);
 
     const value = useMemo(() => ({
-        // Confirm Modal
-        confirmModal,
-        setConfirmModal,
-        showConfirm,
-
-        // Detail Modal
-        detailModal,
-        setDetailModal,
-        showDetail,
-
-        // Move / Feature / Reference info modals
-        showMoveModal,
-        setShowMoveModal,
-        selectedMove,
-        setSelectedMove,
-        showFeatureModal,
-        setShowFeatureModal,
-        selectedFeature,
-        setSelectedFeature,
-        showReferenceModal,
-        setShowReferenceModal,
-
         // Custom Feature Modal
         showCustomFeatureModal,
         setShowCustomFeatureModal,
@@ -200,11 +148,6 @@ export const ModalProvider = ({ children }) => {
         openPrintSheet,
         closePrintSheet
     }), [
-        confirmModal, setConfirmModal, showConfirm,
-        detailModal, setDetailModal, showDetail,
-        showMoveModal, setShowMoveModal, selectedMove, setSelectedMove,
-        showFeatureModal, setShowFeatureModal, selectedFeature, setSelectedFeature,
-        showReferenceModal, setShowReferenceModal,
         showCustomFeatureModal, setShowCustomFeatureModal, customFeature, setCustomFeature,
         showCustomMoveModal, setShowCustomMoveModal, customMove, setCustomMove,
         customMoveForPokemon, setCustomMoveForPokemon,

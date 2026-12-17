@@ -7,7 +7,7 @@ import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { getActualStats, calculatePokemonHP, calculateSTAB, getBaseRelationViolations, applyNature } from '../../utils/dataUtils.js';
 import { exportSinglePokemon, copyPokemonToClipboard } from '../../utils/exportUtils.js';
 import toast from '../../utils/toast.js';
-import { useGameData, useModal, usePokemonContext, useUI, useData } from '../../contexts/index.js';
+import { useGameData, useModal, useConfirmModal, useDetailModal, usePokemonContext, useUI, useHelp, useData } from '../../contexts/index.js';
 import { buildPokemonSkills, getEffectiveLevelUpMoves } from '../../utils/speciesFields.js';
 import { resizeImageFile } from '../../utils/imageUtils.js';
 import { MAX_NATURAL_MOVES, MAX_TAUGHT_MOVES, MAX_TOTAL_MOVES } from '../../data/constants.js';
@@ -81,9 +81,12 @@ const PokemonCard = ({
 }) => {
     // Get shared state from contexts
     const { pokedex, pokedexLoading, GAME_DATA, customSpecies, setCustomSpecies } = useGameData();
-    const { showDetail, setShowCustomSpeciesModal, setEditingCustomSpeciesId, setShowMoveLearnModal, setMoveLearnData, showConfirm, setShowCustomMoveModal, setCustomMoveForPokemon } = useModal();
+    const { showDetail } = useDetailModal();
+    const { showConfirm } = useConfirmModal();
+    const { setShowCustomSpeciesModal, setEditingCustomSpeciesId, setShowMoveLearnModal, setMoveLearnData, setShowCustomMoveModal, setCustomMoveForPokemon } = useModal();
     const { getEvolutionOptions } = usePokemonContext();
-    const { showHelp, setActiveTab, setPokedexJumpTarget } = useUI();
+    const { setActiveTab, setPokedexJumpTarget } = useUI();
+    const { showHelp } = useHelp();
     const { inventory } = useData();
     const [editTab, setEditTab] = useState('info');
     const [speciesSearch, setSpeciesSearch] = useState('');

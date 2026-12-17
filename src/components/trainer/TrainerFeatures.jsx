@@ -3,7 +3,7 @@
 // ============================================================
 
 import { useState, useMemo } from 'react';
-import { useModal, useTrainerContext, useGameData, useUI } from '../../contexts/index.js';
+import { useModal, useConfirmModal, useDetailModal, useTrainerContext, useGameData, useHelp } from '../../contexts/index.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 import toast from '../../utils/toast.js';
 import { getUnmetPrerequisites } from '../../utils/featurePrerequisites.js';
@@ -53,10 +53,12 @@ const STAT_LABELS = {
  * Uses contexts for state management
  */
 const TrainerFeatures = () => {
-    const { showDetail, showConfirm, setShowCustomFeatureModal } = useModal();
+    const { showDetail } = useDetailModal();
+    const { showConfirm } = useConfirmModal();
+    const { setShowCustomFeatureModal } = useModal();
     const { trainer, setTrainer } = useTrainerContext();
     const { GAME_DATA } = useGameData();
-    const { showHelp } = useUI();
+    const { showHelp } = useHelp();
     const [featureFilter, setFeatureFilter] = useState('all');
     const [featureSearch, setFeatureSearch] = useState('');
     const [pendingStatFeature, setPendingStatFeature] = useState(null); // { name, data, featureData }

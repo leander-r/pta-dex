@@ -10,7 +10,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import TrainerClasses from '../TrainerClasses.jsx';
-import { TrainerContext, GameDataContext, ModalContext, UIContext } from '../../../contexts/index.js';
+import { TrainerContext, GameDataContext, ConfirmModalContext, HelpContext } from '../../../contexts/index.js';
 import toast from '../../../utils/toast.js';
 
 afterEach(cleanup);
@@ -35,11 +35,11 @@ const renderClasses = (trainer) =>
     render(
         <TrainerContext.Provider value={{ trainer, setTrainer: vi.fn() }}>
             <GameDataContext.Provider value={{ GAME_DATA: { trainerClasses: TRAINER_CLASSES } }}>
-                <ModalContext.Provider value={{ showConfirm: vi.fn() }}>
-                    <UIContext.Provider value={{ showHelp: vi.fn() }}>
+                <ConfirmModalContext.Provider value={{ showConfirm: vi.fn() }}>
+                    <HelpContext.Provider value={{ showHelp: vi.fn() }}>
                         <TrainerClasses />
-                    </UIContext.Provider>
-                </ModalContext.Provider>
+                    </HelpContext.Provider>
+                </ConfirmModalContext.Provider>
             </GameDataContext.Provider>
         </TrainerContext.Provider>
     );

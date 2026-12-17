@@ -19,7 +19,7 @@
 
 import { useState, useMemo } from 'react';
 import { parseDice } from '../../utils/dataUtils.js';
-import { useGameData, useData, useModal } from '../../contexts/index.js';
+import { useGameData, useData, useConfirmModal } from '../../contexts/index.js';
 import { buildContestTurnEmbed, buildContestResultsEmbed } from '../../utils/discordEmbeds.js';
 import toast from '../../utils/toast.js';
 import {
@@ -34,7 +34,7 @@ import { JudgeCard, StepLabel, KeywordPill } from './ContestRunnerPieces.jsx';
 const ContestRunner = () => {
     const { GAME_DATA } = useGameData();
     const { sendToDiscord, discordWebhook } = useData();
-    const { showConfirm } = useModal();
+    const { showConfirm } = useConfirmModal();
     const webhookActive = discordWebhook?.enabled && !!discordWebhook?.url?.trim();
     const [discordEnabled, setDiscordEnabled] = useState(true);
 

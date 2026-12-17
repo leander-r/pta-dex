@@ -10,7 +10,7 @@ import { importSinglePokemon } from '../../utils/exportUtils.js';
 import { POKEMON_TYPES, getCombinedTypeEffectiveness } from '../../data/typeChart.js';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import toast from '../../utils/toast.js';
-import { useGameData, useUI, useModal, useTrainerContext, usePokemonContext } from '../../contexts/index.js';
+import { useGameData, useUI, useModal, useConfirmModal, useTrainerContext, usePokemonContext } from '../../contexts/index.js';
 import { MAX_POKEMON_IMPORT_BYTES } from '../../data/constants.js';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/storageUtils.js';
 
@@ -22,7 +22,8 @@ const PokemonTab = () => {
     // Get state from contexts
     const { customSpecies, setCustomSpecies } = useGameData();
     const { pokemonView, setPokemonView, editingPokemon: editingPokemonId, setEditingPokemon: setEditingPokemonId } = useUI();
-    const { setShowCustomSpeciesModal, setEditingCustomSpeciesId, setShowBulkExpModal, openComparison, showConfirm } = useModal();
+    const { setShowCustomSpeciesModal, setEditingCustomSpeciesId, setShowBulkExpModal, openComparison } = useModal();
+    const { showConfirm } = useConfirmModal();
     const { trainer, setTrainer, party, reserve, setParty, setReserve, moveToParty, moveToReserve, movePokemonUp, movePokemonDown, sortPokemonList, reorderPokemon } = useTrainerContext();
     const { addPokemon, updatePokemon, restorePokemon, deletePokemon, importPokemon, evolvePokemon, devolvePokemon } = usePokemonContext();
     const [filter, setFilter] = useState(() => ({

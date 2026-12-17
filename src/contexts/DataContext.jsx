@@ -10,7 +10,7 @@ import { sanitizeImportedTrainer, sanitizeImportedInventory, sanitizeImportedCus
 import { buildSpeciesUpdateFields } from '../utils/speciesFields.js';
 import { buildEmbed } from '../utils/discordEmbeds.js';
 import toast from '../utils/toast.js';
-import { useModal } from './ModalContext.jsx';
+import { useConfirmModal } from './ConfirmModalContext.jsx';
 import { useTrainerContext } from './TrainerContext.jsx';
 import { useGameData } from './GameDataContext.jsx';
 import {
@@ -33,7 +33,7 @@ export const useData = () => {
 };
 
 export const DataProvider = ({ children }) => {
-    const { showConfirm } = useModal();
+    const { showConfirm } = useConfirmModal();
     const { trainers, setTrainers, activeTrainerId, setActiveTrainerId } = useTrainerContext();
     const { customSpecies, setCustomSpecies, pokedex } = useGameData();
 

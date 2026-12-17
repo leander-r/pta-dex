@@ -1,11 +1,13 @@
 // ============================================================
 // UI Context
 // ============================================================
-// Core app shell state: navigation, theme, level-up notifications,
-// and Pokemon edit view.
+// Core app shell state: navigation, level-up notifications, and Pokemon
+// edit view. Theme/compactMode live in ThemeContext and the help topic
+// lives in HelpContext (see those files) since both are consumed by
+// components that don't need to re-render on navigation/Pokemon-edit
+// changes.
 
-import { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
-import { safeLocalStorageGet, safeLocalStorageSet } from '../utils/storageUtils.js';
+import { createContext, useContext, useState, useCallback, useMemo } from 'react';
 
 const UIContext = createContext(null);
 
@@ -22,21 +24,6 @@ export const UIProvider = ({ children }) => {
     const [activeTab, setActiveTab] = useState('trainer');
     const [referenceTab, setReferenceTab] = useState('types');
 
-    // Theme State - respects saved preference, falls back to system preference
-    const [theme, setTheme] = useState(() => {
-        const saved = safeLocalStorageGet('pta-theme', null);
-        const initial = saved || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
-        document.documentElement.setAttribute('data-theme', initial);
-        return initial;
-    });
-
-    // Compact/dense UI mode
-    const [compactMode, setCompactMode] = useState(() => safeLocalStorageGet('pta-compact-mode', false));
-    useEffect(() => {
-        document.documentElement.setAttribute('data-compact', compactMode ? 'true' : 'false');
-        safeLocalStorageSet('pta-compact-mode', compactMode);
-    }, [compactMode]);
-
     // Level Up Notification
     const [levelUpNotification, setLevelUpNotification] = useState(null);
 
@@ -45,20 +32,9 @@ export const UIProvider = ({ children }) => {
     const [editingPokemon, setEditingPokemon] = useState(null);
     const [pokemonView, setPokemonView] = useState('party');
 
-    // Help Modal State
-    const [helpTopic, setHelpTopic] = useState(null);
-    const showHelp  = useCallback((topic) => setHelpTopic(topic), []);
-    const closeHelp = useCallback(() => setHelpTopic(null), []);
-
     // Pokédex deep-link — set to a species name to have the Reference tab's
     // Pokédex section jump to and expand that entry (see PokedexSection.jsx)
     const [pokedexJumpTarget, setPokedexJumpTarget] = useState(null);
-
-    // Save theme to localStorage and apply to document
-    useEffect(() => {
-        document.documentElement.setAttribute('data-theme', theme);
-        safeLocalStorageSet('pta-theme', theme);
-    }, [theme]);
 
     // Show level up notification
     const showLevelUpNotification = useCallback((notification) => {
@@ -73,14 +49,6 @@ export const UIProvider = ({ children }) => {
         referenceTab,
         setReferenceTab,
 
-        // Theme
-        theme,
-        setTheme,
-
-        // Compact Mode
-        compactMode,
-        setCompactMode,
-
         // Level Up Notification
         levelUpNotification,
         setLevelUpNotification,
@@ -94,20 +62,13 @@ export const UIProvider = ({ children }) => {
         pokemonView,
         setPokemonView,
 
-        // Help Modal
-        helpTopic,
-        showHelp,
-        closeHelp,
-
         // Pokédex deep-link
         pokedexJumpTarget,
         setPokedexJumpTarget
     }), [
         activeTab, setActiveTab, referenceTab, setReferenceTab,
-        theme, setTheme, compactMode, setCompactMode,
         levelUpNotification, setLevelUpNotification, showLevelUpNotification,
         selectedPokemon, setSelectedPokemon, editingPokemon, setEditingPokemon, pokemonView, setPokemonView,
-        helpTopic, showHelp, closeHelp,
         pokedexJumpTarget, setPokedexJumpTarget
     ]);
 

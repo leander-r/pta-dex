@@ -6,13 +6,16 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { UIProvider } from '../UIContext.jsx';
 import { ModalProvider } from '../ModalContext.jsx';
+import { ConfirmModalProvider } from '../ConfirmModalContext.jsx';
 import { TrainerProvider, useTrainerContext } from '../TrainerContext.jsx';
 import toast from '../../utils/toast.js';
 
 const wrapper = ({ children }) => (
     <UIProvider>
         <ModalProvider>
-            <TrainerProvider>{children}</TrainerProvider>
+            <ConfirmModalProvider>
+                <TrainerProvider>{children}</TrainerProvider>
+            </ConfirmModalProvider>
         </ModalProvider>
     </UIProvider>
 );

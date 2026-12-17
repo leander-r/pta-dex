@@ -8,7 +8,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import CustomSpeciesModal from '../CustomSpeciesModal.jsx';
-import { ModalContext, GameDataContext } from '../../../contexts/index.js';
+import { ModalContext, ConfirmModalContext, GameDataContext } from '../../../contexts/index.js';
 import { GAME_DATA } from '../../../data/configs.js';
 
 afterEach(cleanup);
@@ -18,6 +18,9 @@ const MODAL_BASE = {
     setShowCustomSpeciesModal: vi.fn(),
     editingCustomSpeciesId: null,
     setEditingCustomSpeciesId: vi.fn(),
+};
+
+const CONFIRM_MODAL_BASE = {
     showConfirm: vi.fn(),
 };
 
@@ -30,9 +33,11 @@ const GAME_DATA_BASE = {
 const renderModal = () =>
     render(
         <ModalContext.Provider value={MODAL_BASE}>
-            <GameDataContext.Provider value={GAME_DATA_BASE}>
-                <CustomSpeciesModal />
-            </GameDataContext.Provider>
+            <ConfirmModalContext.Provider value={CONFIRM_MODAL_BASE}>
+                <GameDataContext.Provider value={GAME_DATA_BASE}>
+                    <CustomSpeciesModal />
+                </GameDataContext.Provider>
+            </ConfirmModalContext.Provider>
         </ModalContext.Provider>
     );
 

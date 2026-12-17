@@ -4,7 +4,7 @@
 
 import { useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
-import { useModal, useFilter } from '../../contexts/index.js';
+import { useDetailModal, useFilter } from '../../contexts/index.js';
 
 const STAT_LABELS = { hp: 'HP', atk: 'ATK', def: 'DEF', satk: 'SATK', sdef: 'SDEF', spd: 'SPD' };
 
@@ -13,7 +13,7 @@ const STAT_LABELS = { hp: 'HP', atk: 'ATK', def: 'DEF', satk: 'SATK', sdef: 'SDE
  * Uses ModalContext for showDetail, FilterContext for filter state
  */
 const TrainerClassesSection = () => {
-    const { showDetail } = useModal();
+    const { showDetail } = useDetailModal();
     const { trainerClassesFilter: filter, setTrainerClassesFilter: setFilter } = useFilter();
 
     const allClasses = useMemo(() => Object.entries(GAME_DATA.trainerClasses || {}), []);

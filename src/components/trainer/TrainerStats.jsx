@@ -3,7 +3,7 @@
 // ============================================================
 
 import { useState } from 'react';
-import { useTrainerContext, useUI } from '../../contexts/index.js';
+import { useTrainerContext, useHelp } from '../../contexts/index.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 
 // Hex values mirror the --stat-* CSS variables in global.css (kept as hex so
@@ -23,7 +23,7 @@ const STAT_CONFIG = [
  */
 const TrainerStats = () => {
     const { trainer, updateTrainerStat, calculateModifier, undoStatAllocation, canUndoStat } = useTrainerContext();
-    const { showHelp } = useUI();
+    const { showHelp } = useHelp();
     // Start expanded whenever there are unspent points to allocate — otherwise
     // the very first thing a new trainer needs to do is hidden behind a collapsed panel.
     const [collapsed, setCollapsed] = useState(() => !((trainer.statPoints || 0) > 0 || (trainer.levelStatPoints || 0) > 0));

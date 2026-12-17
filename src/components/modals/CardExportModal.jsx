@@ -10,7 +10,7 @@ import { copyToClipboard, downloadCardAsImage } from '../../utils/exportUtils.js
 import toast from '../../utils/toast.js';
 import { getActualStats, calculatePokemonHP, calculateSTAB, calculateTrainerMaxHP } from '../../utils/dataUtils.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal, useTrainerContext, usePokemonContext, useData } from '../../contexts/index.js';
+import { useModal, useConfirmModal, useTrainerContext, usePokemonContext, useData } from '../../contexts/index.js';
 import { GAME_DATA } from '../../data/configs.js';
 
 // ============================================================
@@ -191,7 +191,8 @@ const getFrequencyAbbr = (frequency) => {
  */
 const CardExportModal = () => {
     // Get from contexts
-    const { showCardModal, setShowCardModal, cardType, setCardType, selectedCardPokemon, setSelectedCardPokemon, showConfirm } = useModal();
+    const { showCardModal, setShowCardModal, cardType, setCardType, selectedCardPokemon, setSelectedCardPokemon } = useModal();
+    const { showConfirm } = useConfirmModal();
     const { trainer } = useTrainerContext();
     const { party, reserve } = usePokemonContext();
     const { exportTrainerText, exportTeamText, exportPokemonText } = useData();

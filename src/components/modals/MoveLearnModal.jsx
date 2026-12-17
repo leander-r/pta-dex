@@ -5,7 +5,7 @@
 // or when manually adding a move via N/T buttons and at the limit
 
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal, useGameData, usePokemonContext } from '../../contexts/index.js';
+import { useModal, useDetailModal, useGameData, usePokemonContext } from '../../contexts/index.js';
 import toast from '../../utils/toast.js';
 
 /**
@@ -24,7 +24,8 @@ import toast from '../../utils/toast.js';
  */
 const MoveLearnModal = () => {
     // Get from contexts
-    const { showDetail, showMoveLearnModal, setShowMoveLearnModal, moveLearnData, setMoveLearnData } = useModal();
+    const { showMoveLearnModal, setShowMoveLearnModal, moveLearnData, setMoveLearnData } = useModal();
+    const { showDetail } = useDetailModal();
     const { GAME_DATA } = useGameData();
     const { learnMove, updatePokemon, party, reserve } = usePokemonContext();
     const handleClose = () => {

@@ -6,14 +6,14 @@
 import { useState } from 'react';
 import { getTypeColor } from '../../utils/typeUtils.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal } from '../../contexts/index.js';
+import { useDetailModal } from '../../contexts/index.js';
 import { GAME_DATA } from '../../data/configs.js';
 import { parseDice } from '../../utils/dataUtils.js';
 import toast from '../../utils/toast.js';
 
 const DetailModal = () => {
     // Get state from context
-    const { detailModal, setDetailModal, showDetail } = useModal();
+    const { detailModal, setDetailModal, showDetail } = useDetailModal();
     const closeModal = () => setDetailModal({ show: false, type: '', name: '', data: null });
 
     const { modalRef } = useModalKeyboard(detailModal.show, closeModal);

@@ -1,10 +1,10 @@
 import { useState, useRef, useEffect } from 'react';
-import { useModal } from '../../contexts/index.js';
+import { useConfirmModal } from '../../contexts/index.js';
 import toast from '../../utils/toast.js';
 import RollResultEntry from './RollResultEntry.jsx';
 
 const RollHistory = ({ rollHistory, setRollHistory, mode, subMode }) => {
-    const { showConfirm } = useModal();
+    const { showConfirm } = useConfirmModal();
     const [showExportOptions, setShowExportOptions] = useState(false);
     const [pokemonFilter, setPokemonFilter] = useState('all');
     const exportDropdownRef = useRef(null);

@@ -10,6 +10,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { UIProvider } from '../UIContext.jsx';
 import { ModalProvider, useModal } from '../ModalContext.jsx';
+import { ConfirmModalProvider, useConfirmModal } from '../ConfirmModalContext.jsx';
 import { GameDataProvider, useGameData } from '../GameDataContext.jsx';
 import { TrainerProvider, useTrainerContext } from '../TrainerContext.jsx';
 import { DataProvider } from '../DataContext.jsx';
@@ -31,13 +32,15 @@ vi.mock('../../data/gameDataLoader.js', () => ({
 const wrapper = ({ children }) => (
     <UIProvider>
         <ModalProvider>
-            <GameDataProvider>
-                <TrainerProvider>
-                    <DataProvider>
-                        <PokemonProvider>{children}</PokemonProvider>
-                    </DataProvider>
-                </TrainerProvider>
-            </GameDataProvider>
+            <ConfirmModalProvider>
+                <GameDataProvider>
+                    <TrainerProvider>
+                        <DataProvider>
+                            <PokemonProvider>{children}</PokemonProvider>
+                        </DataProvider>
+                    </TrainerProvider>
+                </GameDataProvider>
+            </ConfirmModalProvider>
         </ModalProvider>
     </UIProvider>
 );
@@ -46,6 +49,7 @@ const renderAll = () => renderHook(() => ({
     pokemon: usePokemonContext(),
     trainer: useTrainerContext(),
     modal: useModal(),
+    confirmModal: useConfirmModal(),
     gameData: useGameData(),
 }), { wrapper });
 
@@ -191,9 +195,9 @@ describe('PokemonContext', () => {
             const toastSpy = vi.spyOn(toast, 'show');
 
             act(() => result.current.pokemon.deletePokemon(1));
-            expect(result.current.modal.confirmModal.title).toBe('Release Pokémon');
+            expect(result.current.confirmModal.confirmModal.title).toBe('Release Pokémon');
 
-            act(() => result.current.modal.confirmModal.onConfirm());
+            act(() => result.current.confirmModal.confirmModal.onConfirm());
             expect(result.current.trainer.party).toHaveLength(0);
             expect(toastSpy).toHaveBeenCalled();
 

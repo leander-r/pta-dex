@@ -6,14 +6,14 @@ import { useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { POKEMON_TYPES } from '../../data/typeChart.js';
-import { useModal, useFilter } from '../../contexts/index.js';
+import { useDetailModal, useFilter } from '../../contexts/index.js';
 
 /**
  * MovesSection - Display and search moves database
  * Uses ModalContext for showDetail, FilterContext for filter state
  */
 const MovesSection = () => {
-    const { showDetail } = useModal();
+    const { showDetail } = useDetailModal();
     const { movesFilter: filter, setMovesFilter: setFilter } = useFilter();
 
     const filteredMoves = useMemo(() => {

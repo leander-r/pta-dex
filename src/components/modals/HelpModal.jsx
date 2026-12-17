@@ -1,5 +1,5 @@
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useUI } from '../../contexts/index.js';
+import { useHelp } from '../../contexts/index.js';
 
 const HELP_CONTENT = {
     'stat-allocation': {
@@ -205,7 +205,7 @@ const HELP_CONTENT = {
 };
 
 const HelpModal = () => {
-    const { helpTopic, closeHelp } = useUI();
+    const { helpTopic, closeHelp } = useHelp();
     const { modalRef } = useModalKeyboard(!!helpTopic, closeHelp);
 
     if (!helpTopic) return null;

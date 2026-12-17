@@ -4,14 +4,14 @@
 
 import { useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
-import { useModal, useFilter } from '../../contexts/index.js';
+import { useDetailModal, useFilter } from '../../contexts/index.js';
 
 /**
  * AbilitiesSection - Display and search abilities database
  * Uses ModalContext for showDetail, FilterContext for filter state
  */
 const AbilitiesSection = () => {
-    const { showDetail } = useModal();
+    const { showDetail } = useDetailModal();
     const { abilitiesFilter: filter, setAbilitiesFilter: setFilter } = useFilter();
 
     const filteredAbilities = useMemo(() => {

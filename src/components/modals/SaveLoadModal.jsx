@@ -6,7 +6,7 @@
 
 import { useState, useEffect } from 'react';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal, useUI } from '../../contexts/index.js';
+import { useModal, useHelp } from '../../contexts/index.js';
 import { useData } from '../../contexts/DataContext.jsx';
 import toast from '../../utils/toast.js';
 
@@ -329,7 +329,7 @@ const AutoSaveCard = ({ autoSave, onLoad }) => {
 
 const SaveLoadModal = () => {
     const { showSaveLoadModal, closeSaveLoadModal } = useModal();
-    const { showHelp } = useUI();
+    const { showHelp } = useHelp();
     const { saveSlots, saveToSlot, loadFromSlot, deleteSlot, renameSlot, restoreAutoBackup } = useData();
 
     const [autoSave, setAutoSave] = useState(null);

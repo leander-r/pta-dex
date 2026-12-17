@@ -4,7 +4,7 @@
 
 import { useState, useMemo, useRef, useCallback } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
-import { useData, useModal, useTrainerContext, usePokemonContext } from '../../contexts/index.js';
+import { useData, useConfirmModal, useDetailModal, useTrainerContext, usePokemonContext } from '../../contexts/index.js';
 import { calculatePokemonHP, parseDice, parseHealFormula, parseReviveAmount, parseStatusCure } from '../../utils/dataUtils.js';
 import { STATUS_CONDITIONS } from '../../data/statusConditions.js';
 import toast from '../../utils/toast.js';
@@ -33,7 +33,8 @@ const rollHealFormula = (formula, maxHP) => {
  */
 const InventoryTab = () => {
     const { inventory, setInventory } = useData();
-    const { showConfirm, setDetailModal } = useModal();
+    const { showConfirm } = useConfirmModal();
+    const { setDetailModal } = useDetailModal();
     const { party } = useTrainerContext();
     const { updatePokemon } = usePokemonContext();
     const [filter, setFilter] = useState('all');

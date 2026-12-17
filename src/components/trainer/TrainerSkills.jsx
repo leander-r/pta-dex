@@ -3,7 +3,7 @@
 // ============================================================
 
 import { useState } from 'react';
-import { useTrainerContext, useGameData, useModal, useUI } from '../../contexts/index.js';
+import { useTrainerContext, useGameData, useDetailModal, useHelp } from '../../contexts/index.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 import toast from '../../utils/toast.js';
 
@@ -60,8 +60,8 @@ const calculateSkillBonus = (rank, statValue) => {
 const TrainerSkills = () => {
     const { trainer } = useTrainerContext();
     const { GAME_DATA } = useGameData();
-    const { showHelp } = useUI();
-    const { showDetail } = useModal();
+    const { showHelp } = useHelp();
+    const { showDetail } = useDetailModal();
     const currentSkills = trainer.skills || {};
 
     // Skills are granted only by Trainer Classes (PH2 p.18: a Base Class grants a pick

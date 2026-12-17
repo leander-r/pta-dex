@@ -4,7 +4,7 @@
 // App header with trainer selector and menu
 
 import { useState, useRef, useEffect } from 'react';
-import { useTrainerContext, useData, useUI, useModal } from '../../contexts/index.js';
+import { useTrainerContext, useData, useUI, useTheme, useModal, useConfirmModal } from '../../contexts/index.js';
 
 const MenuItem = ({ id, icon, label, onClick, danger, disabled, hoveredItem, setHoveredItem, title }) => (
     <button
@@ -72,8 +72,10 @@ const Header = () => {
         unarchiveTrainer
     } = useTrainerContext();
     const { exportSingleTrainer, exportAllData, importData, restoreAutoBackup, loadDemoTrainer } = useData();
-    const { theme, setTheme, compactMode, setCompactMode, setEditingPokemon } = useUI();
-    const { showConfirm, openSaveLoadModal, setShowCardModal, openPrintSheet } = useModal();
+    const { setEditingPokemon } = useUI();
+    const { theme, setTheme, compactMode, setCompactMode } = useTheme();
+    const { showConfirm } = useConfirmModal();
+    const { openSaveLoadModal, setShowCardModal, openPrintSheet } = useModal();
 
     // Active (non-archived) and archived trainer lists
     const activeTrainers = trainers.filter(t => !t.archived);
