@@ -6,8 +6,7 @@
 
 import { useState, useEffect } from 'react';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal, useHelp } from '../../contexts/index.js';
-import { useData } from '../../contexts/DataContext.jsx';
+import { useModal, useHelp, useData } from '../../contexts/index.js';
 import toast from '../../utils/toast.js';
 
 // ── Helpers ──────────────────────────────────────────────────

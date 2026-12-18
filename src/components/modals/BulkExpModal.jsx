@@ -5,8 +5,7 @@
 
 import { useState, useMemo } from 'react';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal, usePokemonContext } from '../../contexts/index.js';
-import { useTrainerContext } from '../../contexts/TrainerContext.jsx';
+import { useModal, usePokemonContext, useTrainerContext } from '../../contexts/index.js';
 import { calculatePokemonLevel } from '../../utils/dataUtils.js';
 import { getTypeColor } from '../../utils/typeUtils.js';
 

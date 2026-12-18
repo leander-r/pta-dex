@@ -242,12 +242,31 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
     // these don't call updatePokemon until the user explicitly confirms.
     const levelDraftNum = Math.min(100, Math.max(1, parseInt(levelDraft, 10) || 1));
     const hasLevelChange = levelDraftNum !== (pokemon.level || 1);
-    const handleConfirmLevel = () => updatePokemon({ level: levelDraftNum });
+    // The field snaps visibly to the clamped value on confirm (see the pokemon.level
+    // useEffect above), which a sighted user notices but a screen-reader user can't —
+    // a toast (announced via ToastContainer's role="status"/"alert") covers both.
+    const handleConfirmLevel = () => {
+        const rawParsed = parseInt(levelDraft, 10);
+        if (isNaN(rawParsed)) {
+            toast.warning(`"${levelDraft}" isn't a valid number — level set to ${levelDraftNum}.`);
+        } else if (rawParsed !== levelDraftNum) {
+            toast.warning(`Level must be between 1 and 100 — set to ${levelDraftNum}.`);
+        }
+        updatePokemon({ level: levelDraftNum });
+    };
     const handleCancelLevel = () => setLevelDraft(String(pokemon.level ?? 1));
 
     const expDraftNum = Math.max(0, parseInt(expDraft, 10) || 0);
     const hasExpChange = expDraftNum !== (pokemon.exp || 0);
-    const handleConfirmExp = () => updatePokemon({ exp: expDraftNum });
+    const handleConfirmExp = () => {
+        const rawParsed = parseInt(expDraft, 10);
+        if (isNaN(rawParsed)) {
+            toast.warning(`"${expDraft}" isn't a valid number — EXP set to ${expDraftNum}.`);
+        } else if (rawParsed !== expDraftNum) {
+            toast.warning(`EXP can't be negative — set to ${expDraftNum}.`);
+        }
+        updatePokemon({ exp: expDraftNum });
+    };
     const handleCancelExp = () => setExpDraft(String(pokemon.exp ?? 0));
     // Preview level so Confirm doesn't surprise the player with a level change
     const previewLevelFromExp = (exp) => {

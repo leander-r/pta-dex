@@ -116,11 +116,13 @@ const PokemonCardCollapsed = ({
                         style={{ width: '16px', height: '16px', cursor: 'pointer' }}
                     />
                 ) : (
+                    // Mouse/touch-drag affordance only — it has no standalone action of its
+                    // own, so it must not present as an interactive control (a keyboard/screen
+                    // reader user who activated it would hear "button" and have it do nothing).
+                    // The real keyboard-accessible equivalent is the Move Up/Down overflow menu.
                     <span
-                        role="button"
-                        tabIndex={0}
-                        aria-label="Drag to reorder"
-                        title="Drag to reorder"
+                        aria-hidden="true"
+                        title="Drag to reorder (or use the ⋮ menu for Move Up/Down)"
                         style={{ cursor: 'grab', fontSize: '14px', color: 'var(--text-muted)', userSelect: 'none' }}
                     >
                         ⠿
