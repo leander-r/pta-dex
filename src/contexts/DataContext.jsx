@@ -22,6 +22,10 @@ import {
 } from '../data/constants.js';
 import { createDemoTrainer } from '../data/demoTrainer.js';
 
+// Save format version. Bump this and add a step to SAVE_MIGRATIONS below whenever the
+// save shape changes — migrateOldData dispatches off `loadedData.version`, not shape-sniffing.
+const CURRENT_SAVE_VERSION = 3;
+
 const DataContext = createContext(null);
 
 export const useData = () => {
@@ -98,7 +102,7 @@ export const DataProvider = ({ children }) => {
                 inventory,
                 customSpecies,
                 lastSaved: new Date().toISOString(),
-                version: '2.1'
+                version: CURRENT_SAVE_VERSION
             };
 
             if (window.storage) {
@@ -146,46 +150,64 @@ export const DataProvider = ({ children }) => {
             };
         };
 
-        if (loadedData.trainer && !loadedData.trainers) {
-            let trainerData = loadedData.trainer;
+        // Ordered migration steps, each taking data from `to - 1` up to `to`. Dispatched by
+        // the loaded save's version — a save already at `to` or later skips that step.
+        const SAVE_MIGRATIONS = [
+            {
+                to: 2,
+                // Pre-multi-trainer format: { trainer, pokemon, inventory } -> { trainers: [...], activeTrainerId, inventory }
+                migrate: (data) => {
+                    if (!data.trainer || data.trainers) return data;
+                    let trainerData = data.trainer;
 
-            if (!trainerData.classes) {
-                const migratedClasses = [];
-                if (trainerData.class) migratedClasses.push(trainerData.class);
-                if (trainerData.advancedClass) migratedClasses.push(trainerData.advancedClass);
-                trainerData = { ...trainerData, classes: migratedClasses };
+                    if (!trainerData.classes) {
+                        const migratedClasses = [];
+                        if (trainerData.class) migratedClasses.push(trainerData.class);
+                        if (trainerData.advancedClass) migratedClasses.push(trainerData.advancedClass);
+                        trainerData = { ...trainerData, classes: migratedClasses };
+                    }
+
+                    trainerData = {
+                        ...trainerData,
+                        id: trainerData.id || Date.now(),
+                        pokemon: data.pokemon || trainerData.pokemon || []
+                    };
+
+                    return {
+                        trainers: [trainerData],
+                        activeTrainerId: trainerData.id,
+                        inventory: data.inventory || []
+                    };
+                }
+            },
+            {
+                to: 3,
+                // Per-trainer: pokemon[] -> party[]/reserve[] split; skills array -> {name: rank} object
+                migrate: (data) => {
+                    if (!data.trainers) return data;
+                    return {
+                        ...data,
+                        trainers: data.trainers.map(t => ({
+                            ...migratePokemonToPartyReserve(t),
+                            skills: migrateSkillsToObject(t.skills)
+                        }))
+                    };
+                }
             }
+        ];
 
-            trainerData = {
-                ...trainerData,
-                id: trainerData.id || Date.now(),
-                pokemon: loadedData.pokemon || trainerData.pokemon || []
-            };
+        let data = loadedData;
+        const parsedVersion = parseFloat(data.version);
+        let version = Number.isFinite(parsedVersion) ? Math.floor(parsedVersion) : 1;
 
-            trainerData = migratePokemonToPartyReserve(trainerData);
-            trainerData = {
-                ...trainerData,
-                skills: migrateSkillsToObject(trainerData.skills)
-            };
-
-            return {
-                trainers: [trainerData],
-                activeTrainerId: trainerData.id,
-                inventory: loadedData.inventory || []
-            };
+        for (const step of SAVE_MIGRATIONS) {
+            if (version < step.to) {
+                data = step.migrate(data);
+                version = step.to;
+            }
         }
 
-        if (loadedData.trainers) {
-            return {
-                ...loadedData,
-                trainers: loadedData.trainers.map(t => ({
-                    ...migratePokemonToPartyReserve(t),
-                    skills: migrateSkillsToObject(t.skills)
-                }))
-            };
-        }
-
-        return loadedData;
+        return { ...data, version: CURRENT_SAVE_VERSION };
     }, []);
 
     // Load data from storage
@@ -372,7 +394,7 @@ export const DataProvider = ({ children }) => {
                 activeTrainerId,
                 inventory,
                 customSpecies,
-                version: '2.1',
+                version: CURRENT_SAVE_VERSION,
                 _preview: buildPreview()
             };
             persistSlots(slots);
@@ -456,7 +478,7 @@ export const DataProvider = ({ children }) => {
             inventory,
             customSpecies,
             exportedAt: new Date().toISOString(),
-            version: '2.1',
+            version: CURRENT_SAVE_VERSION,
             _m: { c: 'leander_rsr', h: '6c65616e6465725f727372' },
             _summary: {
                 trainerCount: trainers.length,
