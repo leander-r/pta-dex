@@ -12,6 +12,7 @@ import SkillChecks from './SkillChecks.jsx';
 import DeathSaves from './DeathSaves.jsx';
 import BiomeEncounters from './BiomeEncounters.jsx';
 import ContestRunner from './ContestRunner.jsx';
+import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 
 // Sections drawn directly from the PTA GM Guide (final).pdf
 const SECTIONS = [
@@ -39,6 +40,7 @@ const SECTION_COMPONENTS = {
 const GMTab = () => {
     const [activeSection, setActiveSection] = useState('capture');
     const visitedRef = useRef(new Set(['capture']));
+    const handleTabKeyDown = useTabListKeyboard();
 
     const handleSectionChange = (id) => {
         visitedRef.current.add(id);
@@ -59,6 +61,7 @@ const GMTab = () => {
             <div
                 role="tablist"
                 className="tabs"
+                onKeyDown={handleTabKeyDown}
                 style={{
                     display: 'flex',
                     flexWrap: 'wrap',
@@ -77,6 +80,7 @@ const GMTab = () => {
                         onClick={() => handleSectionChange(id)}
                         className={activeSection === id ? 'tab active' : 'tab'}
                         aria-selected={activeSection === id}
+                        tabIndex={activeSection === id ? 0 : -1}
                         aria-label={`${label} — ${description}`}
                         title={description}
                         style={{

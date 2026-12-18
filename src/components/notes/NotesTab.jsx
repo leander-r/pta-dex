@@ -6,6 +6,7 @@
 import { useState, useCallback, useRef } from 'react';
 import { useTrainerContext, useConfirmModal, useHelp } from '../../contexts/index.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
+import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 import toast from '../../utils/toast.js';
 
 const QUEST_STATUSES = [
@@ -23,6 +24,7 @@ const NotesTab = () => {
     const { showConfirm } = useConfirmModal();
     const { showHelp } = useHelp();
     const [noteTab, setNoteTab] = useState('campaign');
+    const handleTabKeyDown = useTabListKeyboard();
     const [isFocused, setIsFocused] = useState(false);
     const [lastSaved, setLastSaved] = useState(null);
     const saveTimerRef = useRef(null);
@@ -127,14 +129,14 @@ const NotesTab = () => {
             </p>
 
             {/* Tab switcher */}
-            <div role="tablist" className="tabs" style={{ marginBottom: '15px' }}>
-                <button role="tab" aria-selected={isCampaign} className={`tab ${isCampaign ? 'active' : ''}`} onClick={() => setNoteTab('campaign')}>
+            <div role="tablist" className="tabs" onKeyDown={handleTabKeyDown} style={{ marginBottom: '15px' }}>
+                <button role="tab" aria-selected={isCampaign} tabIndex={isCampaign ? 0 : -1} className={`tab ${isCampaign ? 'active' : ''}`} onClick={() => setNoteTab('campaign')}>
                     📖 Campaign
                 </button>
-                <button role="tab" aria-selected={isSession} className={`tab ${isSession ? 'active' : ''}`} onClick={() => setNoteTab('session')}>
+                <button role="tab" aria-selected={isSession} tabIndex={isSession ? 0 : -1} className={`tab ${isSession ? 'active' : ''}`} onClick={() => setNoteTab('session')}>
                     🗒️ Session
                 </button>
-                <button role="tab" aria-selected={isQuests} className={`tab ${isQuests ? 'active' : ''}`} onClick={() => setNoteTab('quests')}>
+                <button role="tab" aria-selected={isQuests} tabIndex={isQuests ? 0 : -1} className={`tab ${isQuests ? 'active' : ''}`} onClick={() => setNoteTab('quests')}>
                     📋 Quests{activeCount > 0 && ` (${activeCount})`}
                 </button>
             </div>

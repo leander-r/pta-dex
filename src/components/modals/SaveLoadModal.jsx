@@ -247,53 +247,38 @@ const SlotCard = ({ index, slot, onSave, onLoad, onDelete, onRename }) => {
     );
 };
 
-// ── Auto-Save Card ─────────────────────────────────────────────
+// ── Auto-Backup Section (rolling window of generations) ────────
 
-const AutoSaveCard = ({ autoSave, onLoad }) => {
-    const cardStyle = {
-        border: '1px solid var(--border-medium, #ddd)',
-        borderRadius: '10px',
-        padding: '14px 16px',
-        marginBottom: '16px',
-        background: 'var(--bg-secondary, #f8f8f8)'
-    };
+const AUTO_BACKUP_CARD_STYLE = {
+    border: '1px solid var(--border-medium, #ddd)',
+    borderRadius: '10px',
+    padding: '14px 16px',
+    marginBottom: '10px',
+    background: 'var(--bg-secondary, #f8f8f8)'
+};
 
-    if (!autoSave) {
-        return (
-            <div style={cardStyle}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{
-                        fontSize: '11px', fontWeight: '700', letterSpacing: '1px',
-                        color: 'var(--text-muted, #888)', textTransform: 'uppercase'
-                    }}>
-                        Auto Save
-                    </span>
-                    <span style={{ color: 'var(--text-muted, #888)', fontSize: '13px', fontStyle: 'italic' }}>
-                        No auto-backup yet
-                    </span>
-                </div>
-            </div>
-        );
-    }
-
+/** One generation of the rolling auto-backup history. `index` 0 is the most recent. */
+const AutoBackupCard = ({ payload, savedAt, index, onLoad }) => {
     // Derive preview from raw trainer data — saveData() doesn't include _summary
-    const savedAt = autoSave.lastSaved;
-    const trainers = autoSave.trainers || [];
-    const active = trainers.find(t => t.id === autoSave.activeTrainerId) || trainers[0];
+    const trainers = payload.trainers || [];
+    const active = trainers.find(t => t.id === payload.activeTrainerId) || trainers[0];
     const partyNames = (active?.party || []).slice(0, 3).map(p => p.name || p.species || 'Unknown');
+    const genLabel = index === 0 ? 'Most Recent' : `${index + 1} Saves Ago`;
 
     return (
-        <div style={cardStyle}>
+        <div style={AUTO_BACKUP_CARD_STYLE}>
             <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '6px' }}>
                 <span style={{
                     fontSize: '11px', fontWeight: '700', letterSpacing: '1px',
                     color: 'var(--text-muted, #888)', textTransform: 'uppercase'
                 }}>
-                    Auto Save
+                    {genLabel}
                 </span>
-                <span style={{ fontSize: '11px', color: 'var(--text-muted, #888)' }}>
-                    {formatDate(savedAt)}
-                </span>
+                {savedAt && (
+                    <span style={{ fontSize: '11px', color: 'var(--text-muted, #888)' }}>
+                        {formatDate(savedAt)}
+                    </span>
+                )}
             </div>
             <div style={{ fontSize: '13px', color: 'var(--text-primary)', marginBottom: '10px' }}>
                 <div>
@@ -310,7 +295,7 @@ const AutoSaveCard = ({ autoSave, onLoad }) => {
                 )}
             </div>
             <button
-                onClick={onLoad}
+                onClick={() => onLoad(index)}
                 style={{
                     ...BTN_BASE,
                     background: 'var(--bg-secondary)',
@@ -318,8 +303,43 @@ const AutoSaveCard = ({ autoSave, onLoad }) => {
                     border: '1px solid var(--border-medium)'
                 }}
             >
-                Load Auto-Save
+                Load This Backup
             </button>
+        </div>
+    );
+};
+
+/** List of auto-backup generations (newest first), or an empty-state message. */
+const AutoBackupSection = ({ backups, onLoad }) => {
+    if (backups.length === 0) {
+        return (
+            <div style={AUTO_BACKUP_CARD_STYLE}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                    <span style={{
+                        fontSize: '11px', fontWeight: '700', letterSpacing: '1px',
+                        color: 'var(--text-muted, #888)', textTransform: 'uppercase'
+                    }}>
+                        Auto Save
+                    </span>
+                    <span style={{ color: 'var(--text-muted, #888)', fontSize: '13px', fontStyle: 'italic' }}>
+                        No auto-backup yet
+                    </span>
+                </div>
+            </div>
+        );
+    }
+
+    return (
+        <div style={{ marginBottom: '6px' }}>
+            {backups.map((backup, index) => (
+                <AutoBackupCard
+                    key={index}
+                    payload={backup.payload}
+                    savedAt={backup.savedAt}
+                    index={index}
+                    onLoad={onLoad}
+                />
+            ))}
         </div>
     );
 };
@@ -331,18 +351,26 @@ const SaveLoadModal = () => {
     const { showHelp } = useHelp();
     const { saveSlots, saveToSlot, loadFromSlot, deleteSlot, renameSlot, restoreAutoBackup } = useData();
 
-    const [autoSave, setAutoSave] = useState(null);
+    const [autoBackups, setAutoBackups] = useState([]);
 
     const { modalRef } = useModalKeyboard(showSaveLoadModal, closeSaveLoadModal);
 
-    // Read auto-backup from localStorage when modal opens
+    // Read the rolling auto-backup history from localStorage when modal opens. Falls
+    // back to the old single-generation 'pta-auto-backup' key so an existing backup
+    // from before the rolling window shipped still shows up once, as "Most Recent".
     useEffect(() => {
         if (!showSaveLoadModal) return;
         try {
-            const raw = localStorage.getItem('pta-auto-backup');
-            setAutoSave(raw ? JSON.parse(raw) : null);
+            const raw = localStorage.getItem('pta-auto-backup-history');
+            const history = raw ? JSON.parse(raw) : null;
+            if (Array.isArray(history) && history.length > 0) {
+                setAutoBackups(history.map(({ savedAt, data }) => ({ savedAt, payload: JSON.parse(data) })));
+                return;
+            }
+            const legacy = localStorage.getItem('pta-auto-backup');
+            setAutoBackups(legacy ? [{ savedAt: null, payload: JSON.parse(legacy) }] : []);
         } catch {
-            setAutoSave(null);
+            setAutoBackups([]);
         }
     }, [showSaveLoadModal]);
 
@@ -429,7 +457,7 @@ const SaveLoadModal = () => {
                 {/* Body */}
                 <div style={{ padding: '16px 25px 20px 25px', overflowY: 'auto', flex: 1 }}>
                     {/* Auto-save */}
-                    <AutoSaveCard autoSave={autoSave} onLoad={restoreAutoBackup} />
+                    <AutoBackupSection backups={autoBackups} onLoad={restoreAutoBackup} />
 
                     {/* Divider label */}
                     <div style={{

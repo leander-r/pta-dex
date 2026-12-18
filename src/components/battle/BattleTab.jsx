@@ -23,6 +23,7 @@ import PartyStrip from './PartyStrip.jsx';
 import RollHistory from './RollHistory.jsx';
 import RollResultEntry from './RollResultEntry.jsx';
 import DiscordWebhookConfig from './DiscordWebhookConfig.jsx';
+import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 import ContestPanel from './ContestPanel.jsx';
 
 // Hardcoded battle form changes for Pokémon not covered by the external Pokédex's megaForms field.
@@ -128,6 +129,7 @@ const BattleTab = () => {
     const { showHelp } = useHelp();
 
     const [mode, setMode] = useState('pokemon');
+    const handleTabKeyDown = useTabListKeyboard();
     const [subMode, setSubMode] = useState('battle');
     const [selectedMove, setSelectedMove] = useState(null);
     const [selectedSkill, setSelectedSkill] = useState('');
@@ -593,11 +595,11 @@ const BattleTab = () => {
             )}
 
             {/* Mode Selector */}
-            <div role="tablist" className="tabs" style={{ marginBottom: '15px' }}>
-                <button role="tab" aria-selected={mode === 'pokemon'} className={`tab ${mode === 'pokemon'  ? 'active' : ''}`} onClick={() => setMode('pokemon')}>⚔️ Pokémon</button>
-                <button role="tab" aria-selected={mode === 'trainer'} className={`tab ${mode === 'trainer'  ? 'active' : ''}`} onClick={() => setMode('trainer')}>🎯 Trainer</button>
-                <button role="tab" aria-selected={mode === 'custom'} className={`tab ${mode === 'custom'   ? 'active' : ''}`} onClick={() => setMode('custom')}>🎲 Custom</button>
-                <button role="tab" aria-selected={mode === 'heal'} className={`tab ${mode === 'heal'     ? 'active' : ''}`} onClick={() => setMode('heal')}>🩹 Heal</button>
+            <div role="tablist" className="tabs" onKeyDown={handleTabKeyDown} style={{ marginBottom: '15px' }}>
+                <button role="tab" aria-selected={mode === 'pokemon'} tabIndex={mode === 'pokemon' ? 0 : -1} className={`tab ${mode === 'pokemon'  ? 'active' : ''}`} onClick={() => setMode('pokemon')}>⚔️ Pokémon</button>
+                <button role="tab" aria-selected={mode === 'trainer'} tabIndex={mode === 'trainer' ? 0 : -1} className={`tab ${mode === 'trainer'  ? 'active' : ''}`} onClick={() => setMode('trainer')}>🎯 Trainer</button>
+                <button role="tab" aria-selected={mode === 'custom'} tabIndex={mode === 'custom' ? 0 : -1} className={`tab ${mode === 'custom'   ? 'active' : ''}`} onClick={() => setMode('custom')}>🎲 Custom</button>
+                <button role="tab" aria-selected={mode === 'heal'} tabIndex={mode === 'heal' ? 0 : -1} className={`tab ${mode === 'heal'     ? 'active' : ''}`} onClick={() => setMode('heal')}>🩹 Heal</button>
             </div>
 
             <div className="grid-responsive-2">

@@ -16,6 +16,7 @@ import GameRulesSection from './GameRulesSection.jsx';
 import PokedexSection from './PokedexSection.jsx';
 import TrainerClassesSection from './TrainerClassesSection.jsx';
 import TrainerFeaturesSection from './TrainerFeaturesSection.jsx';
+import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 
 /**
  * ReferenceTab - Quick reference database browser
@@ -25,6 +26,7 @@ const ReferenceTab = () => {
     const [activeSection, setActiveSection] = useState('pokedex');
     const visitedRef = useRef(new Set(['pokedex']));
     const { pokedexJumpTarget } = useUI();
+    const handleTabKeyDown = useTabListKeyboard();
 
     // A "View in Pokédex" link elsewhere in the app sets pokedexJumpTarget —
     // switch to the Pokédex sub-section so PokedexSection can pick it up.
@@ -58,12 +60,13 @@ const ReferenceTab = () => {
                 Flex-wrap (not CSS Grid) deliberately: a grid with equal-width columns forces every
                 chip as wide as the widest, over-packing short labels into unreadable fixed columns
                 on wide screens — flex lets each chip size to its own label and simply wrap. */}
-            <div role="tablist" className="tabs" style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '16px' }}>
+            <div role="tablist" className="tabs" onKeyDown={handleTabKeyDown} style={{ display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '16px' }}>
                 {sections.map(section => (
                     <button
                         key={section.id}
                         role="tab"
                         aria-selected={activeSection === section.id}
+                        tabIndex={activeSection === section.id ? 0 : -1}
                         className={`tab ${activeSection === section.id ? 'active' : ''}`}
                         onClick={() => { visitedRef.current.add(section.id); setActiveSection(section.id); }}
                         title={section.label}

@@ -13,6 +13,7 @@ import toast from '../../utils/toast.js';
 import { useGameData, useUI, useModal, useConfirmModal, useTrainerContext, usePokemonContext } from '../../contexts/index.js';
 import { MAX_POKEMON_IMPORT_BYTES } from '../../data/constants.js';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/storageUtils.js';
+import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 
 /**
  * PokemonTab - Main Pokemon management container
@@ -21,6 +22,7 @@ import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/storageUti
 const PokemonTab = () => {
     // Get state from contexts
     const { customSpecies, setCustomSpecies } = useGameData();
+    const handleTabKeyDown = useTabListKeyboard();
     const { pokemonView, setPokemonView, editingPokemon: editingPokemonId, setEditingPokemon: setEditingPokemonId } = useUI();
     const { setShowCustomSpeciesModal, setEditingCustomSpeciesId, setShowBulkExpModal, openComparison } = useModal();
     const { showConfirm } = useConfirmModal();
@@ -405,10 +407,11 @@ const PokemonTab = () => {
 
             {/* View Toggle */}
             <div style={{ display: 'flex', gap: '10px', marginBottom: '15px', flexWrap: 'wrap', alignItems: 'center' }}>
-                <div role="tablist" className="tabs" style={{ flex: 1 }}>
+                <div role="tablist" className="tabs" onKeyDown={handleTabKeyDown} style={{ flex: 1 }}>
                     <button
                         role="tab"
                         aria-selected={pokemonView === 'party'}
+                        tabIndex={pokemonView === 'party' ? 0 : -1}
                         className={`tab ${pokemonView === 'party' ? 'active' : ''}`}
                         onClick={() => setPokemonView('party')}
                     >
@@ -417,6 +420,7 @@ const PokemonTab = () => {
                     <button
                         role="tab"
                         aria-selected={pokemonView === 'reserve'}
+                        tabIndex={pokemonView === 'reserve' ? 0 : -1}
                         className={`tab ${pokemonView === 'reserve' ? 'active' : ''}`}
                         onClick={() => setPokemonView('reserve')}
                     >

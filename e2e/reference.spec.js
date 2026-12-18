@@ -57,6 +57,33 @@ test('switching to Type Chart shows the effectiveness chart', async ({ page }) =
     await expect(page.getByRole('heading', { name: 'Type Effectiveness Chart' })).toBeVisible();
 });
 
+test('arrow keys move focus and switch sections; Tab skips past the tablist in one stop', async ({ page }) => {
+    const pokedexTab = page.getByRole('tab', { name: 'Pokédex' });
+    const typeChartTab = page.getByRole('tab', { name: 'Type Chart' });
+
+    await pokedexTab.focus();
+    await expect(pokedexTab).toHaveAttribute('tabindex', '0');
+    await expect(typeChartTab).toHaveAttribute('tabindex', '-1');
+
+    await page.keyboard.press('ArrowRight');
+    await expect(typeChartTab).toBeFocused();
+    await expect(typeChartTab).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('heading', { name: 'Type Effectiveness Chart' })).toBeVisible();
+    // Roving tabindex follows the newly-selected tab
+    await expect(typeChartTab).toHaveAttribute('tabindex', '0');
+    await expect(pokedexTab).toHaveAttribute('tabindex', '-1');
+
+    await page.keyboard.press('ArrowLeft');
+    await expect(pokedexTab).toBeFocused();
+    await expect(pokedexTab).toHaveAttribute('aria-selected', 'true');
+
+    await page.keyboard.press('End');
+    await expect(page.getByRole('tab', { name: 'EXP Chart' })).toBeFocused();
+
+    await page.keyboard.press('Home');
+    await expect(pokedexTab).toBeFocused();
+});
+
 test('switching to Moves Database lists the seeded move', async ({ page }) => {
     await page.getByRole('tab', { name: 'Moves Database' }).click();
     await expect(page.getByText(/Moves Database \(\d+ moves\)/)).toBeVisible();

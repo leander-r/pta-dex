@@ -16,6 +16,7 @@ import { STATUS_CONDITIONS } from '../../data/statusConditions.js';
 import { MAX_TOTAL_MOVES } from '../../data/constants.js';
 import { useGameData, useConfirmModal, useDetailModal, usePokemonContext, useUI } from '../../contexts/index.js';
 import { tileMenuStyle, tileMenuItemStyle } from './pokemonCardShared.js';
+import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 
 const PokemonCardHeader = ({
     pokemon,
@@ -33,6 +34,7 @@ const PokemonCardHeader = ({
     const { showDetail } = useDetailModal();
     const { getEvolutionOptions } = usePokemonContext();
     const { setActiveTab, setPokedexJumpTarget } = useUI();
+    const handleTabKeyDown = useTabListKeyboard();
 
     // Snapshot taken when editing opens — used to revert on Cancel. This component
     // only mounts while isEditing is true, so a lazy initializer captures it exactly
@@ -341,7 +343,7 @@ const PokemonCardHeader = ({
             </div>
 
             {/* Edit Tabs */}
-            <div role="tablist" className="tabs pokemon-card-tabs" style={{ padding: '0 15px', overflowX: 'auto', flexShrink: 0 }}>
+            <div role="tablist" className="tabs pokemon-card-tabs" onKeyDown={handleTabKeyDown} style={{ padding: '0 15px', overflowX: 'auto', flexShrink: 0 }}>
                 {[
                     { id: 'info',      icon: 'ℹ️',  label: 'Info'   },
                     { id: 'stats',     icon: '📊',  label: 'Stats',  badge: (pokemon.statPointsAvailable || 0) > 0 ? String(pokemon.statPointsAvailable) : null },
@@ -353,6 +355,7 @@ const PokemonCardHeader = ({
                         key={id}
                         role="tab"
                         aria-selected={editTab === id}
+                        tabIndex={editTab === id ? 0 : -1}
                         className={`tab ${editTab === id ? 'active' : ''}`}
                         onClick={() => setEditTab(id)}
                         style={{ display: 'inline-flex', alignItems: 'center', gap: '5px' }}

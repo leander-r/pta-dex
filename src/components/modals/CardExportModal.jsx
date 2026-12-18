@@ -9,6 +9,7 @@ import { getPokemonDisplayImage } from '../../utils/pokemonSprite.js';
 import { copyToClipboard, downloadCardAsImage } from '../../utils/exportUtils.js';
 import toast from '../../utils/toast.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
+import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 import { useModal, useConfirmModal, useTrainerContext, usePokemonContext, useData } from '../../contexts/index.js';
 import TrainerCard from './CardExportModalTrainerCard.jsx';
 import TeamCard from './CardExportModalTeamCard.jsx';
@@ -27,6 +28,7 @@ const CardExportModal = () => {
     const { exportTrainerText, exportTeamText, exportPokemonText } = useData();
 
     const [isExporting, setIsExporting] = React.useState(false);
+    const handleTabKeyDown = useTabListKeyboard();
 
     // Combine party and reserve for all pokemon
     const allPokemon = [...(party || []), ...(reserve || [])];
@@ -158,10 +160,11 @@ const CardExportModal = () => {
 
                 {/* Scrollable content: tabs + card preview */}
                 <div style={{ overflowY: 'auto', flex: 1, padding: '20px 25px' }}>
-                    <div role="tablist" className="tabs">
+                    <div role="tablist" className="tabs" onKeyDown={handleTabKeyDown}>
                         <button
                             role="tab"
                             aria-selected={cardType === 'trainer'}
+                            tabIndex={cardType === 'trainer' ? 0 : -1}
                             className={`tab ${cardType === 'trainer' ? 'active' : ''}`}
                             onClick={() => setCardType('trainer')}
                         >
@@ -170,6 +173,7 @@ const CardExportModal = () => {
                         <button
                             role="tab"
                             aria-selected={cardType === 'team'}
+                            tabIndex={cardType === 'team' ? 0 : -1}
                             className={`tab ${cardType === 'team' ? 'active' : ''}`}
                             onClick={() => setCardType('team')}
                         >
@@ -178,6 +182,7 @@ const CardExportModal = () => {
                         <button
                             role="tab"
                             aria-selected={cardType === 'pokemon'}
+                            tabIndex={cardType === 'pokemon' ? 0 : -1}
                             className={`tab ${cardType === 'pokemon' ? 'active' : ''}`}
                             onClick={() => setCardType('pokemon')}
                         >

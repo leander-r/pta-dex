@@ -40,3 +40,32 @@ for (const tab of TABS) {
         expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
     });
 }
+
+// The checks above only ever scan each tab's cold/default state. A static scan can't
+// catch violations that only exist once something is actually open — the Pokémon edit
+// card, a modal, or a header dropdown each mount their own markup on demand.
+test('Pokémon edit card (expanded view) has no automatically detectable accessibility violations', async ({ page }) => {
+    await page.locator('.nav-button', { hasText: 'Pokémon Team' }).click();
+    await page.getByRole('button', { name: /Add Your First Pokémon/i }).click();
+    await expect(page.locator('.pokemon-card-expanded')).toBeVisible({ timeout: 5_000 });
+
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+});
+
+test('Data & Export header dropdown has no automatically detectable accessibility violations', async ({ page }) => {
+    await page.getByTitle('Data & Export').click();
+    await expect(page.locator('#data-menu-dropdown')).toBeVisible({ timeout: 5_000 });
+
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+});
+
+test('Card Export modal has no automatically detectable accessibility violations', async ({ page }) => {
+    await page.getByTitle('Data & Export').click();
+    await page.getByText('Export Cards', { exact: true }).click();
+    await expect(page.locator('#card-export-modal-title')).toBeVisible({ timeout: 5_000 });
+
+    const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+    expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);
+});

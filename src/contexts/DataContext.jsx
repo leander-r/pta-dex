@@ -18,13 +18,35 @@ import {
     MS_PER_DAY,
     BACKUP_REMINDER_DAYS,
     AUTOSAVE_DEBOUNCE_MS,
-    AUTOSAVE_INTERVAL_MS
+    AUTOSAVE_INTERVAL_MS,
+    AUTO_BACKUP_GENERATIONS
 } from '../data/constants.js';
 import { createDemoTrainer } from '../data/demoTrainer.js';
 
 // Save format version. Bump this and add a step to SAVE_MIGRATIONS below whenever the
 // save shape changes — migrateOldData dispatches off `loadedData.version`, not shape-sniffing.
 const CURRENT_SAVE_VERSION = 3;
+
+// Rolling auto-backup history: an array of { savedAt, data } entries, newest first,
+// capped at AUTO_BACKUP_GENERATIONS. `data` is the raw JSON string of a past
+// 'pta-enhanced-save-data' value, so restoring just re-parses + migrates it like any
+// other loaded save. Falls back to the old single-generation 'pta-auto-backup' key
+// (pre-rolling-window) so an existing backup isn't silently lost on first load after
+// this change ships.
+const readBackupHistory = () => {
+    try {
+        const raw = localStorage.getItem('pta-auto-backup-history');
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+        }
+    } catch {}
+    try {
+        const legacy = localStorage.getItem('pta-auto-backup');
+        if (legacy) return [{ savedAt: null, data: legacy }];
+    } catch {}
+    return [];
+};
 
 const DataContext = createContext(null);
 
@@ -86,10 +108,15 @@ export const DataProvider = ({ children }) => {
     // Save data to storage
     const saveData = useCallback(async () => {
         try {
-            // Auto-backup: snapshot the previous save before overwriting
+            // Auto-backup: snapshot the previous save before overwriting, keeping a
+            // rolling window of generations so a bad save doesn't erase the only way back.
             try {
                 const prev = localStorage.getItem('pta-enhanced-save-data');
-                if (prev) localStorage.setItem('pta-auto-backup', prev);
+                if (prev) {
+                    const history = readBackupHistory();
+                    history.unshift({ savedAt: new Date().toISOString(), data: prev });
+                    localStorage.setItem('pta-auto-backup-history', JSON.stringify(history.slice(0, AUTO_BACKUP_GENERATIONS)));
+                }
             } catch (backupError) {
                 // Don't fail the main save over this, but don't let it fail silently either —
                 // the user should know their safety net didn't update.
@@ -291,21 +318,24 @@ export const DataProvider = ({ children }) => {
         }
     }, [migrateOldData, setTrainers, setActiveTrainerId, setInventory, setCustomSpecies]);
 
-    // Restore from the rolling auto-backup snapshot
-    const restoreAutoBackup = useCallback(() => {
+    // Restore from a generation of the rolling auto-backup history (0 = most recent)
+    const restoreAutoBackup = useCallback((index = 0) => {
         showConfirm({
             title: 'Restore Auto-Backup',
-            message: 'This will replace your current data with the snapshot taken before your last save. Any changes since then will be lost. Continue?',
+            message: index === 0
+                ? 'This will replace your current data with the snapshot taken before your last save. Any changes since then will be lost. Continue?'
+                : `This will replace your current data with the snapshot from ${index + 1} saves ago. Any changes since then will be lost. Continue?`,
             danger: true,
             confirmLabel: 'Restore',
             onConfirm: async () => {
                 try {
-                    const backup = localStorage.getItem('pta-auto-backup');
-                    if (!backup) {
-                        toast.warning('No auto-backup found. Save at least once to create a backup snapshot.');
+                    const history = readBackupHistory();
+                    const entry = history[index];
+                    if (!entry) {
+                        toast.warning('No auto-backup found at that generation. Save at least once to create a backup snapshot.');
                         return;
                     }
-                    const parsed = JSON.parse(backup);
+                    const parsed = JSON.parse(entry.data);
                     const migrated = migrateOldData(parsed);
                     if (migrated.trainers && Array.isArray(migrated.trainers) && migrated.trainers.length > 0) {
                         const validActiveId = migrated.trainers.some(t => t.id === migrated.activeTrainerId)

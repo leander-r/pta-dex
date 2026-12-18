@@ -252,3 +252,11 @@ export const AUTOSAVE_DEBOUNCE_MS = 1000;
  * Auto-save interval (ms) — periodic save regardless of debounce
  */
 export const AUTOSAVE_INTERVAL_MS = 2 * 60 * 1000;
+
+/**
+ * How many auto-backup generations to keep. A single-generation backup gets
+ * overwritten by the very next auto-save — often within AUTOSAVE_DEBOUNCE_MS of
+ * whatever caused the bad state — leaving no way back. A rolling window survives
+ * a few saves past the problem.
+ */
+export const AUTO_BACKUP_GENERATIONS = 5;
