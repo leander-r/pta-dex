@@ -185,8 +185,11 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
     // Calculate current move counts for UI
     const naturalMoveCount = pokemon.moves?.filter(m => m.source === 'natural').length || 0;
     const taughtMoveCount = pokemon.moves?.filter(m => m.source === 'taught').length || 0;
-    // Homebrew Move Economy — mirrors the "Natural Move Economy" Feature: when enabled,
-    // the 4/4 natural-vs-taught split is ignored and only the 8-move total is enforced.
+    // Homebrew Move Economy: when enabled, the 4/4 natural-vs-taught split is ignored and
+    // only the 8-move total is enforced. Looser than the real "Natural Move Economy"
+    // Feature, which is asymmetric (a Taught move may only fill a Natural slot if it's
+    // also in the Pokémon's own Egg/Level-Up movepool) — this toggle is an explicitly
+    // homebrew simplification, not a faithful implementation of that Feature.
     const homebrewMoves = !!pokemon.homebrewMoves;
     const naturalAtCap = !homebrewMoves && naturalMoveCount >= MAX_NATURAL_MOVES;
     const taughtAtCap = !homebrewMoves && taughtMoveCount >= MAX_TAUGHT_MOVES;
@@ -212,9 +215,11 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
                 </div>
             </div>
 
-            {/* Homebrew Move Economy toggle — mirrors the official "Natural Move Economy"
-                Feature (Hatcher, 16 SDEF): lets any mix of moves fill the 8 slots instead
-                of enforcing the 4 natural / 4 taught split. */}
+            {/* Homebrew Move Economy toggle — inspired by the real "Natural Move Economy"
+                Feature (Hatcher, 16 SDEF), but looser: lets any mix of moves fill the 8
+                slots with no per-category cap, rather than that Feature's actual asymmetric
+                rule (Taught moves may only fill a Natural slot if also in the Pokémon's own
+                Egg/Level-Up movepool). Labeled "Homebrew" on-screen for exactly this reason. */}
             <label style={{
                 display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px',
                 cursor: 'pointer', fontSize: '12px', fontWeight: 'bold', color: 'var(--text-secondary)'

@@ -12,9 +12,10 @@ const MOCK_POKEDEX = [
 ];
 const MOCK_GAME_DATA = { moves:{}, abilities:{}, items:{}, features:{}, natures:{} };
 
-// All visited tabs stay mounted and are hidden via display:none on their wrapper div.
-// This selector finds the h2 in whichever tab panel is currently visible.
-const ACTIVE_H2 = '.content-area > div:not([style*="none"]) h2.section-title';
+// All visited tabs stay mounted and are hidden via inline display:none on their wrapper
+// div. Playwright's :visible pseudo-class checks actual rendered visibility rather than
+// string-matching the inline style, so it isn't tied to *how* a tab panel is hidden.
+const ACTIVE_H2 = '.content-area h2.section-title:visible';
 
 // Mock external fetches + navigate + wait for data to load
 test.beforeEach(async ({ page }) => {
@@ -34,7 +35,7 @@ test('app shell renders header and navigation', async ({ page }) => {
 test('trainer tab is active by default', async ({ page }) => {
     await expect(page.locator('.nav-button[aria-current="page"]')).toContainText('Trainer');
     // Trainer tab uses a two-column layout (no h2.section-title); check for the profile card
-    await expect(page.locator('.content-area > div:not([style*="none"]) .trainer-layout')).toBeVisible();
+    await expect(page.locator('.content-area .trainer-layout:visible')).toBeVisible();
 });
 
 test('navigate to Pokémon Team tab', async ({ page }) => {

@@ -12,6 +12,7 @@ import { useGameData, usePokedex, useModal, useConfirmModal, useDetailModal, use
 import { buildPokemonSkills, getEffectiveLevelUpMoves } from '../../utils/speciesFields.js';
 import { resizeImageFile } from '../../utils/imageUtils.js';
 import { MAX_NATURAL_MOVES } from '../../data/constants.js';
+import { RIBBON_TYPES } from '../../data/ribbons.js';
 import { getPokemonSprite, SHINY_SPRITE_FILTER, shinySparkleStyle } from '../../utils/pokemonSprite.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
@@ -1176,7 +1177,6 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
 
             {/* Ribbons */}
             {openInfoSections.contest && (() => {
-                const RIBBON_TYPES = [['cool', '😎'], ['beauty', '💎'], ['cute', '🌸'], ['smart', '🔮'], ['tough', '💪']];
                 const ribbons = pokemon.ribbons || {};
                 const customRibbons = pokemon.customRibbons || [];
                 const totalRibbons = Object.values(ribbons).reduce((s, v) => s + (v || 0), 0)
@@ -1229,7 +1229,7 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                             >+ Custom</button>
                         </label>
                         <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(60px, 1fr))', gap: '4px' }}>
-                            {RIBBON_TYPES.map(([type, icon]) => {
+                            {RIBBON_TYPES.map(({ key: type, icon }) => {
                                 const count = ribbons[type] || 0;
                                 return (
                                     <div key={type} className="detail-tile" style={{ cursor: 'default', padding: '6px 4px' }}>
@@ -1653,6 +1653,8 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                                     if (file) {
                                         resizeImageFile(file).then(dataUrl => {
                                             updatePokemon({ avatar: dataUrl });
+                                        }).catch(() => {
+                                            toast.error('Could not use that image — try a different file.');
                                         });
                                     }
                                 }}

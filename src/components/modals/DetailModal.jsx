@@ -25,26 +25,12 @@ const DetailModal = () => {
 
     if (!detailModal.show) return null;
 
-    const getHeaderBackground = () => {
-        switch (detailModal.type) {
-            case 'move':
-                return `linear-gradient(135deg, ${getTypeColor(detailModal.data?.type)}, ${getTypeColor(detailModal.data?.type)}dd)`;
-            case 'feature':
-                return 'var(--gradient-purple)';
-            case 'trainerClass':
-                return 'linear-gradient(135deg, #667eea, #4facfe)';
-            case 'ability':
-                return 'linear-gradient(135deg, #f093fb, #f5576c)';
-            case 'skill':
-                return 'linear-gradient(135deg, #4facfe, #00f2fe)';
-            case 'pokemonSkill':
-                return 'linear-gradient(135deg, #9c27b0, #4caf50)';
-            case 'item':
-                return 'linear-gradient(135deg, #fa709a, #fee140)';
-            default:
-                return 'var(--gradient-purple)';
-        }
-    };
+    // Moves get a gradient from their actual elemental type (meaningful game data);
+    // every other detail type shares the app's one brand gradient rather than each
+    // having its own arbitrary one-off hex pair.
+    const getHeaderBackground = () => detailModal.type === 'move'
+        ? `linear-gradient(135deg, ${getTypeColor(detailModal.data?.type)}, ${getTypeColor(detailModal.data?.type)}dd)`
+        : 'var(--gradient-purple)';
 
     const getIcon = () => {
         switch (detailModal.type) {

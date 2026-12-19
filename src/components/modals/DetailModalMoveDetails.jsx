@@ -35,7 +35,7 @@ const MoveDetails = ({ data, moveName }) => {
     const copyResult = () => {
         if (!contestRoll) return;
         const text = `${moveName} (${data.contestType}) ${data.contestDice}: [${contestRoll.rolls.join(', ')}] = ${contestRoll.total}`;
-        navigator.clipboard.writeText(text).then(() => toast.success('Result copied!'));
+        navigator.clipboard.writeText(text).then(() => toast.success('Result copied!')).catch(() => toast.error('Could not copy to clipboard'));
     };
 
     const copyDiscord = () => {
@@ -46,7 +46,7 @@ const MoveDetails = ({ data, moveName }) => {
             `🎲 [${contestRoll.rolls.join(', ')}] = **${contestRoll.total}**`,
         ];
         if (data.contestEffect) lines.push(`*${data.contestEffect}*`);
-        navigator.clipboard.writeText(lines.join('\n')).then(() => toast.success('Discord message copied!'));
+        navigator.clipboard.writeText(lines.join('\n')).then(() => toast.success('Discord message copied!')).catch(() => toast.error('Could not copy to clipboard'));
     };
 
     return (

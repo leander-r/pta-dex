@@ -90,7 +90,8 @@ const ContestPanel = ({ selectedPokemon, gameData, onRoll }) => {
         const parts = [name, selectedMove.name, selectedMove.contestType || '', roll.total];
         if (selectedMove.contestEffect) parts.push(selectedMove.contestEffect);
         navigator.clipboard.writeText(parts.join(' | '))
-            .then(() => toast.success('Copied! Paste this in GM Tools → Contests during your turn.'));
+            .then(() => toast.success('Copied! Paste this in GM Tools → Contests during your turn.'))
+            .catch(() => toast.error('Could not copy to clipboard'));
     };
 
     const color = CONTEST_COLORS[selectedMove?.contestType] || '#667eea';

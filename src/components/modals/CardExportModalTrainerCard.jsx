@@ -3,12 +3,11 @@
 // ============================================================
 
 import { calculateTrainerMaxHP } from '../../utils/dataUtils.js';
+import { RIBBON_KEYS } from '../../data/ribbons.js';
 import { CARD_TOKENS, StatBar, PillTag, SectionHeader } from './cardExportModalShared.jsx';
 
-const RIBBON_TYPES = ['cool', 'beauty', 'cute', 'smart', 'tough'];
-
 const TrainerCard = ({ trainer, pokemon }) => {
-    const totalRibbons = RIBBON_TYPES.reduce((s, key) => s + (trainer.ribbons?.[key] || 0), 0)
+    const totalRibbons = RIBBON_KEYS.reduce((s, key) => s + (trainer.ribbons?.[key] || 0), 0)
         + (trainer.customRibbons || []).reduce((s, r) => s + (r.count || 0), 0);
 
     return (

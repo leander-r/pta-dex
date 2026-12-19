@@ -6,9 +6,8 @@ import { getTypeColor } from '../../utils/typeUtils.js';
 import { getPokemonDisplayImage } from '../../utils/pokemonSprite.js';
 import { getActualStats, calculatePokemonHP, calculateSTAB } from '../../utils/dataUtils.js';
 import { GAME_DATA } from '../../data/configs.js';
+import { RIBBON_TYPES } from '../../data/ribbons.js';
 import { CARD_TOKENS, StatBar, SectionHeader, PillTag, getNatureIndicator, getFrequencyAbbr, getShinyContainerStyle, ShinySparkleBadge } from './cardExportModalShared.jsx';
-
-const RIBBON_TYPES = [['cool', '😎'], ['beauty', '💎'], ['cute', '🌸'], ['smart', '🔮'], ['tough', '💪']];
 
 const PokemonCard = ({ poke }) => {
     const actualStats = getActualStats(poke);
@@ -28,8 +27,8 @@ const PokemonCard = ({ poke }) => {
         : [poke.ability, poke.ability2, poke.ability3].filter(Boolean);
 
     const earnedRibbons = [
-        ...RIBBON_TYPES.filter(([key]) => (poke.ribbons?.[key] || 0) > 0)
-            .map(([key, icon]) => ({ text: `${icon} ${key[0].toUpperCase()}${key.slice(1)} x${poke.ribbons[key]}` })),
+        ...RIBBON_TYPES.filter(({ key }) => (poke.ribbons?.[key] || 0) > 0)
+            .map(({ key, icon, label }) => ({ text: `${icon} ${label} x${poke.ribbons[key]}` })),
         ...(poke.customRibbons || []).filter(r => (r.count || 0) > 0)
             .map(r => ({ text: `🏆 ${r.name} x${r.count}` }))
     ];

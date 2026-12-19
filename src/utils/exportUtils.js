@@ -4,6 +4,7 @@
 
 import toast from './toast.js';
 import { calculatePokemonHP, calculateTrainerMaxHP } from './dataUtils.js';
+import { RIBBON_KEYS } from '../data/ribbons.js';
 
 
 /**
@@ -12,15 +13,22 @@ import { calculatePokemonHP, calculateTrainerMaxHP } from './dataUtils.js';
 export const copyToClipboard = (text) => {
     navigator.clipboard.writeText(text).then(() => {
         toast.success('Copied to clipboard!');
-    }).catch(err => {
-        // Fallback
+    }).catch(() => {
+        // Fallback for browsers/contexts without the async Clipboard API
         const textArea = document.createElement('textarea');
         textArea.value = text;
         document.body.appendChild(textArea);
         textArea.select();
-        document.execCommand('copy');
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch {}
         document.body.removeChild(textArea);
-        toast.success('Copied to clipboard!');
+        if (copied) {
+            toast.success('Copied to clipboard!');
+        } else {
+            toast.error('Could not copy to clipboard');
+        }
     });
 };
 
@@ -680,9 +688,8 @@ export const generatePrintSheetHTML = (trainer, party) => {
 
     const badgeCount = trainer.badges?.length || 0;
 
-    const RIBBON_TYPES = ['cool', 'beauty', 'cute', 'smart', 'tough'];
     const ribbonsSummary = (entity) => {
-        const parts = RIBBON_TYPES.filter(k => (entity?.ribbons?.[k] || 0) > 0)
+        const parts = RIBBON_KEYS.filter(k => (entity?.ribbons?.[k] || 0) > 0)
             .map(k => `${k[0].toUpperCase()}${k.slice(1)} x${entity.ribbons[k]}`);
         (entity?.customRibbons || []).filter(r => (r.count || 0) > 0)
             .forEach(r => parts.push(`${r.name} x${r.count}`));
@@ -879,16 +886,24 @@ export const copyPokemonToClipboard = (pokemon) => {
 
     const dataStr = JSON.stringify(exportData);
 
+    const label = pokemon.name || pokemon.species || 'Pokemon';
     navigator.clipboard.writeText(dataStr).then(() => {
-        toast.success(`${pokemon.name || pokemon.species || 'Pokemon'} copied to clipboard!`);
-    }).catch(err => {
-        // Fallback
+        toast.success(`${label} copied to clipboard!`);
+    }).catch(() => {
+        // Fallback for browsers/contexts without the async Clipboard API
         const textArea = document.createElement('textarea');
         textArea.value = dataStr;
         document.body.appendChild(textArea);
         textArea.select();
-        document.execCommand('copy');
+        let copied = false;
+        try {
+            copied = document.execCommand('copy');
+        } catch {}
         document.body.removeChild(textArea);
-        toast.success(`${pokemon.name || pokemon.species || 'Pokemon'} copied to clipboard!`);
+        if (copied) {
+            toast.success(`${label} copied to clipboard!`);
+        } else {
+            toast.error('Could not copy to clipboard');
+        }
     });
 };

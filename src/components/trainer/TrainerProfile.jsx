@@ -4,7 +4,9 @@
 
 import { useTrainerContext, useConfirmModal } from '../../contexts/index.js';
 import { CREATION_STAT_POINTS } from '../../data/constants.js';
+import { RIBBON_TYPES } from '../../data/ribbons.js';
 import { resizeImageFile } from '../../utils/imageUtils.js';
+import toast from '../../utils/toast.js';
 
 /**
  * TrainerProfile - Trainer profile management
@@ -26,6 +28,8 @@ const TrainerProfile = () => {
         if (file) {
             resizeImageFile(file).then(dataUrl => {
                 setTrainer(prev => ({ ...prev, avatar: dataUrl }));
+            }).catch(() => {
+                toast.error('Could not use that image — try a different file.');
             });
         }
     };
@@ -379,13 +383,6 @@ const TrainerProfile = () => {
 
             {/* Trainer Ribbons */}
             {(() => {
-                const RIBBON_TYPES = [
-                    { key: 'cool',   icon: '😎', label: 'Cool'   },
-                    { key: 'beauty', icon: '💎', label: 'Beauty' },
-                    { key: 'cute',   icon: '🌸', label: 'Cute'   },
-                    { key: 'smart',  icon: '🔮', label: 'Smart'  },
-                    { key: 'tough',  icon: '💪', label: 'Tough'  },
-                ];
                 const ribbons = trainer.ribbons || {};
                 const customRibbons = trainer.customRibbons || [];
                 const totalRibbons = RIBBON_TYPES.reduce((s, r) => s + (ribbons[r.key] || 0), 0)

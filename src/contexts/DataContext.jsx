@@ -22,12 +22,11 @@ import {
     AUTO_BACKUP_GENERATIONS
 } from '../data/constants.js';
 import { createDemoTrainer } from '../data/demoTrainer.js';
+import { RIBBON_KEYS } from '../data/ribbons.js';
 
 // Save format version. Bump this and add a step to SAVE_MIGRATIONS below whenever the
 // save shape changes — migrateOldData dispatches off `loadedData.version`, not shape-sniffing.
 const CURRENT_SAVE_VERSION = 3;
-
-const RIBBON_TYPES = ['cool', 'beauty', 'cute', 'smart', 'tough'];
 
 // Rolling auto-backup history: an array of { savedAt, data } entries, newest first,
 // capped at AUTO_BACKUP_GENERATIONS. `data` is the raw JSON string of a past
@@ -739,7 +738,7 @@ export const DataProvider = ({ children }) => {
 
     // Export text functions
     const ribbonsSummary = useCallback((entity) => {
-        const parts = RIBBON_TYPES.filter(k => (entity?.ribbons?.[k] || 0) > 0)
+        const parts = RIBBON_KEYS.filter(k => (entity?.ribbons?.[k] || 0) > 0)
             .map(k => `${k[0].toUpperCase()}${k.slice(1)} x${entity.ribbons[k]}`);
         (entity?.customRibbons || []).filter(r => (r.count || 0) > 0)
             .forEach(r => parts.push(`${r.name} x${r.count}`));
@@ -883,14 +882,22 @@ export const DataProvider = ({ children }) => {
     const copyToClipboard = useCallback((text) => {
         navigator.clipboard.writeText(text).then(() => {
             toast.success('Copied to clipboard!');
-        }).catch(err => {
+        }).catch(() => {
+            // Fallback for browsers/contexts without the async Clipboard API
             const textArea = document.createElement('textarea');
             textArea.value = text;
             document.body.appendChild(textArea);
             textArea.select();
-            document.execCommand('copy');
+            let copied = false;
+            try {
+                copied = document.execCommand('copy');
+            } catch {}
             document.body.removeChild(textArea);
-            toast.success('Copied to clipboard!');
+            if (copied) {
+                toast.success('Copied to clipboard!');
+            } else {
+                toast.error('Could not copy to clipboard');
+            }
         });
     }, []);
 

@@ -34,7 +34,7 @@ for (const tab of TABS) {
                 await page.locator('.nav-button', { hasText: 'More' }).click();
                 await page.getByRole('menuitem', { name: tab }).click();
             }
-            await page.waitForTimeout(300);
+            await expect(page.locator('.content-area h2.section-title:visible')).toBeVisible({ timeout: 10_000 });
         }
         const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
         expect(results.violations, JSON.stringify(results.violations, null, 2)).toEqual([]);

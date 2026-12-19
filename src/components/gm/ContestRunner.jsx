@@ -834,7 +834,7 @@ const ContestRunner = () => {
                 const rounds = p.rounds.map((r, i) => `R${i + 1}:${r.appeal}`).join('  ');
                 lines.push(`${medal} ${p.name} — ${getTotal(p)} appeal  (${rounds})`);
             });
-            navigator.clipboard.writeText(lines.join('\n')).then(() => toast.success('Results copied!'));
+            navigator.clipboard.writeText(lines.join('\n')).then(() => toast.success('Results copied!')).catch(() => toast.error('Could not copy to clipboard'));
         };
 
         const postResults = () => {

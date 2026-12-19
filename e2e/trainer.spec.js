@@ -294,7 +294,9 @@ test.describe('Feature prerequisite warning', () => {
         await page.getByRole('button', { name: 'Add (1 pt)' }).click();
         await page.locator('[role="dialog"]').getByRole('button', { name: 'Add Anyway' }).click();
 
-        await expect(page.getByText('1 features | 2 points available')).toBeVisible();
+        const featureCounter = page.locator('.text-muted', { hasText: 'points available' });
+        await expect(featureCounter).toContainText('1 features');
+        await expect(featureCounter).toContainText('2 points available');
     });
 
     test('the "Requires:" hint is visible on the feature card itself, not just in the confirm dialog', async ({ page }) => {

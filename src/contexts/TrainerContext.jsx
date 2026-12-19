@@ -360,7 +360,7 @@ export const TrainerProvider = ({ children }) => {
             totalLevelStatsAtNewLevel += (GAME_DATA.trainerLevelProgression[i]?.stats || 0);
         }
 
-        const totalStatsSpent = Object.values(trainer.stats).reduce((sum, val) => sum + val, 0) - 6 * BASE_STAT_VALUE;
+        const totalStatsSpent = Object.values(trainer.stats || {}).reduce((sum, val) => sum + val, 0) - 6 * BASE_STAT_VALUE;
         const creationPointsSpent = CREATION_STAT_POINTS - trainer.statPoints;
         const levelPointsSpent = Math.max(0, totalStatsSpent - creationPointsSpent);
 

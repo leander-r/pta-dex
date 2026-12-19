@@ -177,7 +177,7 @@ const BiomeEncounters = () => {
                         <span>🎲 Last roll:</span>
                         <span>{rolled}</span>
                         <button
-                            onClick={() => navigator.clipboard.writeText(rolled).then(() => toast.success('Copied!'))}
+                            onClick={() => navigator.clipboard.writeText(rolled).then(() => toast.success('Copied!')).catch(() => toast.error('Could not copy to clipboard'))}
                             style={{ marginLeft: 'auto', padding: '3px 10px', borderRadius: 5, border: '1px solid var(--border-light)', background: 'var(--surface-bg)', color: 'var(--text-secondary)', fontSize: 12, cursor: 'pointer' }}
                         >
                             📋 Copy
