@@ -78,7 +78,8 @@ test.describe('Quest log', () => {
     });
 
     test('empty quest log shows the empty state', async ({ page }) => {
-        await expect(page.getByText('No quests yet. Add your first quest above.')).toBeVisible();
+        await expect(page.getByText('No quests yet')).toBeVisible();
+        await expect(page.getByText('Add your first quest above.')).toBeVisible();
     });
 
     test('adding a quest shows it under Active with a status chip', async ({ page }) => {
@@ -122,6 +123,7 @@ test.describe('Quest log', () => {
         await expect(page.locator('[role="dialog"]')).toContainText('Delete Quest?');
 
         await page.locator('[role="dialog"]').getByRole('button', { name: 'Delete', exact: true }).click();
-        await expect(page.getByText('No quests yet. Add your first quest above.')).toBeVisible();
+        await expect(page.getByText('No quests yet')).toBeVisible();
+        await expect(page.getByText('Add your first quest above.')).toBeVisible();
     });
 });
