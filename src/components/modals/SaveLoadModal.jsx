@@ -411,11 +411,11 @@ const SaveLoadModal = () => {
                             fontWeight: '800',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '10px',
-                            textShadow: '0 1px 2px rgba(0,0,0,0.15)'
+                            gap: '12px',
+                            textShadow: '0 1px 2px rgba(0,0,0,0.2)'
                         }}
                     >
-                        <span style={{ fontSize: '20px' }}>💾</span>
+                        <span style={{ fontSize: '22px' }}>💾</span>
                         Save / Load
                     </h3>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginLeft: 'auto' }}>

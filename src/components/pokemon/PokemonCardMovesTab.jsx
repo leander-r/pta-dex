@@ -316,7 +316,7 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
                         borderRadius: showMoveDropdown ? '6px 6px 0 0' : '6px',
                         cursor: 'pointer', fontSize: '12px', fontWeight: 700,
                         color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px',
-                        transition: 'border-radius 0.1s'
+                        transition: 'border-radius 0.15s'
                     }}
                     aria-expanded={showMoveDropdown}
                 >

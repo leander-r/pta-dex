@@ -124,7 +124,7 @@ const MoveSelector = ({ selectedPokemon, selectedMove, onSelectMove, showDetail,
                                 background: typeColor,
                                 color: getContrastTextColor(typeColor),
                                 border: 'none', cursor: 'pointer', fontSize: '15px',
-                                transition: 'filter 0.1s ease',
+                                transition: 'filter 0.15s ease',
                             }}
                             title="View move details"
                             aria-label={`View details for ${move.name}`}

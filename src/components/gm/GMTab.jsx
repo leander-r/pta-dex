@@ -51,7 +51,7 @@ const GMTab = () => {
         <div>
             {/* Page title */}
             <h2 className="section-title" style={{ marginBottom: '16px' }}>
-                🎮 GM Tools
+                GM Tools
             </h2>
 
             {/* Sub-tab navigation — wraps into as many rows as needed, never scrolls or overflows.

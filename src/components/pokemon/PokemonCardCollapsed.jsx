@@ -101,7 +101,7 @@ const PokemonCardCollapsed = ({
                 opacity: isDragging ? 0.5 : 1,
                 transform: isDragging ? 'scale(0.98)' : 'none',
                 outline: isDragOver ? '2px dashed var(--color-purple)' : 'none',
-                transition: 'opacity 0.2s, outline 0.1s, transform 0.1s'
+                transition: 'opacity 0.2s, outline 0.15s, transform 0.15s'
             }}
             onClick={() => { if (!compareMode) setEditing(true); }}
         >

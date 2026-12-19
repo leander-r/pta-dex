@@ -562,9 +562,9 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                                             width: '24px',
                                             height: '24px',
                                             border: '3px solid var(--border-light)',
-                                            borderTopColor: 'var(--color-purple)',
+                                            borderTopColor: 'var(--poke-orange)',
                                             borderRadius: '50%',
-                                            animation: 'spin 1s linear infinite',
+                                            animation: 'spin 0.8s linear infinite',
                                             margin: '0 auto 10px'
                                         }} />
                                         <div style={{ fontSize: '12px' }}>Loading Pokédex...</div>

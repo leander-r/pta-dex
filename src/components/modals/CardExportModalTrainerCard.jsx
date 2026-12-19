@@ -105,7 +105,7 @@ const TrainerCard = ({ trainer, pokemon }) => {
                     flexWrap: 'wrap'
                 }}>
                     {trainer.features.map((f, i) => (
-                        <PillTag key={i} text={typeof f === 'object' ? f.name : f} color="rgba(255,255,255,0.12)" />
+                        <PillTag key={i} text={typeof f === 'object' ? f.name : f} color="rgba(255,215,0,0.15)" />
                     ))}
                 </div>
             </div>
@@ -164,7 +164,7 @@ const TrainerCard = ({ trainer, pokemon }) => {
                 }}>
                     <div style={{ fontSize: '16px', marginBottom: '2px' }}>{item.icon}</div>
                     <div style={{ fontSize: '10px', opacity: 0.8, fontWeight: 600, marginBottom: '2px' }}>{item.label}</div>
-                    <div style={{ fontSize: '14px', fontWeight: 700 }}>{item.value}</div>
+                    <div style={{ fontSize: '14px', fontWeight: 700, color: item.label === 'Money' ? '#ffd700' : 'inherit' }}>{item.value}</div>
                 </div>
             ))}
         </div>

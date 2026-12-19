@@ -1130,7 +1130,7 @@ const PokedexSection = () => {
                                 background: isActive ? 'rgba(245,166,35,0.12)' : 'var(--poke-gray)',
                                 color: isActive ? 'var(--poke-orange-dark)' : 'var(--text-secondary)',
                                 cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '3px',
-                                transition: 'all 0.1s'
+                                transition: 'all 0.15s'
                             }}
                         >
                             {opt.label}

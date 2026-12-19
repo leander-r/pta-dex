@@ -105,7 +105,13 @@ export const PillTag = ({ text, color }) => (
         fontWeight: 600,
         margin: '2px 3px',
         border: '1px solid rgba(255,255,255,0.2)',
-        whiteSpace: 'nowrap'
+        whiteSpace: 'nowrap',
+        // Safety net for unusually long free-text content (e.g. a long custom ribbon
+        // name) so one pill can't stretch wide enough to overflow the card.
+        maxWidth: '200px',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis',
+        verticalAlign: 'top'
     }}>
         {text}
     </span>

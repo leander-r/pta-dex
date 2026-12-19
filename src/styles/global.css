@@ -2211,6 +2211,7 @@
             margin: 0;
             color: inherit;
             font-weight: 800;
+            font-size: var(--font-lg);
             display: flex;
             align-items: center;
             gap: 10px;
@@ -3205,14 +3206,6 @@
         .badge-adv { background: var(--color-purple); color: white; }
         .badge-free { background: var(--stat-hp); color: white; }
         
-        .section-title-sm {
-            margin-bottom: 15px;
-            color: var(--color-purple-text);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
         /* Reference table cells */
         .ref-cell {
             padding: 5px 10px;
@@ -3306,11 +3299,6 @@
             0%, 100% { transform: translateX(0); }
             25% { transform: translateX(-5px); }
             75% { transform: translateX(5px); }
-        }
-
-        @keyframes shimmerSkeleton {
-            0% { background-position: -200% 0; }
-            100% { background-position: 200% 0; }
         }
 
         @keyframes toastIn {
@@ -5060,7 +5048,7 @@
 
         /* Section description helper class */
         .section-description {
-            font-size: 13px;
+            font-size: var(--font-xs);
             color: var(--text-muted, #666);
             margin-bottom: 15px;
             margin-top: -5px;
@@ -6223,15 +6211,3 @@
             }
         }
 
-        /* ============================================================
-           REDUCED MOTION - Accessibility
-           ============================================================ */
-
-        @media (prefers-reduced-motion: reduce) {
-            *, *::before, *::after {
-                animation-duration: 0.01ms !important;
-                animation-iteration-count: 1 !important;
-                transition-duration: 0.01ms !important;
-                scroll-behavior: auto !important;
-            }
-        }

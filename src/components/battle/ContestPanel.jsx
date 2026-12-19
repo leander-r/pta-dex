@@ -115,7 +115,7 @@ const ContestPanel = ({ selectedPokemon, gameData, onRoll }) => {
                                     border: `1.5px solid ${c || 'var(--border-medium)'}`,
                                     background: isActive ? (c || 'var(--text-secondary)') : 'transparent',
                                     color: isActive ? 'white' : c || 'var(--text-secondary)',
-                                    transition: 'all 0.12s',
+                                    transition: 'all 0.15s',
                                 }}
                             >
                                 {t}
@@ -158,7 +158,7 @@ const ContestPanel = ({ selectedPokemon, gameData, onRoll }) => {
                                         background: isSelected ? `${c}22` : 'var(--surface-bg)',
                                         color: 'var(--text-primary)',
                                         textAlign: 'left', width: '100%',
-                                        transition: 'all 0.12s',
+                                        transition: 'all 0.15s',
                                     }}
                                 >
                                     <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>{move.name}</div>
@@ -189,7 +189,7 @@ const ContestPanel = ({ selectedPokemon, gameData, onRoll }) => {
                                     background: isSelected ? `${c}22` : 'var(--surface-bg)',
                                     color: 'var(--text-primary)',
                                     textAlign: 'left', width: '100%',
-                                    transition: 'all 0.12s',
+                                    transition: 'all 0.15s',
                                 }}
                             >
                                 <div style={{ fontWeight: 700, fontSize: 13, color: 'var(--text-primary)' }}>{move.name}</div>

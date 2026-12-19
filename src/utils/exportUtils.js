@@ -771,6 +771,11 @@ export const generatePrintSheetHTML = (trainer, party) => {
         background: #fff;
         margin: 0;
         padding: 0;
+        /* Without this, most browsers default to NOT printing background colors —
+           the orange table headers and badge pill below would print as invisible
+           white-on-white text with no visual indication anything's missing. */
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
     .page {
         max-width: 800px;
@@ -825,7 +830,10 @@ export const generatePrintSheetHTML = (trainer, party) => {
         body { font-size: 12px; }
         .page { padding: 10mm; max-width: 100%; }
         .poke-card { page-break-inside: avoid; }
-        h2 { color: #000; }
+        /* Border color isn't covered by print-color-adjust (only backgrounds are
+           suppressed by default) — it would otherwise print the orange rule on every
+           section heading, 10+ times on a multi-Pokémon sheet, just wasting ink. */
+        h2 { color: #000; border-bottom-color: #ccc; }
     }
 </style>
 </head>

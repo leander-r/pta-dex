@@ -23,7 +23,7 @@ const RollResultEntry = ({ roll }) => (
             <>
                 <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>
                     {roll.pokemon} - {roll.move}
-                    {roll.isCrit && <span style={{ marginLeft: '8px', color: 'var(--color-danger-text)' }}>CRITICAL!</span>}
+                    {roll.isCrit && <span style={{ marginLeft: '8px', color: '#ff6f00' }}>CRITICAL!</span>}
                     {!roll.isHit && <span style={{ marginLeft: '8px', color: 'var(--color-danger-text)', fontWeight: 'bold' }}>MISS!</span>}
                 </div>
                 <div style={{ fontSize: '12px', padding: '4px 8px', background: roll.isHit ? (roll.isCrit ? 'var(--roll-crit-bg)' : 'var(--roll-hit-bg)') : 'var(--roll-miss-bg)', borderRadius: '4px', marginBottom: '4px', display: 'inline-block' }}>

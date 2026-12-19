@@ -598,10 +598,10 @@ const BattleTab = () => {
 
             {/* Mode Selector */}
             <div role="tablist" className="tabs" onKeyDown={handleTabKeyDown} style={{ marginBottom: '15px' }}>
-                <button role="tab" aria-selected={mode === 'pokemon'} tabIndex={mode === 'pokemon' ? 0 : -1} className={`tab ${mode === 'pokemon'  ? 'active' : ''}`} onClick={() => setMode('pokemon')}>⚔️ Pokémon</button>
-                <button role="tab" aria-selected={mode === 'trainer'} tabIndex={mode === 'trainer' ? 0 : -1} className={`tab ${mode === 'trainer'  ? 'active' : ''}`} onClick={() => setMode('trainer')}>🎯 Trainer</button>
-                <button role="tab" aria-selected={mode === 'custom'} tabIndex={mode === 'custom' ? 0 : -1} className={`tab ${mode === 'custom'   ? 'active' : ''}`} onClick={() => setMode('custom')}>🎲 Custom</button>
-                <button role="tab" aria-selected={mode === 'heal'} tabIndex={mode === 'heal' ? 0 : -1} className={`tab ${mode === 'heal'     ? 'active' : ''}`} onClick={() => setMode('heal')}>🩹 Heal</button>
+                <button role="tab" aria-selected={mode === 'pokemon'} tabIndex={mode === 'pokemon' ? 0 : -1} className={`tab ${mode === 'pokemon'  ? 'active' : ''}`} onClick={() => setMode('pokemon')}><span aria-hidden="true">⚔️</span> Pokémon</button>
+                <button role="tab" aria-selected={mode === 'trainer'} tabIndex={mode === 'trainer' ? 0 : -1} className={`tab ${mode === 'trainer'  ? 'active' : ''}`} onClick={() => setMode('trainer')}><span aria-hidden="true">🎯</span> Trainer</button>
+                <button role="tab" aria-selected={mode === 'custom'} tabIndex={mode === 'custom' ? 0 : -1} className={`tab ${mode === 'custom'   ? 'active' : ''}`} onClick={() => setMode('custom')}><span aria-hidden="true">🎲</span> Custom</button>
+                <button role="tab" aria-selected={mode === 'heal'} tabIndex={mode === 'heal' ? 0 : -1} className={`tab ${mode === 'heal'     ? 'active' : ''}`} onClick={() => setMode('heal')}><span aria-hidden="true">🩹</span> Heal</button>
             </div>
 
             <div className="grid-responsive-2">

@@ -5,6 +5,7 @@
 import { getTypeColor } from '../../utils/typeUtils.js';
 import { getPokemonDisplayImage } from '../../utils/pokemonSprite.js';
 import { getActualStats, calculatePokemonHP } from '../../utils/dataUtils.js';
+import { RIBBON_KEYS } from '../../data/ribbons.js';
 import { CARD_TOKENS, getShinySpriteFilter, ShinySparkleBadge } from './cardExportModalShared.jsx';
 
 // ============================================================
@@ -216,7 +217,11 @@ const EmptySlot = () => (
     </div>
 );
 
-const TeamCard = ({ trainer, party }) => (
+const TeamCard = ({ trainer, party }) => {
+    const totalRibbons = RIBBON_KEYS.reduce((s, key) => s + (trainer.ribbons?.[key] || 0), 0)
+        + (trainer.customRibbons || []).reduce((s, r) => s + (r.count || 0), 0);
+
+    return (
     <div
         id="teamCardExport"
         style={{
@@ -277,9 +282,17 @@ const TeamCard = ({ trainer, party }) => (
                         {trainer.gender === 'male' ? '♂' : trainer.gender === 'female' ? '♀' : ''}
                     </span>
                 </h2>
-                <p style={{ margin: '4px 0 0', opacity: 0.7, fontSize: '12px', fontWeight: 500 }}>
+                <div style={{
+                    display: 'inline-block',
+                    background: 'rgba(0,0,0,0.25)',
+                    padding: '4px 12px',
+                    borderRadius: '20px',
+                    marginTop: '6px',
+                    fontSize: '12px',
+                    fontWeight: 600
+                }}>
                     Level {trainer.level} • {(trainer.classes && trainer.classes.length > 0) ? trainer.classes.slice(0, 2).join(' / ') : 'Trainer'}
-                </p>
+                </div>
             </div>
             <div style={{
                 textAlign: 'right',
@@ -290,6 +303,7 @@ const TeamCard = ({ trainer, party }) => (
             }}>
                 <div style={{ color: '#ffd700', fontWeight: 600 }}>₽{(trainer.money || 0).toLocaleString()}</div>
                 <div style={{ opacity: 0.7, marginTop: '2px' }}>{trainer.badges?.length || 0} Badges</div>
+                {totalRibbons > 0 && <div style={{ opacity: 0.7, marginTop: '2px' }}>🏆 {totalRibbons} Ribbons</div>}
             </div>
         </div>
 
@@ -358,6 +372,7 @@ const TeamCard = ({ trainer, party }) => (
             <span style={{ opacity: 0.5 }}>{new Date().toLocaleDateString()}</span>
         </div>
     </div>
-);
+    );
+};
 
 export default TeamCard;

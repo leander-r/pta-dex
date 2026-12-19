@@ -131,13 +131,13 @@ const NotesTab = () => {
             {/* Tab switcher */}
             <div role="tablist" className="tabs" onKeyDown={handleTabKeyDown} style={{ marginBottom: '15px' }}>
                 <button role="tab" aria-selected={isCampaign} tabIndex={isCampaign ? 0 : -1} className={`tab ${isCampaign ? 'active' : ''}`} onClick={() => setNoteTab('campaign')}>
-                    📖 Campaign
+                    <span aria-hidden="true">📖</span> Campaign
                 </button>
                 <button role="tab" aria-selected={isSession} tabIndex={isSession ? 0 : -1} className={`tab ${isSession ? 'active' : ''}`} onClick={() => setNoteTab('session')}>
-                    🗒️ Session
+                    <span aria-hidden="true">🗒️</span> Session
                 </button>
                 <button role="tab" aria-selected={isQuests} tabIndex={isQuests ? 0 : -1} className={`tab ${isQuests ? 'active' : ''}`} onClick={() => setNoteTab('quests')}>
-                    📋 Quests{activeCount > 0 && ` (${activeCount})`}
+                    <span aria-hidden="true">📋</span> Quests{activeCount > 0 && ` (${activeCount})`}
                 </button>
             </div>
 
