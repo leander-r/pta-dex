@@ -678,7 +678,10 @@ const CustomSpeciesModal = () => {
                                     })}
                                 </div>
                             ) : (
-                                <div style={{ fontSize: '11px', color: 'var(--text-secondary)', padding: '8px', textAlign: 'center' }}>No moves added yet</div>
+                                <div className="empty-state" style={{ padding: '14px' }}>
+                                    <span className="empty-state-icon" style={{ fontSize: '24px', marginBottom: '6px' }}>⚔️</span>
+                                    <p className="empty-state-title" style={{ fontSize: '12px' }}>No moves added yet</p>
+                                </div>
                             )}
                         </div>
 

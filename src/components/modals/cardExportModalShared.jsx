@@ -161,6 +161,29 @@ export const getNatureIndicator = (nature, statKey) => {
     return null;
 };
 
+// Shared shiny-Pokémon gold-glow treatment — card exports render to a static image
+// (not themed CSS), so these stay plain inline-style helpers rather than CSS classes,
+// but both CardExportModal*Card.jsx files call the same functions instead of each
+// hand-rolling their own near-duplicate glow values.
+const SHINY_GOLD = '#ffd54a';
+
+/** Border + boxShadow for a sprite container (e.g. the Pokémon-card avatar box). */
+export const getShinyContainerStyle = (shiny) => shiny
+    ? { border: `4px solid ${SHINY_GOLD}`, boxShadow: `0 0 20px 4px rgba(255,213,74,0.7), 0 6px 20px rgba(0,0,0,0.3)` }
+    : { border: '4px solid rgba(255,255,255,0.5)', boxShadow: '0 6px 20px rgba(0,0,0,0.3)' };
+
+/** CSS filter glow for a bare <img> sprite (no container border). */
+export const getShinySpriteFilter = (shiny, baseFilter = '') => shiny
+    ? `drop-shadow(0 0 5px ${SHINY_GOLD}) drop-shadow(0 0 2px #fff59d)${baseFilter ? ` ${baseFilter}` : ''}`
+    : baseFilter || undefined;
+
+/** Small corner sparkle badge marking a shiny sprite. */
+export const ShinySparkleBadge = ({ offset = '-2px', fontSize = '13px' }) => (
+    <span aria-hidden="true" style={{ position: 'absolute', top: offset, right: offset, fontSize, filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.6))', pointerEvents: 'none' }}>
+        ✨
+    </span>
+);
+
 /** Shortens frequency strings: "At-Will" -> "AW", "Battle - 2" -> "B-2", etc. */
 export const getFrequencyAbbr = (frequency) => {
     if (!frequency) return '';

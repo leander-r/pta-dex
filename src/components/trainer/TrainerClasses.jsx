@@ -468,9 +468,11 @@ const TrainerClasses = () => {
                         ))}
                     </div>
                 ) : (
-                    <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                        No classes yet — first class grants +2 feat points!
-                    </p>
+                    <div className="empty-state" style={{ padding: '16px' }}>
+                        <span className="empty-state-icon" style={{ fontSize: '28px' }}>🎓</span>
+                        <p className="empty-state-title" style={{ fontSize: '13px' }}>No classes yet</p>
+                        <p className="empty-state-description">First class grants +2 feat points!</p>
+                    </div>
                 )
             )}
         </div>

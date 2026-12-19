@@ -705,9 +705,11 @@ const TrainerFeatures = () => {
                         )}
                     </div>
                 ) : (
-                    <p style={{ margin: 0, fontSize: '12px', color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                        No features yet — earn feat points to unlock abilities!
-                    </p>
+                    <div className="empty-state" style={{ padding: '16px' }}>
+                        <span className="empty-state-icon" style={{ fontSize: '28px' }}>🌟</span>
+                        <p className="empty-state-title" style={{ fontSize: '13px' }}>No features yet</p>
+                        <p className="empty-state-description">Earn feat points to unlock abilities!</p>
+                    </div>
                 )
             )}
         </div>

@@ -229,10 +229,10 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
             </label>
 
             {(pokemon.moves || []).length === 0 && !showMoveDropdown && (
-                <div style={{ textAlign: 'center', padding: '18px 16px', marginBottom: '10px', borderRadius: '8px', background: 'var(--bg-light)', border: '1px dashed var(--border-medium)' }}>
-                    <div style={{ fontSize: '22px', marginBottom: '6px' }}>📭</div>
-                    <div style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--text-secondary)', marginBottom: '4px' }}>No moves learned yet</div>
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Use the <strong>Browse</strong> panel below to search for moves, or pick a source filter to see species-specific options.</div>
+                <div className="empty-state" style={{ padding: '18px 16px', marginBottom: '10px' }}>
+                    <span className="empty-state-icon" style={{ fontSize: '28px' }}>⚔️</span>
+                    <p className="empty-state-title" style={{ fontSize: '13px' }}>No moves learned yet</p>
+                    <p className="empty-state-description">Use the <strong>Browse</strong> panel below to search for moves, or pick a source filter to see species-specific options.</p>
                 </div>
             )}
 

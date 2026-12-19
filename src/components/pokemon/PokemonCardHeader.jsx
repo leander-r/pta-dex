@@ -11,7 +11,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { calculatePokemonHP } from '../../utils/dataUtils.js';
 import { exportSinglePokemon, copyPokemonToClipboard } from '../../utils/exportUtils.js';
-import { getPokemonSprite } from '../../utils/pokemonSprite.js';
+import { getPokemonSprite, SHINY_SPRITE_FILTER, shinySparkleStyle } from '../../utils/pokemonSprite.js';
 import { STATUS_CONDITIONS } from '../../data/statusConditions.js';
 import { MAX_TOTAL_MOVES } from '../../data/constants.js';
 import { useGameData, useConfirmModal, useDetailModal, usePokemonContext, useUI } from '../../contexts/index.js';
@@ -108,17 +108,12 @@ const PokemonCardHeader = ({
                                             objectFit: 'contain',
                                             flexShrink: 0,
                                             opacity: 1,
-                                            ...(pokemon.shiny ? { filter: 'drop-shadow(0 0 5px #ffd54a) drop-shadow(0 0 2px #fff59d)' } : null),
+                                            ...(pokemon.shiny ? { filter: SHINY_SPRITE_FILTER } : null),
                                         }}
                                         onError={e => { e.target.style.visibility = 'hidden'; }}
                                     />
                                     {pokemon.shiny && (
-                                        <span
-                                            aria-hidden="true"
-                                            style={{ position: 'absolute', top: '0', right: '0', fontSize: '16px', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.6))' }}
-                                        >
-                                            ✨
-                                        </span>
+                                        <span aria-hidden="true" style={shinySparkleStyle('0', '16px')}>✨</span>
                                     )}
                                 </div>
                             ) : null;
@@ -349,7 +344,7 @@ const PokemonCardHeader = ({
                     { id: 'stats',     icon: '📊',  label: 'Stats',  badge: (pokemon.statPointsAvailable || 0) > 0 ? String(pokemon.statPointsAvailable) : null },
                     { id: 'moves',     icon: '⚔️',  label: 'Moves',  badge: (pokemon.moves || []).length > 0 ? String((pokemon.moves || []).length) : null },
                     { id: 'skills',    icon: '🎯',  label: 'Skills', badge: (() => { const n = (pokemon.pokemonSkills || []).filter(s => s.value > 0).length; return n > 0 ? String(n) : null; })() },
-                    { id: 'evolution', icon: '✨',  label: 'Evolve', badge: (() => { if (!getEvolutionOptions) return null; const { canEvolve } = getEvolutionOptions(pokemon); return canEvolve?.some(e => e.canEvolveNow) ? '↑' : null; })() },
+                    { id: 'evolution', icon: '🧬',  label: 'Evolve', badge: (() => { if (!getEvolutionOptions) return null; const { canEvolve } = getEvolutionOptions(pokemon); return canEvolve?.some(e => e.canEvolveNow) ? '↑' : null; })() },
                 ].map(({ id, icon, label, badge }) => (
                     <button
                         key={id}

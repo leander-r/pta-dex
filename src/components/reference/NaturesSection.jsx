@@ -190,8 +190,10 @@ const NaturesSection = () => {
             <div style={{ position: 'relative' }}>
             <div style={{ overflowX: 'auto' }} className="natures-table-scroll">
                 {filteredNatures.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                        No natures found matching your filters.
+                    <div className="empty-state">
+                        <span className="empty-state-icon">🔍</span>
+                        <p className="empty-state-title">No natures found</p>
+                        <p className="empty-state-description">Try adjusting your search or filters.</p>
                     </div>
                 ) : (
                     <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>

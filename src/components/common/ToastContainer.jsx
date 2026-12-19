@@ -113,7 +113,7 @@ const ToastContainer = () => {
                             display: 'flex',
                             alignItems: 'flex-start',
                             gap: '10px',
-                            boxShadow: '0 4px 16px rgba(0,0,0,0.15)',
+                            boxShadow: 'var(--shadow-md)',
                             pointerEvents: 'auto',
                             animation: t.exiting ? 'toastOut 0.3s ease forwards' : 'toastIn 0.3s ease',
                             whiteSpace: 'pre-line',

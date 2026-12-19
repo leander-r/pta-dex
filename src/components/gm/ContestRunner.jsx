@@ -773,8 +773,10 @@ const ContestRunner = () => {
                         </div>
 
                         {participants.length === 0 ? (
-                            <div style={{ fontSize: 13, color: 'var(--text-muted)', fontStyle: 'italic', textAlign: 'center', padding: '10px 0' }}>
-                                No participants yet. Add at least 2 to start.
+                            <div className="empty-state" style={{ padding: '16px' }}>
+                                <span className="empty-state-icon" style={{ fontSize: '28px' }}>🎪</span>
+                                <p className="empty-state-title" style={{ fontSize: '13px' }}>No participants yet</p>
+                                <p className="empty-state-description">Add at least 2 to start.</p>
                             </div>
                         ) : (
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>

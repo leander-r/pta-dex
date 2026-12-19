@@ -129,12 +129,15 @@ const ContestPanel = ({ selectedPokemon, gameData, onRoll }) => {
                 <div style={{ fontSize: 13, fontWeight: 'bold', marginBottom: 6 }}>Select Contest Move</div>
                 <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '6px' }}>
                     {filteredMoves.length === 0 && (
-                        <div style={{ textAlign: 'center', padding: 12, fontSize: 13, color: 'var(--text-muted)' }}>
-                            {moves.length === 0
-                                ? 'No moves learned yet.'
-                                : contestMoves.length === 0
-                                ? `None of ${selectedPokemon.name || selectedPokemon.species}'s moves have contest data.`
-                                : 'No moves match this filter.'}
+                        <div className="empty-state" style={{ gridColumn: '1 / -1', padding: '18px' }}>
+                            <span className="empty-state-icon" style={{ fontSize: '28px' }}>⚔️</span>
+                            <p className="empty-state-title" style={{ fontSize: '13px' }}>
+                                {moves.length === 0
+                                    ? 'No moves learned yet'
+                                    : contestMoves.length === 0
+                                    ? `None of ${selectedPokemon.name || selectedPokemon.species}'s moves have contest data`
+                                    : 'No moves match this filter'}
+                            </p>
                         </div>
                     )}
                     {filteredMoves.map((move, idx) => {

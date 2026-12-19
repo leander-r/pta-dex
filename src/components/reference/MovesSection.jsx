@@ -186,8 +186,10 @@ const MovesSection = () => {
             {/* Moves List */}
             <div style={{ maxHeight: 'min(550px, 65vh)', overflowY: 'auto' }}>
                 {filteredMoves.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px', color: 'var(--moves-empty-text)' }}>
-                        No moves found matching your filters.
+                    <div className="empty-state">
+                        <span className="empty-state-icon">⚔️</span>
+                        <p className="empty-state-title">No moves found</p>
+                        <p className="empty-state-description">Try adjusting your search or filters.</p>
                     </div>
                 ) : (
                     <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', padding: '2px' }}>

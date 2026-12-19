@@ -7,7 +7,7 @@
 import { useState, useMemo, useEffect, useRef } from 'react';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { calculatePokemonHP } from '../../utils/dataUtils.js';
-import { getPokemonDisplayImage } from '../../utils/pokemonSprite.js';
+import { getPokemonDisplayImage, SHINY_RING_BOX_SHADOW, shinySparkleStyle } from '../../utils/pokemonSprite.js';
 import { STATUS_CONDITIONS } from '../../data/statusConditions.js';
 import { useGameData, usePokedex, useDetailModal } from '../../contexts/index.js';
 import { LOYALTY_COLORS, LOYALTY_LABELS, tileMenuStyle, tileMenuItemStyle } from './pokemonCardShared.js';
@@ -208,7 +208,7 @@ const PokemonCardCollapsed = ({
                     justifyContent: 'center',
                     overflow: 'hidden',
                     boxShadow: pokemon.shiny
-                        ? `0 0 0 2px #ffd54a, 0 0 8px 2px rgba(255,213,74,0.7), inset 0 1px 3px rgba(255,255,255,0.3)`
+                        ? `${SHINY_RING_BOX_SHADOW}, inset 0 1px 3px rgba(255,255,255,0.3)`
                         : `0 2px 10px ${primaryColor}88, inset 0 1px 3px rgba(255,255,255,0.3)`,
                 }}>
                     {(() => {
@@ -217,12 +217,7 @@ const PokemonCardCollapsed = ({
                     })()}
                 </div>
                 {pokemon.shiny && (
-                    <span
-                        aria-hidden="true"
-                        style={{ position: 'absolute', top: '-4px', right: '-4px', fontSize: '13px', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))' }}
-                    >
-                        ✨
-                    </span>
+                    <span aria-hidden="true" style={shinySparkleStyle()}>✨</span>
                 )}
             </div>
 

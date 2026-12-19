@@ -238,7 +238,7 @@ const SlotCard = ({ index, slot, onSave, onLoad, onDelete, onRename }) => {
                 </button>
                 <button
                     onClick={() => onDelete(index)}
-                    style={{ ...BTN_BASE, background: '#fee2e2', color: '#b91c1c', border: '1px solid #fca5a5', marginLeft: 'auto' }}
+                    style={{ ...BTN_BASE, background: 'var(--tint-red-bg)', color: 'var(--color-danger-text)', border: '1px solid var(--tint-red-border)', marginLeft: 'auto' }}
                 >
                     Delete
                 </button>
@@ -393,8 +393,8 @@ const SaveLoadModal = () => {
                 <div
                     className="modal-header"
                     style={{
-                        background: 'linear-gradient(135deg, #f7971e, #ffd200)',
-                        color: '#1a1a1a',
+                        background: 'var(--gradient-purple)',
+                        color: 'white',
                         margin: '-25px -25px 0 -25px',
                         padding: '18px 20px',
                         borderRadius: '17px 17px 0 0',
@@ -424,13 +424,13 @@ const SaveLoadModal = () => {
                             aria-label="Help: Save and Load"
                             title="About save slots and export"
                             style={{
-                                background: 'rgba(0,0,0,0.1)',
-                                border: '2px solid rgba(0,0,0,0.15)',
+                                background: 'rgba(255,255,255,0.2)',
+                                border: '2px solid rgba(255,255,255,0.3)',
                                 borderRadius: '50%',
                                 width: '28px', height: '28px',
                                 fontSize: '13px', fontWeight: 'bold',
                                 cursor: 'pointer',
-                                color: '#1a1a1a',
+                                color: 'white',
                                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                                 flexShrink: 0
                             }}
@@ -439,13 +439,13 @@ const SaveLoadModal = () => {
                             onClick={closeSaveLoadModal}
                             aria-label="Close modal"
                             title="Close"
-                            style={{ ...CLOSE_BTN_STYLE, color: '#1a1a1a', background: 'rgba(0,0,0,0.1)', border: '2px solid rgba(0,0,0,0.15)' }}
+                            style={CLOSE_BTN_STYLE}
                             onMouseEnter={e => {
-                                e.currentTarget.style.background = 'rgba(0,0,0,0.2)';
+                                e.currentTarget.style.background = 'rgba(255,255,255,0.35)';
                                 e.currentTarget.style.transform = 'rotate(90deg)';
                             }}
                             onMouseLeave={e => {
-                                e.currentTarget.style.background = 'rgba(0,0,0,0.1)';
+                                e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
                                 e.currentTarget.style.transform = 'rotate(0deg)';
                             }}
                         >

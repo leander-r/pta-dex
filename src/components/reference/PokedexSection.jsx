@@ -203,12 +203,12 @@ const GenderBar = ({ genderRatio }) => {
     return (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', flex: 1, minWidth: '120px' }}>
             <div style={{ display: 'flex', borderRadius: '6px', overflow: 'hidden', height: '10px', background: 'var(--border-light)' }}>
-                {male   > 0 && <div style={{ width: `${male}%`,   background: '#5b8dde' }} />}
-                {female > 0 && <div style={{ width: `${female}%`, background: '#e86eb0' }} />}
+                {male   > 0 && <div style={{ width: `${male}%`,   background: 'var(--gender-male)' }} />}
+                {female > 0 && <div style={{ width: `${female}%`, background: 'var(--gender-female)' }} />}
             </div>
             <div style={{ display: 'flex', gap: '10px', fontSize: '12px' }}>
-                {male   > 0 && <span style={{ color: '#5b8dde', fontWeight: 600 }}>♂ {male}%</span>}
-                {female > 0 && <span style={{ color: '#e86eb0', fontWeight: 600 }}>♀ {female}%</span>}
+                {male   > 0 && <span style={{ color: 'var(--gender-male)', fontWeight: 600 }}>♂ {male}%</span>}
+                {female > 0 && <span style={{ color: 'var(--gender-female)', fontWeight: 600 }}>♀ {female}%</span>}
             </div>
         </div>
     );

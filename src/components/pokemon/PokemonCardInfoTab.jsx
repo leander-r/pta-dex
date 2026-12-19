@@ -12,7 +12,7 @@ import { useGameData, usePokedex, useModal, useConfirmModal, useDetailModal, use
 import { buildPokemonSkills, getEffectiveLevelUpMoves } from '../../utils/speciesFields.js';
 import { resizeImageFile } from '../../utils/imageUtils.js';
 import { MAX_NATURAL_MOVES } from '../../data/constants.js';
-import { getPokemonSprite } from '../../utils/pokemonSprite.js';
+import { getPokemonSprite, SHINY_SPRITE_FILTER, shinySparkleStyle } from '../../utils/pokemonSprite.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
 import { LOYALTY_COLORS, LOYALTY_LABELS, tileMenuStyle, tileMenuItemStyle, POKEMON_TYPES_LIST } from './pokemonCardShared.js';
@@ -1576,8 +1576,12 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                                             objectFit: 'cover',
                                             border: pokemon.avatar ? '2px solid var(--border-medium)' : '2px solid transparent',
                                             imageRendering: !pokemon.avatar ? 'pixelated' : 'auto',
+                                            ...(pokemon.shiny ? { filter: SHINY_SPRITE_FILTER } : null),
                                         }}
                                     />
+                                    {pokemon.shiny && (
+                                        <span aria-hidden="true" style={shinySparkleStyle('-2px', '16px')}>✨</span>
+                                    )}
                                     {pokemon.avatar && (
                                         <button
                                             onClick={() => updatePokemon({ avatar: '' })}

@@ -5,7 +5,7 @@
 import { getTypeColor } from '../../utils/typeUtils.js';
 import { getPokemonDisplayImage } from '../../utils/pokemonSprite.js';
 import { getActualStats, calculatePokemonHP } from '../../utils/dataUtils.js';
-import { CARD_TOKENS } from './cardExportModalShared.jsx';
+import { CARD_TOKENS, getShinySpriteFilter, ShinySparkleBadge } from './cardExportModalShared.jsx';
 
 // ============================================================
 // Team Pokemon Slot Sub-component (horizontal layout)
@@ -73,16 +73,10 @@ const TeamPokemonSlot = ({ poke, idx }) => {
                                     width: '64px',
                                     height: '64px',
                                     objectFit: 'contain',
-                                    filter: poke.shiny
-                                        ? 'drop-shadow(0 0 5px #ffd54a) drop-shadow(0 3px 6px rgba(0,0,0,0.4))'
-                                        : 'drop-shadow(0 3px 6px rgba(0,0,0,0.4))'
+                                    filter: getShinySpriteFilter(poke.shiny, 'drop-shadow(0 3px 6px rgba(0,0,0,0.4))')
                                 }}
                             />
-                            {poke.shiny && (
-                                <span aria-hidden="true" style={{ position: 'absolute', top: '-2px', right: '-2px', fontSize: '13px', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.6))' }}>
-                                    ✨
-                                </span>
-                            )}
+                            {poke.shiny && <ShinySparkleBadge />}
                         </div>
                     )
                     : <div style={{ width: '64px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '32px', opacity: 0.6 }}>🎴</div>;

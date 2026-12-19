@@ -118,8 +118,10 @@ const TrainerFeaturesSection = () => {
             {/* Features List */}
             <div style={{ maxHeight: 'min(550px, 65vh)', overflowY: 'auto' }}>
                 {filteredFeatures.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                        No features found matching your search.
+                    <div className="empty-state">
+                        <span className="empty-state-icon">🌟</span>
+                        <p className="empty-state-title">No features found</p>
+                        <p className="empty-state-description">Try a different search term.</p>
                     </div>
                 ) : (
                     <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', padding: '2px' }}>

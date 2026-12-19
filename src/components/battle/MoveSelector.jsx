@@ -35,9 +35,10 @@ const MoveSelector = ({ selectedPokemon, selectedMove, onSelectMove, showDetail,
 
     if (moves.length === 0) {
         return (
-            <div style={{ marginBottom: '12px', textAlign: 'center', padding: '12px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                No moves learned yet.{' '}
-                <span style={{ fontSize: '12px' }}>Add moves in the Pokémon tab.</span>
+            <div className="empty-state" style={{ marginBottom: '12px', padding: '18px' }}>
+                <span className="empty-state-icon" style={{ fontSize: '28px' }}>⚔️</span>
+                <p className="empty-state-title" style={{ fontSize: '13px' }}>No moves learned yet</p>
+                <p className="empty-state-description">Add moves in the Pokémon tab.</p>
             </div>
         );
     }

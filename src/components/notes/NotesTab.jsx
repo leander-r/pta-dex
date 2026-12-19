@@ -266,8 +266,10 @@ Examples:
 
                     {/* Quest list grouped by status */}
                     {quests.length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '24px', color: 'var(--text-muted)', fontSize: '13px' }}>
-                            No quests yet. Add your first quest above.
+                        <div className="empty-state" style={{ padding: '20px' }}>
+                            <span className="empty-state-icon" style={{ fontSize: '28px' }}>📜</span>
+                            <p className="empty-state-title" style={{ fontSize: '13px' }}>No quests yet</p>
+                            <p className="empty-state-description">Add your first quest above.</p>
                         </div>
                     ) : (
                         <div style={{ display: 'grid', gap: '8px' }}>

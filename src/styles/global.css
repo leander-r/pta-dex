@@ -141,6 +141,13 @@
             --tint-pink-border: rgba(233,30,99,0.30);
             --color-pink: #c2185b;
 
+            /* Single male/female convention, reused by the trainer gender picker and the
+               Pokédex gender-ratio bar (previously two different hardcoded hex pairs for
+               the same concept). Aliases rather than new literals — already dark-mode-aware
+               since --info-text/--color-pink are each redefined under [data-theme="dark"]. */
+            --gender-male: var(--info-text);
+            --gender-female: var(--color-pink);
+
             /* NEW: Consistent component colors */
             --section-bg: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
             --section-border: #e0e0e0;
@@ -1505,6 +1512,38 @@
         .detail-tile-remove:hover {
             background: var(--danger-btn-start);
             color: white;
+        }
+
+        /* Small +/- stepper button (ribbon counts, etc.) — gives these raw-inline-styled
+           controls the same hover feedback every other clickable element in the app has. */
+        .stepper-btn {
+            background: var(--bg-light);
+            color: var(--text-primary);
+            border: 1px solid var(--border-light);
+            border-radius: 4px;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+        .stepper-btn:hover:not(:disabled) {
+            background: var(--hover-bg);
+            border-color: var(--border-medium);
+        }
+
+        /* Onboarding checklist — the step rows and demo-trainer link are plain
+           background:none/dashed-border buttons with no hover feedback otherwise.
+           Background lives entirely in this class (not inline) so the :hover rule
+           isn't shadowed by a same-specificity inline background declaration. */
+        .onboarding-step-btn {
+            background: none;
+        }
+        .onboarding-step-btn:hover {
+            background: var(--surface-hover);
+        }
+        .onboarding-demo-btn {
+            background: none;
+        }
+        .onboarding-demo-btn:hover {
+            background: var(--hover-bg);
+            border-color: var(--border-medium);
         }
 
         [data-compact="true"] .pokemon-roster-tile {
@@ -6173,9 +6212,13 @@
            POKEMON STATS TAB — RESPONSIVE GRID (item 10)
            ============================================================ */
 
-        /* The stats grid uses repeat(3, 1fr) inline; override here for small screens */
+        /* Stats grid: 2-col at small screens. Targets the .stat-cards-grid class (all 3
+           usages in PokemonCardStatsTab.jsx carry it) rather than matching the inline
+           gridTemplateColumns string — that attribute-substring selector silently stops
+           working the moment someone reformats or changes the inline style, with no
+           error or visual regression anyone would think to check. */
         @media (max-width: 480px) {
-            .pokemon-card-expanded div[style*="repeat(3, 1fr)"] {
+            .pokemon-card-expanded .stat-cards-grid {
                 grid-template-columns: repeat(2, 1fr) !important;
             }
         }

@@ -107,8 +107,10 @@ const AbilitiesSection = () => {
             {/* Abilities List */}
             <div style={{ maxHeight: 'min(500px, 65vh)', overflowY: 'auto' }}>
                 {filteredAbilities.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px', color: 'var(--abilities-empty-text)' }}>
-                        No abilities found matching your search.
+                    <div className="empty-state">
+                        <span className="empty-state-icon">🔍</span>
+                        <p className="empty-state-title">No abilities found</p>
+                        <p className="empty-state-description">Try a different search term.</p>
                     </div>
                 ) : (
                     <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', padding: '2px' }}>

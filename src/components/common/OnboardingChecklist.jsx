@@ -57,8 +57,12 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
                                 minHeight: '28px',
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'center'
+                                justifyContent: 'center',
+                                borderRadius: '50%',
+                                transition: 'background 0.15s ease'
                             }}
+                            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.2)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}
                         >✕</button>
                     </div>
 
@@ -90,9 +94,9 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
                                             setTimeout(() => document.getElementById(step.sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
                                         }
                                     }}
+                                    className="onboarding-step-btn"
                                     style={{
                                         width: '100%',
-                                        background: 'none',
                                         border: 'none',
                                         textAlign: 'left',
                                         padding: '6px 10px',
@@ -127,9 +131,9 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
                     }}>
                         <button
                             onClick={loadDemoTrainer}
+                            className="onboarding-demo-btn"
                             style={{
                                 width: '100%',
-                                background: 'none',
                                 border: '1px dashed var(--border-color)',
                                 borderRadius: '6px',
                                 padding: '6px 8px',
@@ -182,8 +186,12 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
                                 minHeight: '28px',
                                 display: 'flex',
                                 alignItems: 'center',
-                                justifyContent: 'center'
+                                justifyContent: 'center',
+                                borderRadius: '50%',
+                                transition: 'background 0.15s ease'
                             }}
+                            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(255,255,255,0.2)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background = 'none'; }}
                         >✕</button>
                     </div>
                     <div style={{ padding: '8px 10px', color: 'var(--color-success-text)', lineHeight: '1.6' }}>

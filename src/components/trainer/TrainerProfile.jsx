@@ -141,7 +141,7 @@ const TrainerProfile = () => {
             {/* Gender + Age */}
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' }}>
                 <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                    {[['male', '♂', 'M', '#1976d2'], ['female', '♀', 'F', '#c2185b']].map(([val, sym, abbr, col]) => (
+                    {[['male', '♂', 'M', 'var(--gender-male)'], ['female', '♀', 'F', 'var(--gender-female)']].map(([val, sym, abbr, col]) => (
                         <label key={val} style={{ display: 'flex', alignItems: 'center', gap: '3px', cursor: 'pointer', fontSize: '14px', color: col }}>
                             <input
                                 type="radio"
@@ -338,16 +338,8 @@ const TrainerProfile = () => {
                     </span>
                     <button
                         onClick={handleAddBadge}
-                        style={{
-                            padding: '6px 12px',
-                            fontSize: '12px',
-                            background: 'linear-gradient(135deg, var(--poke-orange), var(--poke-orange-dark))',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '6px',
-                            cursor: 'pointer',
-                            fontWeight: 'bold'
-                        }}
+                        className="btn btn-primary"
+                        style={{ padding: '6px 12px', fontSize: '12px' }}
                     >
                         + Add
                     </button>
@@ -377,16 +369,10 @@ const TrainerProfile = () => {
                         })}
                     </div>
                 ) : (
-                    <div style={{
-                        textAlign: 'center',
-                        padding: '10px 8px',
-                        color: 'var(--text-muted)',
-                        fontSize: '12px',
-                        background: 'var(--bg-light)',
-                        borderRadius: '6px'
-                    }}>
-                        <div style={{ fontStyle: 'italic', marginBottom: '4px' }}>No badges earned yet</div>
-                        <div style={{ fontSize: '12px' }}>Press <strong>+ Add</strong> above to record your first badge</div>
+                    <div className="empty-state" style={{ padding: '16px 8px' }}>
+                        <span className="empty-state-icon" style={{ fontSize: '28px', marginBottom: '6px' }}>🎖️</span>
+                        <p className="empty-state-title" style={{ fontSize: '13px', marginBottom: '4px' }}>No badges earned yet</p>
+                        <p className="empty-state-description" style={{ fontSize: '12px' }}>Press <strong>+ Add</strong> above to record your first badge</p>
                     </div>
                 )}
             </div>
@@ -463,7 +449,8 @@ const TrainerProfile = () => {
                             <button
                                 type="button"
                                 onClick={handleAddCustomRibbon}
-                                style={{ padding: '4px 10px', fontSize: '11px', fontWeight: 'bold', background: 'var(--bg-light)', color: 'var(--text-secondary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: 'pointer' }}
+                                className="btn btn-secondary"
+                                style={{ padding: '4px 10px', fontSize: '11px' }}
                             >+ Custom</button>
                         </div>
                         <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: '6px' }}>
@@ -479,7 +466,8 @@ const TrainerProfile = () => {
                                                 onClick={() => updateRibbon(key, -1)}
                                                 disabled={count === 0}
                                                 aria-label={`Remove one ${label} ribbon`}
-                                                style={{ flex: 1, padding: '4px 2px', background: 'var(--bg-light)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: count === 0 ? 'not-allowed' : 'pointer', opacity: count === 0 ? 0.4 : 1, fontSize: '12px' }}
+                                                className="stepper-btn"
+                                                style={{ flex: 1, padding: '4px 2px', cursor: count === 0 ? 'not-allowed' : 'pointer', opacity: count === 0 ? 0.4 : 1, fontSize: '12px' }}
                                             >−</button>
                                             <span style={{ minWidth: '20px', textAlign: 'center', fontWeight: 'bold', fontSize: '13px' }}>
                                                 {count > 0 ? count : '—'}
@@ -487,7 +475,8 @@ const TrainerProfile = () => {
                                             <button
                                                 onClick={() => updateRibbon(key, 1)}
                                                 aria-label={`Add one ${label} ribbon`}
-                                                style={{ flex: 1, padding: '4px 2px', background: 'var(--bg-light)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                                className="stepper-btn"
+                                                style={{ flex: 1, padding: '4px 2px', cursor: 'pointer', fontSize: '12px' }}
                                             >+</button>
                                         </div>
                                     </div>
@@ -511,7 +500,8 @@ const TrainerProfile = () => {
                                                 onClick={() => updateCustomRibbonCount(ribbon.id, -1)}
                                                 disabled={count === 0}
                                                 aria-label={`Remove one ${ribbon.name} ribbon`}
-                                                style={{ flex: 1, padding: '4px 2px', background: 'var(--bg-light)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: count === 0 ? 'not-allowed' : 'pointer', opacity: count === 0 ? 0.4 : 1, fontSize: '12px' }}
+                                                className="stepper-btn"
+                                                style={{ flex: 1, padding: '4px 2px', cursor: count === 0 ? 'not-allowed' : 'pointer', opacity: count === 0 ? 0.4 : 1, fontSize: '12px' }}
                                             >−</button>
                                             <span style={{ minWidth: '20px', textAlign: 'center', fontWeight: 'bold', fontSize: '13px' }}>
                                                 {count > 0 ? count : '—'}
@@ -519,7 +509,8 @@ const TrainerProfile = () => {
                                             <button
                                                 onClick={() => updateCustomRibbonCount(ribbon.id, 1)}
                                                 aria-label={`Add one ${ribbon.name} ribbon`}
-                                                style={{ flex: 1, padding: '4px 2px', background: 'var(--bg-light)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
+                                                className="stepper-btn"
+                                                style={{ flex: 1, padding: '4px 2px', cursor: 'pointer', fontSize: '12px' }}
                                             >+</button>
                                         </div>
                                     </div>

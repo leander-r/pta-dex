@@ -87,7 +87,7 @@ const CustomFeatureModal = () => {
                 <div
                     className="modal-header"
                     style={{
-                        background: 'linear-gradient(135deg, #4facfe, #00f2fe)',
+                        background: 'var(--gradient-purple)',
                         color: 'white',
                         margin: '-25px -25px 0 -25px',
                         padding: '18px 20px',

@@ -6,7 +6,7 @@ import { getTypeColor } from '../../utils/typeUtils.js';
 import { getPokemonDisplayImage } from '../../utils/pokemonSprite.js';
 import { getActualStats, calculatePokemonHP, calculateSTAB } from '../../utils/dataUtils.js';
 import { GAME_DATA } from '../../data/configs.js';
-import { CARD_TOKENS, StatBar, SectionHeader, PillTag, getNatureIndicator, getFrequencyAbbr } from './cardExportModalShared.jsx';
+import { CARD_TOKENS, StatBar, SectionHeader, PillTag, getNatureIndicator, getFrequencyAbbr, getShinyContainerStyle, ShinySparkleBadge } from './cardExportModalShared.jsx';
 
 const RIBBON_TYPES = [['cool', '😎'], ['beauty', '💎'], ['cute', '🌸'], ['smart', '🔮'], ['tough', '💪']];
 
@@ -75,10 +75,7 @@ const PokemonCard = ({ poke }) => {
                             height: '100px',
                             borderRadius: '16px',
                             background: 'rgba(255,255,255,0.2)',
-                            border: poke.shiny ? '4px solid #ffd54a' : '4px solid rgba(255,255,255,0.5)',
-                            boxShadow: poke.shiny
-                                ? '0 0 20px 4px rgba(255,213,74,0.7), 0 6px 20px rgba(0,0,0,0.3)'
-                                : '0 6px 20px rgba(0,0,0,0.3)',
+                            ...getShinyContainerStyle(poke.shiny),
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -91,11 +88,7 @@ const PokemonCard = ({ poke }) => {
                                 ? <img src={spriteUrl} alt={poke.species || poke.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
                                 : '?'
                             }
-                            {poke.shiny && (
-                                <span aria-hidden="true" style={{ position: 'absolute', top: '2px', right: '2px', fontSize: '18px', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.6))' }}>
-                                    ✨
-                                </span>
-                            )}
+                            {poke.shiny && <ShinySparkleBadge offset="2px" fontSize="18px" />}
                         </div>
                     );
                 })()}

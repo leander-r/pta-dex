@@ -101,8 +101,10 @@ const TrainerClassesSection = () => {
             {/* Classes List — grouped by Base Class family */}
             <div style={{ maxHeight: 'min(600px, 70vh)', overflowY: 'auto' }}>
                 {filteredClasses.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px', color: 'var(--text-muted)' }}>
-                        No classes found matching your search.
+                    <div className="empty-state">
+                        <span className="empty-state-icon">🎓</span>
+                        <p className="empty-state-title">No classes found</p>
+                        <p className="empty-state-description">Try a different search term.</p>
                     </div>
                 ) : (
                     baseClasses.map(([baseName, baseData]) => {

@@ -946,16 +946,8 @@ const InventoryTab = () => {
                                         {!['held', 'hold item', 'tm', 'hm', 'key', 'evolution'].includes(itemType) && (
                                         <button
                                             onClick={() => handleUseItem(item.name)}
-                                            style={{
-                                                padding: '4px 8px',
-                                                background: 'var(--poke-orange)',
-                                                color: 'white',
-                                                border: 'none',
-                                                borderRadius: '4px',
-                                                cursor: 'pointer',
-                                                fontSize: '13px',
-                                                fontWeight: 'bold'
-                                            }}
+                                            className="btn btn-primary"
+                                            style={{ padding: '4px 10px', fontSize: '13px' }}
                                             title={`Use one ${item.name}`}
                                         >
                                             Use

@@ -83,3 +83,19 @@ export const getMegaSprite = (pokemon, megaForm) => {
 // Returns the effective display image: custom upload first, then auto sprite.
 export const getPokemonDisplayImage = (pokemon) =>
     pokemon?.avatar || getPokemonSprite(pokemon) || null;
+
+// Shared shiny-Pokémon gold-glow treatment — one canonical look, reused by every
+// screen that renders a shiny sprite/avatar (roster tiles, expanded card, comparison
+// modal) instead of each hand-rolling its own near-duplicate glow values. Card-export
+// images (cardExportModalShared.jsx) keep their own equivalent since those render to a
+// static image rather than themed, class-based CSS.
+export const SHINY_RING_BOX_SHADOW = '0 0 0 2px #ffd54a, 0 0 10px 3px rgba(255, 213, 74, 0.7)';
+export const SHINY_SPRITE_FILTER = 'drop-shadow(0 0 5px #ffd54a) drop-shadow(0 0 2px #fff59d)';
+export const shinySparkleStyle = (offset = '-4px', fontSize = '13px') => ({
+    position: 'absolute',
+    top: offset,
+    right: offset,
+    fontSize,
+    filter: 'drop-shadow(0 1px 2px rgba(0,0,0,0.5))',
+    pointerEvents: 'none'
+});

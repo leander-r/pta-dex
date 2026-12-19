@@ -181,7 +181,7 @@ const BulkExpModal = () => {
                 <div className="modal-content" style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
                     {/* Party Pokemon List */}
                     {party.length === 0 ? (
-                        <div style={{ textAlign: 'center', padding: '20px', color: '#666' }}>
+                        <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>
                             No Pokemon in your party.
                         </div>
                     ) : (
@@ -203,7 +203,7 @@ const BulkExpModal = () => {
                                 >
                                     Clear
                                 </button>
-                                <span style={{ marginLeft: 'auto', fontSize: '13px', color: '#666', alignSelf: 'center' }}>
+                                <span style={{ marginLeft: 'auto', fontSize: '13px', color: 'var(--text-muted)', alignSelf: 'center' }}>
                                     {selectedIds.size} selected
                                 </span>
                             </div>
@@ -228,7 +228,7 @@ const BulkExpModal = () => {
                                                 padding: '10px 12px',
                                                 cursor: 'pointer',
                                                 borderBottom: index < party.length - 1 ? '1px solid var(--border-light)' : 'none',
-                                                background: isSelected ? 'var(--bg-selected, #e3f2fd)' : 'transparent',
+                                                background: isSelected ? 'var(--tint-blue-bg)' : 'transparent',
                                                 transition: 'background 0.15s'
                                             }}
                                         >
@@ -249,7 +249,7 @@ const BulkExpModal = () => {
                                                 <div style={{ fontWeight: '600', fontSize: '14px' }}>
                                                     {pokemon.name || pokemon.species}
                                                 </div>
-                                                <div style={{ fontSize: '12px', color: '#666' }}>
+                                                <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
                                                     {pokemon.species !== pokemon.name && pokemon.name ? pokemon.species : ''}
                                                 </div>
                                             </div>
@@ -257,7 +257,7 @@ const BulkExpModal = () => {
                                                 <div style={{ fontWeight: '600', fontSize: '14px' }}>
                                                     Lv {pokemon.level}
                                                 </div>
-                                                <div style={{ fontSize: '11px', color: '#888' }}>
+                                                <div style={{ fontSize: '11px', color: 'var(--text-muted)' }}>
                                                     {pokemon.exp || 0} EXP
                                                 </div>
                                             </div>
@@ -336,7 +336,7 @@ const BulkExpModal = () => {
                                             padding: '4px 0'
                                         }}>
                                             <span>{r.name}</span>
-                                            <span style={{ color: r.leveledUp ? '#2e7d32' : '#666' }}>
+                                            <span style={{ color: r.leveledUp ? '#2e7d32' : 'var(--text-muted)' }}>
                                                 {r.leveledUp
                                                     ? `Lv ${r.oldLevel} → ${r.newLevel}! 🎉`
                                                     : `+${expAmount} EXP`
