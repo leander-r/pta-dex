@@ -11,10 +11,11 @@
 //   5. ConfirmModalProvider — confirm/prompt dialog (isolated: ~18 stable-callback consumers)
 //   6. DetailModalProvider  — info/detail popup (isolated: reference-tab rows + cards)
 //   7. FilterProvider       — reference tab filter state
-//   8. GameDataProvider     — Pokédex, GAME_DATA, custom species
-//   9. TrainerProvider      — Trainer state and actions
-//   10. DataProvider        — Save/Load/Export; owns inventory
-//   11. PokemonProvider     — Pokémon CRUD and move learning
+//   8. GameDataProvider     — static GAME_DATA config (isolated: many stable-value consumers)
+//   9. PokedexProvider      — Pokédex, custom species
+//   10. TrainerProvider     — Trainer state and actions
+//   11. DataProvider        — Save/Load/Export; owns inventory
+//   12. PokemonProvider     — Pokémon CRUD and move learning
 
 import { UIProvider } from '../contexts/UIContext.jsx';
 import { ThemeProvider } from '../contexts/ThemeContext.jsx';
@@ -24,6 +25,7 @@ import { ConfirmModalProvider } from '../contexts/ConfirmModalContext.jsx';
 import { DetailModalProvider } from '../contexts/DetailModalContext.jsx';
 import { FilterProvider } from '../contexts/FilterContext.jsx';
 import { GameDataProvider } from '../contexts/GameDataContext.jsx';
+import { PokedexProvider } from '../contexts/PokedexContext.jsx';
 import { TrainerProvider } from '../contexts/TrainerContext.jsx';
 import { PokemonProvider } from '../contexts/PokemonContext.jsx';
 import { DataProvider } from '../contexts/DataContext.jsx';
@@ -37,13 +39,15 @@ const AppProviders = ({ children }) => (
                         <DetailModalProvider>
                             <FilterProvider>
                                 <GameDataProvider>
-                                    <TrainerProvider>
-                                        <DataProvider>
-                                            <PokemonProvider>
-                                                {children}
-                                            </PokemonProvider>
-                                        </DataProvider>
-                                    </TrainerProvider>
+                                    <PokedexProvider>
+                                        <TrainerProvider>
+                                            <DataProvider>
+                                                <PokemonProvider>
+                                                    {children}
+                                                </PokemonProvider>
+                                            </DataProvider>
+                                        </TrainerProvider>
+                                    </PokedexProvider>
                                 </GameDataProvider>
                             </FilterProvider>
                         </DetailModalProvider>

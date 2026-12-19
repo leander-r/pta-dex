@@ -28,7 +28,6 @@ const PokemonCard = ({
     onMoveDown,
     canMoveUp,
     canMoveDown,
-    // These props are kept for backward compatibility during migration
     evolvePokemon,
     devolvePokemon,
     // Drag-and-drop props

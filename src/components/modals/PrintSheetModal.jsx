@@ -25,6 +25,10 @@ const PrintSheetModal = () => {
             toast.error('Pop-up blocked. Allow pop-ups for this site, then try again.');
             return;
         }
+        // Sever the new tab's back-reference to this window (reverse-tabnabbing) — we still
+        // need `win` itself to write the sheet into, so we can't use the 'noopener' window
+        // feature (it makes window.open return null).
+        win.opener = null;
         win.document.write(html);
         win.document.close();
     };

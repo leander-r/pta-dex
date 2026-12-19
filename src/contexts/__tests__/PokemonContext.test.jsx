@@ -1,9 +1,9 @@
 // ============================================================
 // PokemonContext Tests
 // ============================================================
-// Network-backed loaders are mocked (see GameDataContext.test.jsx) so these
+// Network-backed loaders are mocked (see PokedexContext.test.jsx) so these
 // tests are deterministic. Renders the real provider chain PokemonContext
-// actually depends on (UI > Modal > GameData > Trainer > Data > Pokemon)
+// actually depends on (UI > Modal > GameData > Pokedex > Trainer > Data > Pokemon)
 // rather than hand-isolating it, since its logic is genuinely cross-context.
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
@@ -11,7 +11,8 @@ import { renderHook, act } from '@testing-library/react';
 import { UIProvider } from '../UIContext.jsx';
 import { ModalProvider, useModal } from '../ModalContext.jsx';
 import { ConfirmModalProvider, useConfirmModal } from '../ConfirmModalContext.jsx';
-import { GameDataProvider, useGameData } from '../GameDataContext.jsx';
+import { GameDataProvider } from '../GameDataContext.jsx';
+import { PokedexProvider, usePokedex } from '../PokedexContext.jsx';
 import { TrainerProvider, useTrainerContext } from '../TrainerContext.jsx';
 import { DataProvider } from '../DataContext.jsx';
 import { PokemonProvider, usePokemonContext } from '../PokemonContext.jsx';
@@ -34,11 +35,13 @@ const wrapper = ({ children }) => (
         <ModalProvider>
             <ConfirmModalProvider>
                 <GameDataProvider>
-                    <TrainerProvider>
-                        <DataProvider>
-                            <PokemonProvider>{children}</PokemonProvider>
-                        </DataProvider>
-                    </TrainerProvider>
+                    <PokedexProvider>
+                        <TrainerProvider>
+                            <DataProvider>
+                                <PokemonProvider>{children}</PokemonProvider>
+                            </DataProvider>
+                        </TrainerProvider>
+                    </PokedexProvider>
                 </GameDataProvider>
             </ConfirmModalProvider>
         </ModalProvider>
@@ -50,7 +53,7 @@ const renderAll = () => renderHook(() => ({
     trainer: useTrainerContext(),
     modal: useModal(),
     confirmModal: useConfirmModal(),
-    gameData: useGameData(),
+    pokedexCtx: usePokedex(),
 }), { wrapper });
 
 const basePoke = (id, overrides = {}) => ({
@@ -217,7 +220,7 @@ describe('PokemonContext', () => {
 
         it('flags a level-gated evolution as not-yet-available below the requirement, available at/above it', () => {
             const { result } = renderAll();
-            act(() => result.current.gameData.setCustomSpecies([{
+            act(() => result.current.pokedexCtx.setCustomSpecies([{
                 species: 'TestMon',
                 evolvesTo: [{ species: 'TestMon2', method: 'level', requirement: 16 }],
             }]));
@@ -231,7 +234,7 @@ describe('PokemonContext', () => {
 
         it('reports a devolve target when evolvesFrom is present', () => {
             const { result } = renderAll();
-            act(() => result.current.gameData.setCustomSpecies([{
+            act(() => result.current.pokedexCtx.setCustomSpecies([{
                 species: 'TestMon2',
                 evolvesFrom: { species: 'TestMon', method: 'level', requirement: 16 },
             }]));

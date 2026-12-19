@@ -5,7 +5,13 @@
 import { calculateTrainerMaxHP } from '../../utils/dataUtils.js';
 import { CARD_TOKENS, StatBar, PillTag, SectionHeader } from './cardExportModalShared.jsx';
 
-const TrainerCard = ({ trainer, pokemon }) => (
+const RIBBON_TYPES = ['cool', 'beauty', 'cute', 'smart', 'tough'];
+
+const TrainerCard = ({ trainer, pokemon }) => {
+    const totalRibbons = RIBBON_TYPES.reduce((s, key) => s + (trainer.ribbons?.[key] || 0), 0)
+        + (trainer.customRibbons || []).reduce((s, r) => s + (r.count || 0), 0);
+
+    return (
     <div
         id="trainerCardExport"
         style={{
@@ -146,7 +152,8 @@ const TrainerCard = ({ trainer, pokemon }) => (
             {[
                 { icon: '💰', label: 'Money', value: `₽${(trainer.money || 0).toLocaleString()}` },
                 { icon: '🏅', label: 'Badges', value: trainer.badges?.length || 0 },
-                { icon: '⚡', label: 'Pokémon', value: pokemon.length }
+                { icon: '⚡', label: 'Pokémon', value: pokemon.length },
+                { icon: '🏆', label: 'Ribbons', value: totalRibbons }
             ].map(item => (
                 <div key={item.label} style={{
                     flex: 1,
@@ -177,6 +184,7 @@ const TrainerCard = ({ trainer, pokemon }) => (
             PTA Dex • Trainer Card
         </div>
     </div>
-);
+    );
+};
 
 export default TrainerCard;

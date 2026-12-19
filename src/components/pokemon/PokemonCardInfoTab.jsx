@@ -8,7 +8,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import toast from '../../utils/toast.js';
-import { useGameData, useModal, useConfirmModal, useDetailModal, useHelp, useData } from '../../contexts/index.js';
+import { useGameData, usePokedex, useModal, useConfirmModal, useDetailModal, useHelp, useData } from '../../contexts/index.js';
 import { buildPokemonSkills, getEffectiveLevelUpMoves } from '../../utils/speciesFields.js';
 import { resizeImageFile } from '../../utils/imageUtils.js';
 import { MAX_NATURAL_MOVES } from '../../data/constants.js';
@@ -46,7 +46,8 @@ const InfoSectionHeader = ({ label, isOpen, onToggle, summary }) => (
 );
 
 const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
-    const { pokedex, pokedexLoading, GAME_DATA, customSpecies, setCustomSpecies } = useGameData();
+    const { GAME_DATA } = useGameData();
+    const { pokedex, pokedexLoading, customSpecies, setCustomSpecies } = usePokedex();
     const { showDetail } = useDetailModal();
     const { showConfirm } = useConfirmModal();
     const { setShowCustomSpeciesModal, setEditingCustomSpeciesId } = useModal();

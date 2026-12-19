@@ -9,7 +9,7 @@ import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { calculatePokemonHP } from '../../utils/dataUtils.js';
 import { getPokemonDisplayImage } from '../../utils/pokemonSprite.js';
 import { STATUS_CONDITIONS } from '../../data/statusConditions.js';
-import { useGameData, useDetailModal } from '../../contexts/index.js';
+import { useGameData, usePokedex, useDetailModal } from '../../contexts/index.js';
 import { LOYALTY_COLORS, LOYALTY_LABELS, tileMenuStyle, tileMenuItemStyle } from './pokemonCardShared.js';
 
 // Collapsed-card avatar sprite with a load-failure fallback — without this, a blocked
@@ -54,7 +54,8 @@ const PokemonCardCollapsed = ({
     isCompareSelected,
     onToggleCompare
 }) => {
-    const { GAME_DATA, customSpecies } = useGameData();
+    const { GAME_DATA } = useGameData();
+    const { customSpecies } = usePokedex();
     const { showDetail } = useDetailModal();
 
     // Collapsed tile overflow menu (Move Up/Down/Party/Reserve)

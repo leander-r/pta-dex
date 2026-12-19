@@ -8,7 +8,7 @@ import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { GAME_DATA } from '../../data/configs.js';
 import { POKEMON_TYPES } from '../../data/typeChart.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useModal, useConfirmModal, useGameData } from '../../contexts/index.js';
+import { useModal, useConfirmModal, usePokedex } from '../../contexts/index.js';
 import toast from '../../utils/toast.js';
 
 const TYPE_LIST = [
@@ -71,7 +71,7 @@ const CustomSpeciesModal = () => {
     // Get state from contexts
     const { showCustomSpeciesModal, setShowCustomSpeciesModal, editingCustomSpeciesId, setEditingCustomSpeciesId } = useModal();
     const { showConfirm } = useConfirmModal();
-    const { customSpecies, setCustomSpecies, pokedex } = useGameData();
+    const { customSpecies, setCustomSpecies, pokedex } = usePokedex();
 
     const [species, setSpecies] = useState({ ...DEFAULT_SPECIES });
     const [editingIndex, setEditingIndex] = useState(null);

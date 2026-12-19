@@ -10,7 +10,7 @@ import { importSinglePokemon } from '../../utils/exportUtils.js';
 import { POKEMON_TYPES, getCombinedTypeEffectiveness } from '../../data/typeChart.js';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import toast from '../../utils/toast.js';
-import { useGameData, useUI, useModal, useConfirmModal, useTrainerContext, usePokemonContext } from '../../contexts/index.js';
+import { usePokedex, useUI, useModal, useConfirmModal, useTrainerContext, usePokemonContext } from '../../contexts/index.js';
 import { MAX_POKEMON_IMPORT_BYTES } from '../../data/constants.js';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/storageUtils.js';
 import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
@@ -21,7 +21,7 @@ import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
  */
 const PokemonTab = () => {
     // Get state from contexts
-    const { customSpecies, setCustomSpecies } = useGameData();
+    const { customSpecies, setCustomSpecies } = usePokedex();
     const handleTabKeyDown = useTabListKeyboard();
     const { pokemonView, setPokemonView, editingPokemon: editingPokemonId, setEditingPokemon: setEditingPokemonId } = useUI();
     const { setShowCustomSpeciesModal, setEditingCustomSpeciesId, setShowBulkExpModal, openComparison } = useModal();
@@ -225,7 +225,7 @@ const PokemonTab = () => {
     // pointed at the latest action functions on every render — the outer callback's identity
     // stays stable (so React.memo still bails out), but it always *calls* the freshest version.
     const latestActionsRef = useRef(null);
-    latestActionsRef.current = { updatePokemon, restorePokemon, deletePokemon, moveToParty, moveToReserve, movePokemonUp, movePokemonDown };
+    latestActionsRef.current = { updatePokemon, restorePokemon, deletePokemon, moveToParty, moveToReserve, movePokemonUp, movePokemonDown, evolvePokemon, devolvePokemon };
 
     const cardCallbackCache = useRef(new Map());
     const getCardCallbacks = useCallback((id) => {
@@ -240,6 +240,8 @@ const PokemonTab = () => {
             onMoveToReserve: () => latestActionsRef.current.moveToReserve(id),
             onMoveUp: () => latestActionsRef.current.movePokemonUp(id, pokemonView === 'party'),
             onMoveDown: () => latestActionsRef.current.movePokemonDown(id, pokemonView === 'party'),
+            evolvePokemon: (...args) => latestActionsRef.current.evolvePokemon(id, ...args),
+            devolvePokemon: (...args) => latestActionsRef.current.devolvePokemon(id, ...args),
         };
         cardCallbackCache.current.set(id, { pokemonView, callbacks });
         return callbacks;
@@ -1048,8 +1050,8 @@ const PokemonTab = () => {
                                 onMoveDown={cardCallbacks.onMoveDown}
                                 canMoveUp={actualIndex > 0}
                                 canMoveDown={actualIndex < currentList.length - 1}
-                                evolvePokemon={evolvePokemon}
-                                devolvePokemon={devolvePokemon}
+                                evolvePokemon={cardCallbacks.evolvePokemon}
+                                devolvePokemon={cardCallbacks.devolvePokemon}
                                 isDragging={dragId === pokemon.id}
                                 isDragOver={dragOverId === pokemon.id}
                                 onDragStart={handleDragStart}

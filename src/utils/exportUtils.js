@@ -545,7 +545,9 @@ const sanitizeImportedPokemonFields = (poke) => {
         ...poke,
         name: poke.name ? sanitizeString(poke.name, IMPORT_LIMITS.MAX_STRING_LENGTH) : poke.name,
         notes: poke.notes ? sanitizeString(poke.notes, IMPORT_LIMITS.MAX_NOTES_LENGTH) : poke.notes,
-        avatar: validateAvatar(poke.avatar)
+        avatar: validateAvatar(poke.avatar),
+        level: poke.level != null ? clampNumber(poke.level, 1, IMPORT_LIMITS.MAX_LEVEL, 1) : poke.level,
+        baseStats: poke.baseStats != null ? validateStats(poke.baseStats, IMPORT_LIMITS.MAX_STAT) : poke.baseStats
     };
 };
 
@@ -567,6 +569,9 @@ export const sanitizeImportedTrainer = (trainerData) => {
         sessionNotes: trainerData.sessionNotes ? sanitizeString(trainerData.sessionNotes, IMPORT_LIMITS.MAX_NOTES_LENGTH) : trainerData.sessionNotes,
         quests: Array.isArray(trainerData.quests) ? trainerData.quests.map(sanitizeImportedQuest) : trainerData.quests,
         avatar: validateAvatar(trainerData.avatar),
+        level: trainerData.level != null ? clampNumber(trainerData.level, 1, 100, 1) : trainerData.level,
+        money: trainerData.money != null ? clampNumber(trainerData.money, 0, 999999999, 0) : trainerData.money,
+        stats: trainerData.stats != null ? validateStats(trainerData.stats, IMPORT_LIMITS.MAX_STAT) : trainerData.stats,
         party: Array.isArray(trainerData.party) ? trainerData.party.map(sanitizeImportedPokemonFields) : trainerData.party,
         reserve: Array.isArray(trainerData.reserve) ? trainerData.reserve.map(sanitizeImportedPokemonFields) : trainerData.reserve
     };
@@ -637,6 +642,14 @@ export const sanitizeImportedCustomSpecies = (customSpecies) => {
 // as a stray tag and silently swallow the rest of the sheet.
 const escapeHtml = (str) => String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Numeric fields (level/stats/money) are interpolated unquoted — sanitizeImportedTrainer only
+// cleans free-text fields, so a hand-edited backup could still smuggle a non-numeric value here.
+// Coercing to a finite number (not just escapeHtml) is what actually closes that hole.
+const safeNum = (value, fallback = 0) => {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : fallback;
+};
+
 export const generatePrintSheetHTML = (trainer, party) => {
     const genderSymbol = trainer.gender === 'male' ? '♂' : trainer.gender === 'female' ? '♀' : '';
     const classesDisplay = trainer.classes?.length > 0 ? escapeHtml(trainer.classes.join(' / ')) : 'Trainer';
@@ -647,8 +660,8 @@ export const generatePrintSheetHTML = (trainer, party) => {
         <table class="stat-table">
             <thead><tr><th>HP</th><th>ATK</th><th>DEF</th><th>SATK</th><th>SDEF</th><th>SPD</th></tr></thead>
             <tbody><tr>
-                <td>${stats?.hp ?? 0}</td><td>${stats?.atk ?? 0}</td><td>${stats?.def ?? 0}</td>
-                <td>${stats?.satk ?? 0}</td><td>${stats?.sdef ?? 0}</td><td>${stats?.spd ?? 0}</td>
+                <td>${safeNum(stats?.hp)}</td><td>${safeNum(stats?.atk)}</td><td>${safeNum(stats?.def)}</td>
+                <td>${safeNum(stats?.satk)}</td><td>${safeNum(stats?.sdef)}</td><td>${safeNum(stats?.spd)}</td>
             </tr></tbody>
         </table>`;
 
@@ -666,6 +679,16 @@ export const generatePrintSheetHTML = (trainer, party) => {
         .filter(Boolean).join(', ')) || '—';
 
     const badgeCount = trainer.badges?.length || 0;
+
+    const RIBBON_TYPES = ['cool', 'beauty', 'cute', 'smart', 'tough'];
+    const ribbonsSummary = (entity) => {
+        const parts = RIBBON_TYPES.filter(k => (entity?.ribbons?.[k] || 0) > 0)
+            .map(k => `${k[0].toUpperCase()}${k.slice(1)} x${entity.ribbons[k]}`);
+        (entity?.customRibbons || []).filter(r => (r.count || 0) > 0)
+            .forEach(r => parts.push(`${r.name} x${r.count}`));
+        return escapeHtml(parts.join(', ')) || '—';
+    };
+    const trainerRibbons = ribbonsSummary(trainer);
 
     const notesSummary = (() => {
         const parts = [];
@@ -692,6 +715,7 @@ export const generatePrintSheetHTML = (trainer, party) => {
             ? poke.abilities
             : [poke.ability, poke.ability2, poke.ability3].filter(Boolean);
         const abilities = escapeHtml(abilityList.join(', ')) || '—';
+        const pokeRibbons = ribbonsSummary(poke);
         const movesRows = (poke.moves || []).map(m =>
             `<tr><td>${escapeHtml(m.name) || '?'}</td><td>${escapeHtml(m.type) || '?'}</td><td>${escapeHtml(m.category) || '?'}</td><td>${escapeHtml(m.damage) || '—'}</td><td>${escapeHtml(m.frequency) || '—'}</td></tr>`
         ).join('') || '<tr><td colspan="5" style="color:#999;">No moves</td></tr>';
@@ -707,11 +731,12 @@ export const generatePrintSheetHTML = (trainer, party) => {
         <div class="poke-card">
             <div class="poke-header">
                 <strong>${escapeHtml(poke.name || poke.species || 'Unknown')}${sp}</strong>
-                <span>Lv. ${poke.level ?? 1} · ${types} · Max HP: ${pokeMaxHP}</span>
+                <span>Lv. ${safeNum(poke.level, 1)} · ${types} · Max HP: ${pokeMaxHP}</span>
             </div>
             <p style="margin:4px 0;font-size:12px;"><strong>Nature:</strong> ${escapeHtml(poke.nature || 'Hardy')} &nbsp; <strong>Abilities:</strong> ${abilities}</p>
             ${statTable(poke.baseStats)}
             <p style="margin:4px 0 6px;font-size:11px;color:#555;"><strong>Skills:</strong> ${skillsStr}</p>
+            <p style="margin:4px 0 6px;font-size:11px;color:#555;"><strong>Ribbons:</strong> ${pokeRibbons}</p>
             <table class="move-table">
                 <thead><tr><th>Move</th><th>Type</th><th>Cat.</th><th>Damage</th><th>Frequency</th></tr></thead>
                 <tbody>${movesRows}</tbody>
@@ -802,7 +827,7 @@ export const generatePrintSheetHTML = (trainer, party) => {
 
     <div class="trainer-header">
         <h1>${trainerName} ${genderSymbol}</h1>
-        <div class="trainer-meta">Level ${trainer.level ?? 0} ${classesDisplay}</div>
+        <div class="trainer-meta">Level ${safeNum(trainer.level)} ${classesDisplay}</div>
     </div>
 
     <h2>Trainer Stats</h2>
@@ -810,10 +835,12 @@ export const generatePrintSheetHTML = (trainer, party) => {
     ${statTable(trainer.stats)}
 
     <div class="info-row">
-        <span><strong>Money:</strong> ₽${(trainer.money || 0).toLocaleString()}</span>
+        <span><strong>Money:</strong> ₽${safeNum(trainer.money).toLocaleString()}</span>
         <span><strong>Badges:</strong> <span class="badge-count">${badgeCount}</span></span>
         ${trainer.age ? `<span><strong>Age:</strong> ${escapeHtml(trainer.age)}</span>` : ''}
     </div>
+
+    <p style="font-size:12px;"><strong>Ribbons:</strong> ${trainerRibbons}</p>
 
     <h2>Features</h2>
     <p>${featuresList}</p>

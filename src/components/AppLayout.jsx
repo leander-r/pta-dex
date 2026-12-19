@@ -53,6 +53,7 @@ import ErrorBoundary from './ErrorBoundary.jsx';
 import { useUI } from '../contexts/UIContext.jsx';
 import { useConfirmModal } from '../contexts/ConfirmModalContext.jsx';
 import { useGameData } from '../contexts/GameDataContext.jsx';
+import { usePokedex } from '../contexts/PokedexContext.jsx';
 import toast from '../utils/toast.js';
 
 // ── Clear Cache Button ───────────────────────────────────────
@@ -107,7 +108,8 @@ const AppLayout = () => {
         activeTab, setActiveTab,
         levelUpNotification
     } = useUI();
-    const { pokedex, pokedexLoading, pokedexError, gameDataLoaded } = useGameData();
+    const { pokedex, pokedexLoading, pokedexError } = usePokedex();
+    const { gameDataLoaded } = useGameData();
 
     // Track which tabs have been visited so we mount them on first visit and
     // keep them mounted (CSS-hidden) thereafter — preserving local component state

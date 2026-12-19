@@ -13,6 +13,7 @@ import {
     getBaseRelationViolations,
     parseACFromFrequency,
     parseCritThreshold,
+    critDoublesDice,
     resolveAccuracyRoll,
     calculateTrainerMaxHP,
 } from '../dataUtils.js';
@@ -273,6 +274,23 @@ describe('parseCritThreshold', () => {
     it('parses an extended crit range from the move description', () => {
         expect(parseCritThreshold('Critical Hit on 18-20')).toBe(18);
         expect(parseCritThreshold('Critical Hit on 19-20')).toBe(19);
+    });
+
+    it('treats an unconditional "is a Critical Hit" (Storm Throw, Frost Breath) as always-crit', () => {
+        expect(parseCritThreshold('Storm Throw is a Critical Hit. Do not double Storm Throw’s Damage Dice Roll for Critical Hits.')).toBe(1);
+        expect(parseCritThreshold('Frost Breath is a Critical Hit. Do not double Frost Breath’s Damage Dice Roll for Critical Hits.')).toBe(1);
+    });
+});
+
+describe('critDoublesDice', () => {
+    it('doubles dice for ordinary crits', () => {
+        expect(critDoublesDice('Critical Hit on 18-20')).toBe(true);
+        expect(critDoublesDice('')).toBe(true);
+    });
+
+    it('does not double dice for moves that explicitly forbid it (Storm Throw, Frost Breath)', () => {
+        expect(critDoublesDice('Storm Throw is a Critical Hit. Do not double Storm Throw’s Damage Dice Roll for Critical Hits.')).toBe(false);
+        expect(critDoublesDice('Frost Breath is a Critical Hit. Do not double Frost Breath’s Damage Dice Roll for Critical Hits.')).toBe(false);
     });
 });
 

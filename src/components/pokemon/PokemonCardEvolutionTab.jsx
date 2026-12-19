@@ -6,10 +6,11 @@
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { applyNature } from '../../utils/dataUtils.js';
 import { getPokemonSprite } from '../../utils/pokemonSprite.js';
-import { useGameData, useConfirmModal, usePokemonContext } from '../../contexts/index.js';
+import { useGameData, usePokedex, useConfirmModal, usePokemonContext } from '../../contexts/index.js';
 
 const PokemonCardEvolutionTab = ({ pokemon, evolvePokemon, devolvePokemon, onJumpToInfo }) => {
-    const { pokedex, GAME_DATA } = useGameData();
+    const { GAME_DATA } = useGameData();
+    const { pokedex } = usePokedex();
     const { showConfirm } = useConfirmModal();
     const { getEvolutionOptions } = usePokemonContext();
 
@@ -176,7 +177,7 @@ const PokemonCardEvolutionTab = ({ pokemon, evolvePokemon, devolvePokemon, onJum
                                                             title: `Evolve into ${evo.species}?`,
                                                             message: `Evolve ${pokemon.name || pokemon.species} into ${evo.regionalForm ? `${evo.regionalForm} ` : ''}${evo.species}? Stat allocation will be reset — you'll reallocate all points against ${evo.species}'s base relation.`,
                                                             confirmLabel: 'Evolve',
-                                                            onConfirm: () => evolvePokemon(pokemon.id, evo.species, evo.regionalForm, evo.needsItem)
+                                                            onConfirm: () => evolvePokemon(evo.species, evo.regionalForm, evo.needsItem)
                                                         })}
                                                         style={{ padding: '6px 16px', background: 'linear-gradient(135deg, var(--stat-hp), #388e3c)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}
                                                     >
@@ -236,7 +237,7 @@ const PokemonCardEvolutionTab = ({ pokemon, evolvePokemon, devolvePokemon, onJum
                                                 message: `Revert ${pokemon.name || pokemon.species} to ${canDevolve.species}? This will update the species and base stats, and reset stat allocation — you'll need to reallocate all points.`,
                                                 confirmLabel: 'Devolve',
                                                 danger: true,
-                                                onConfirm: () => devolvePokemon(pokemon.id, canDevolve.species)
+                                                onConfirm: () => devolvePokemon(canDevolve.species)
                                             })}
                                             style={{ padding: '6px 16px', background: 'var(--danger-btn-start)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold', flexShrink: 0 }}
                                         >

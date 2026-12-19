@@ -6,7 +6,9 @@ import { getTypeColor } from '../../utils/typeUtils.js';
 import { getPokemonDisplayImage } from '../../utils/pokemonSprite.js';
 import { getActualStats, calculatePokemonHP, calculateSTAB } from '../../utils/dataUtils.js';
 import { GAME_DATA } from '../../data/configs.js';
-import { CARD_TOKENS, StatBar, SectionHeader, getNatureIndicator, getFrequencyAbbr } from './cardExportModalShared.jsx';
+import { CARD_TOKENS, StatBar, SectionHeader, PillTag, getNatureIndicator, getFrequencyAbbr } from './cardExportModalShared.jsx';
+
+const RIBBON_TYPES = [['cool', '😎'], ['beauty', '💎'], ['cute', '🌸'], ['smart', '🔮'], ['tough', '💪']];
 
 const PokemonCard = ({ poke }) => {
     const actualStats = getActualStats(poke);
@@ -24,6 +26,13 @@ const PokemonCard = ({ poke }) => {
     const abilities = poke.abilities && poke.abilities.length > 0
         ? poke.abilities
         : [poke.ability, poke.ability2, poke.ability3].filter(Boolean);
+
+    const earnedRibbons = [
+        ...RIBBON_TYPES.filter(([key]) => (poke.ribbons?.[key] || 0) > 0)
+            .map(([key, icon]) => ({ text: `${icon} ${key[0].toUpperCase()}${key.slice(1)} x${poke.ribbons[key]}` })),
+        ...(poke.customRibbons || []).filter(r => (r.count || 0) > 0)
+            .map(r => ({ text: `🏆 ${r.name} x${r.count}` }))
+    ];
 
     // Build nature display with buff/nerf
     const natureData = poke.nature && GAME_DATA?.natures ? GAME_DATA.natures[poke.nature] : null;
@@ -314,6 +323,26 @@ const PokemonCard = ({ poke }) => {
                     }}>
                         {poke.notes}
                     </p>
+                </div>
+            )}
+
+            {/* Ribbons - Pill badges */}
+            {earnedRibbons.length > 0 && (
+                <div style={{
+                    background: 'rgba(0,0,0,0.2)',
+                    borderRadius: '10px',
+                    padding: '10px 14px',
+                    marginBottom: '14px',
+                    position: 'relative',
+                    zIndex: 1,
+                    border: '1px solid rgba(255,255,255,0.1)'
+                }}>
+                    <SectionHeader label="Ribbons" />
+                    <div style={{ display: 'flex', flexWrap: 'wrap' }}>
+                        {earnedRibbons.map((r, i) => (
+                            <PillTag key={i} text={r.text} color="rgba(255,215,0,0.15)" />
+                        ))}
+                    </div>
                 </div>
             )}
 

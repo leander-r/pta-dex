@@ -1491,6 +1491,17 @@
             padding: 0;
         }
 
+        /* Expand the tap target to the 44px touch-target minimum without growing the
+           visible 20px circle — these tiles are often only ~72-140px wide, so visually
+           enlarging the button risks overlapping the tile's own icon/label content.
+           Relies on .detail-tile's `overflow: visible` so the invisible expansion isn't
+           clipped near a tile's edge. */
+        .detail-tile-remove::after {
+            content: '';
+            position: absolute;
+            inset: -12px;
+        }
+
         .detail-tile-remove:hover {
             background: var(--danger-btn-start);
             color: white;

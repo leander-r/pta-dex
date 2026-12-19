@@ -295,7 +295,7 @@ const AutoBackupCard = ({ payload, savedAt, index, onLoad }) => {
                 )}
             </div>
             <button
-                onClick={() => onLoad(index)}
+                onClick={() => onLoad(savedAt, index)}
                 style={{
                     ...BTN_BASE,
                     background: 'var(--bg-secondary)',

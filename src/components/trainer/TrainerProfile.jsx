@@ -276,7 +276,7 @@ const TrainerProfile = () => {
                     title="Feat points are used to buy features. Gain points from leveling up."
                 >
                     <div style={{ fontSize: '12px', color: 'var(--poke-orange-dark)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Feat Pts</div>
-                    <div style={{ fontSize: '20px', fontWeight: 'bold', color: (trainer.featPoints || 0) > 0 ? 'var(--poke-orange)' : 'var(--text-muted)', lineHeight: 1.2 }}>{trainer.featPoints || 0}</div>
+                    <div style={{ fontSize: '20px', fontWeight: 'bold', color: (trainer.featPoints || 0) > 0 ? 'var(--poke-orange-text)' : 'var(--text-muted)', lineHeight: 1.2 }}>{trainer.featPoints || 0}</div>
                 </div>
                 <div
                     style={{ textAlign: 'center', padding: '10px 6px', background: 'var(--tint-purple-bg)', borderRadius: '8px', border: '1px solid var(--tint-purple-border)', borderTop: '3px solid var(--color-purple)', cursor: 'pointer' }}
@@ -478,6 +478,7 @@ const TrainerProfile = () => {
                                             <button
                                                 onClick={() => updateRibbon(key, -1)}
                                                 disabled={count === 0}
+                                                aria-label={`Remove one ${label} ribbon`}
                                                 style={{ flex: 1, padding: '4px 2px', background: 'var(--bg-light)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: count === 0 ? 'not-allowed' : 'pointer', opacity: count === 0 ? 0.4 : 1, fontSize: '12px' }}
                                             >−</button>
                                             <span style={{ minWidth: '20px', textAlign: 'center', fontWeight: 'bold', fontSize: '13px' }}>
@@ -485,6 +486,7 @@ const TrainerProfile = () => {
                                             </span>
                                             <button
                                                 onClick={() => updateRibbon(key, 1)}
+                                                aria-label={`Add one ${label} ribbon`}
                                                 style={{ flex: 1, padding: '4px 2px', background: 'var(--bg-light)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
                                             >+</button>
                                         </div>
@@ -508,6 +510,7 @@ const TrainerProfile = () => {
                                             <button
                                                 onClick={() => updateCustomRibbonCount(ribbon.id, -1)}
                                                 disabled={count === 0}
+                                                aria-label={`Remove one ${ribbon.name} ribbon`}
                                                 style={{ flex: 1, padding: '4px 2px', background: 'var(--bg-light)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: count === 0 ? 'not-allowed' : 'pointer', opacity: count === 0 ? 0.4 : 1, fontSize: '12px' }}
                                             >−</button>
                                             <span style={{ minWidth: '20px', textAlign: 'center', fontWeight: 'bold', fontSize: '13px' }}>
@@ -515,6 +518,7 @@ const TrainerProfile = () => {
                                             </span>
                                             <button
                                                 onClick={() => updateCustomRibbonCount(ribbon.id, 1)}
+                                                aria-label={`Add one ${ribbon.name} ribbon`}
                                                 style={{ flex: 1, padding: '4px 2px', background: 'var(--bg-light)', color: 'var(--text-primary)', border: '1px solid var(--border-light)', borderRadius: '4px', cursor: 'pointer', fontSize: '12px' }}
                                             >+</button>
                                         </div>

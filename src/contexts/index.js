@@ -10,6 +10,10 @@ export { AppContext, useAppContext } from './AppContext.js';
 import GameDataContext, { GameDataProvider, useGameData } from './GameDataContext.jsx';
 export { GameDataContext, GameDataProvider, useGameData };
 
+// PokedexContext
+import PokedexContext, { PokedexProvider, usePokedex } from './PokedexContext.jsx';
+export { PokedexContext, PokedexProvider, usePokedex };
+
 // UIContext
 import UIContext, { UIProvider, useUI } from './UIContext.jsx';
 export { UIContext, UIProvider, useUI };

@@ -3,26 +3,61 @@
 // ============================================================
 // Renders toast notifications from the global toast utility
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import toast from '../../utils/toast.js';
 
 const ToastContainer = () => {
     const [toasts, setToasts] = useState([]);
+    // Per-toast pending timers + how much time was left when last (re)scheduled — lets
+    // hover/focus pause the auto-dismiss clock (WCAG 2.2.1: a time limit must be
+    // extendable, not just dismissible-early) without losing track of where it was.
+    const timersRef = useRef({});
 
-    useEffect(() => {
-        return toast.subscribe(t => {
-            setToasts(prev => [...prev, { ...t, exiting: false }]);
-            // Start exit animation before removal
-            setTimeout(() => {
-                setToasts(prev => prev.map(x => x.id === t.id ? { ...x, exiting: true } : x));
-            }, t.duration - 300);
-            setTimeout(() => {
-                setToasts(prev => prev.filter(x => x.id !== t.id));
-            }, t.duration);
-        });
+    const clearTimers = (id) => {
+        const t = timersRef.current[id];
+        if (!t) return;
+        clearTimeout(t.exitTimer);
+        clearTimeout(t.removeTimer);
+    };
+
+    const scheduleTimers = useCallback((id, remaining) => {
+        const exitTimer = setTimeout(() => {
+            setToasts(prev => prev.map(x => x.id === id ? { ...x, exiting: true } : x));
+        }, Math.max(remaining - 300, 0));
+        const removeTimer = setTimeout(() => {
+            setToasts(prev => prev.filter(x => x.id !== id));
+            delete timersRef.current[id];
+        }, remaining);
+        timersRef.current[id] = { exitTimer, removeTimer, remaining, startedAt: Date.now() };
     }, []);
 
+    useEffect(() => {
+        const unsubscribe = toast.subscribe(t => {
+            setToasts(prev => [...prev, { ...t, exiting: false }]);
+            scheduleTimers(t.id, t.duration);
+        });
+        return () => {
+            unsubscribe();
+            Object.keys(timersRef.current).forEach(clearTimers);
+        };
+    }, [scheduleTimers]);
+
+    const pauseToast = useCallback((id) => {
+        const timer = timersRef.current[id];
+        if (!timer) return;
+        clearTimers(id);
+        timer.remaining = Math.max(timer.remaining - (Date.now() - timer.startedAt), 0);
+    }, []);
+
+    const resumeToast = useCallback((id) => {
+        const timer = timersRef.current[id];
+        if (!timer) return;
+        scheduleTimers(id, timer.remaining);
+    }, [scheduleTimers]);
+
     const dismissToast = useCallback((id) => {
+        clearTimers(id);
+        delete timersRef.current[id];
         setToasts(prev => prev.map(x => x.id === id ? { ...x, exiting: true } : x));
         setTimeout(() => {
             setToasts(prev => prev.filter(x => x.id !== id));
@@ -66,6 +101,10 @@ const ToastContainer = () => {
                         key={t.id}
                         role={liveRole}
                         className={`toast-notification toast-${t.type}`}
+                        onMouseEnter={() => pauseToast(t.id)}
+                        onMouseLeave={() => resumeToast(t.id)}
+                        onFocus={() => pauseToast(t.id)}
+                        onBlur={() => resumeToast(t.id)}
                         style={{
                             background: s.bg,
                             border: `2px solid ${s.border}`,

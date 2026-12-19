@@ -4,10 +4,10 @@
 
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { getTypeColor } from '../../utils/typeUtils.js';
-import { calculateSTAB, getActualStats, calculatePokemonHP, parseDice, applyCombatStage, parseHealFormula, parseReviveAmount, parseStatusCure, parseCritThreshold, parseACFromFrequency, resolveAccuracyRoll } from '../../utils/dataUtils.js';
+import { calculateSTAB, getActualStats, calculatePokemonHP, parseDice, applyCombatStage, parseHealFormula, parseReviveAmount, parseStatusCure, parseCritThreshold, critDoublesDice, parseACFromFrequency, resolveAccuracyRoll } from '../../utils/dataUtils.js';
 import toast from '../../utils/toast.js';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/storageUtils.js';
-import { useGameData, useDetailModal, useTrainerContext, usePokemonContext, useData, useHelp } from '../../contexts/index.js';
+import { useGameData, usePokedex, useDetailModal, useTrainerContext, usePokemonContext, useData, useHelp } from '../../contexts/index.js';
 import { MAX_ROLL_HISTORY } from '../../data/constants.js';
 import { STATUS_CONDITIONS } from '../../data/statusConditions.js';
 import { getPokemonSprite, getPokemonDisplayImage, getMegaSprite } from '../../utils/pokemonSprite.js';
@@ -121,7 +121,8 @@ const buildPokemonRollEntry = ({
 
 
 const BattleTab = () => {
-    const { GAME_DATA, pokedex } = useGameData();
+    const { GAME_DATA } = useGameData();
+    const { pokedex } = usePokedex();
     const { showDetail } = useDetailModal();
     const { trainer, setTrainer, party, calculateMaxHP } = useTrainerContext();
     const { updatePokemon } = usePokemonContext();
@@ -327,7 +328,8 @@ const BattleTab = () => {
 
         let rolls = [], diceTotal = 0, stabBonus = 0, total = 0, diceCount = 0;
         if (isHit) {
-            diceCount = isCrit ? diceData.count * 2 : diceData.count;
+            const doublesOnCrit = isCrit && critDoublesDice(selectedMove.description);
+            diceCount = doublesOnCrit ? diceData.count * 2 : diceData.count;
             rolls = rollDice(diceCount, diceData.sides);
             diceTotal = rolls.reduce((sum, r) => sum + r, 0);
             // STAB isn't optional per PHB2 — it applies automatically whenever the move's
@@ -337,7 +339,7 @@ const BattleTab = () => {
             if (selectedPokemon.types?.includes(selectedMove.type)) {
                 stabBonus = calculateSTAB(selectedPokemon.level || 1);
             }
-            total = diceTotal + (isCrit ? diceData.bonus * 2 : diceData.bonus) + statMod + stabBonus;
+            total = diceTotal + (doublesOnCrit ? diceData.bonus * 2 : diceData.bonus) + statMod + stabBonus;
         }
 
         const entry = buildPokemonRollEntry({

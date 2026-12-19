@@ -505,6 +505,7 @@ const InventoryTab = () => {
                     <input
                         type="text"
                         placeholder="Search inventory..."
+                        aria-label="Search inventory"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         style={{
@@ -570,6 +571,7 @@ const InventoryTab = () => {
                                 <input
                                     type="text"
                                     placeholder="Search items by name or effect..."
+                                    aria-label="Search items by name or effect"
                                     value={itemSearch}
                                     onChange={(e) => setItemSearch(e.target.value)}
                                     autoFocus
@@ -917,7 +919,7 @@ const InventoryTab = () => {
                                                 fontSize: '14px',
                                                 fontWeight: 'bold',
                                                 background: 'var(--input-bg)',
-                                                color: (item.quantity || 1) <= 1 ? 'var(--color-danger-text)' : (item.quantity || 1) <= 2 ? 'var(--poke-orange)' : 'var(--text-primary)'
+                                                color: (item.quantity || 1) <= 1 ? 'var(--color-danger-text)' : (item.quantity || 1) <= 2 ? 'var(--poke-orange-text)' : 'var(--text-primary)'
                                             }}
                                         />
                                         <button

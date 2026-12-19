@@ -4,7 +4,7 @@
 // Read-only browser for all species: search, type filter, accordion
 
 import React, { useState, useMemo, useCallback, memo, useRef, useEffect } from 'react';
-import { useGameData, useDetailModal, useUI } from '../../contexts/index.js';
+import { useGameData, usePokedex, useDetailModal, useUI } from '../../contexts/index.js';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { getPokemonDisplayImage, getMegaSprite, getPokemonSprite } from '../../utils/pokemonSprite.js';
 import { POKEMON_TYPES, getCombinedTypeEffectiveness } from '../../data/typeChart.js';
@@ -875,7 +875,7 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
 // ── Main component ────────────────────────────────────────────
 
 const PokedexSection = () => {
-    const { pokedex, customSpecies, pokedexLoading } = useGameData();
+    const { pokedex, customSpecies, pokedexLoading } = usePokedex();
     const { pokedexJumpTarget, setPokedexJumpTarget } = useUI();
 
     const [search,       setSearch]       = useState('');

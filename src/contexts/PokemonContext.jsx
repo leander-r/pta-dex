@@ -10,7 +10,7 @@ import { EVOLUTION_CHAINS } from '../data/evolutionChains.js';
 import { getActualStats, calculateSTAB as calcSTAB, getBaseRelationViolations } from '../utils/dataUtils.js';
 import { buildSpeciesUpdateFields } from '../utils/speciesFields.js';
 import toast from '../utils/toast.js';
-import { useGameData } from './GameDataContext.jsx';
+import { usePokedex } from './PokedexContext.jsx';
 import { useUI } from './UIContext.jsx';
 import { useModal } from './ModalContext.jsx';
 import { useConfirmModal } from './ConfirmModalContext.jsx';
@@ -110,7 +110,7 @@ function statPointsForRelevel(p, newLevel, pendingAddedStats) {
 }
 
 export const PokemonProvider = ({ children }) => {
-    const { pokedex, getMovesForLevelRange, customSpecies } = useGameData();
+    const { pokedex, getMovesForLevelRange, customSpecies } = usePokedex();
     const { showLevelUpNotification,
             pokemonView, setPokemonView,
             editingPokemon, setEditingPokemon } = useUI();
@@ -573,14 +573,20 @@ export const PokemonProvider = ({ children }) => {
         return { canEvolve, canDevolve };
     }, [customSpecies]);
 
-    // Check if inventory has an item
+    // Check if inventory has an item. Reads through a ref (kept current below) rather than
+    // closing over `inventory` directly, so this callback's identity — and therefore the
+    // shared context value's identity — doesn't change on every inventory edit; otherwise
+    // every consumer of usePokemonContext() (most of the app) would re-render whenever an
+    // item was gained/used, even ones that have nothing to do with inventory.
+    const inventoryRef = useRef(inventory);
+    inventoryRef.current = inventory;
     const hasItemInInventory = useCallback((itemName) => {
-        if (!itemName || !inventory) return true;
-        return inventory.some(item =>
+        if (!itemName || !inventoryRef.current) return true;
+        return inventoryRef.current.some(item =>
             item.name.toLowerCase() === itemName.toLowerCase() &&
             (item.quantity || 1) > 0
         );
-    }, [inventory]);
+    }, []);
 
     // Remove item from inventory
     const removeItemFromInventory = useCallback((itemName) => {

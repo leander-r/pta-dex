@@ -217,12 +217,23 @@ export const parseACFromFrequency = (freq) => {
 
 /**
  * Parse a move description for an extended crit range (e.g. "Critical Hit on 18-20").
- * Returns the lowest roll that counts as a crit (default 20).
+ * Returns the lowest roll that counts as a crit (default 20). A few moves (Storm Throw,
+ * Frost Breath) are worded as an unconditional "is a Critical Hit" with no roll range —
+ * those always crit, so return 1 (every possible 1d20 roll qualifies).
  */
 export const parseCritThreshold = (description = '') => {
-    const match = (description || '').match(/Critical Hit on (\d+)[-–]20/i);
-    return match ? parseInt(match[1]) : 20;
+    const rangeMatch = (description || '').match(/Critical Hit on (\d+)[-–]20/i);
+    if (rangeMatch) return parseInt(rangeMatch[1]);
+    if (/\bis a Critical Hit\b/i.test(description || '')) return 1;
+    return 20;
 };
+
+/**
+ * Some always-crit moves (Storm Throw, Frost Breath) explicitly forbid doubling their
+ * Damage Dice Roll on the crit they always score. Returns false only for those.
+ */
+export const critDoublesDice = (description = '') =>
+    !/Do not double .*Damage Dice Roll for Critical Hits/i.test(description || '');
 
 /**
  * Resolve an attack roll's crit/hit outcome.

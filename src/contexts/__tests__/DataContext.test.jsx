@@ -9,14 +9,15 @@
 // confirm gate.
 //
 // Renders the real provider chain DataContext depends on (UI > Modal >
-// GameData > Trainer > Data), same pattern as PokemonContext.test.jsx.
+// GameData > Pokedex > Trainer > Data), same pattern as PokemonContext.test.jsx.
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { renderHook, act, waitFor, cleanup } from '@testing-library/react';
 import { UIProvider } from '../UIContext.jsx';
 import { ModalProvider, useModal } from '../ModalContext.jsx';
 import { ConfirmModalProvider, useConfirmModal } from '../ConfirmModalContext.jsx';
-import { GameDataProvider, useGameData } from '../GameDataContext.jsx';
+import { GameDataProvider } from '../GameDataContext.jsx';
+import { PokedexProvider } from '../PokedexContext.jsx';
 import { TrainerProvider, useTrainerContext } from '../TrainerContext.jsx';
 import { DataProvider, useData } from '../DataContext.jsx';
 
@@ -37,9 +38,11 @@ const wrapper = ({ children }) => (
         <ModalProvider>
             <ConfirmModalProvider>
                 <GameDataProvider>
-                    <TrainerProvider>
-                        <DataProvider>{children}</DataProvider>
-                    </TrainerProvider>
+                    <PokedexProvider>
+                        <TrainerProvider>
+                            <DataProvider>{children}</DataProvider>
+                        </TrainerProvider>
+                    </PokedexProvider>
                 </GameDataProvider>
             </ConfirmModalProvider>
         </ModalProvider>
@@ -51,7 +54,6 @@ const renderAll = () => renderHook(() => ({
     trainer: useTrainerContext(),
     modal: useModal(),
     confirmModal: useConfirmModal(),
-    gameData: useGameData(),
 }), { wrapper });
 
 /** A File whose FileReader.readAsText() result is `obj` as JSON — mirrors the real import flow. */
@@ -190,5 +192,25 @@ describe('importData — single-trainer path (data.trainer)', () => {
             expect(result.current.trainer.trainers[0].party).toHaveLength(6);
         });
         expect(result.current.trainer.trainers[0].reserve).toHaveLength(1);
+    });
+
+    it('sanitizes the imported inventory, same as the full-backup path', async () => {
+        const { result } = renderAll();
+
+        act(() => {
+            result.current.data.importData(jsonFile({
+                trainer: { id: 1, name: 'Ash', party: [], reserve: [] },
+                inventory: [
+                    { name: 'Potion', quantity: 999999 },
+                    { quantity: 5 }, // no name — must be dropped, not crash InventoryTab later
+                ],
+            }));
+        });
+
+        await waitFor(() => {
+            expect(result.current.data.inventory).toHaveLength(1);
+        });
+        expect(result.current.data.inventory[0].name).toBe('Potion');
+        expect(result.current.data.inventory[0].quantity).toBeLessThanOrEqual(9999);
     });
 });

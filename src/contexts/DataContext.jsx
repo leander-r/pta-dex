@@ -12,7 +12,7 @@ import { buildEmbed } from '../utils/discordEmbeds.js';
 import toast from '../utils/toast.js';
 import { useConfirmModal } from './ConfirmModalContext.jsx';
 import { useTrainerContext } from './TrainerContext.jsx';
-import { useGameData } from './GameDataContext.jsx';
+import { usePokedex } from './PokedexContext.jsx';
 import {
     MAX_TRAINER_IMPORT_BYTES,
     MS_PER_DAY,
@@ -26,6 +26,8 @@ import { createDemoTrainer } from '../data/demoTrainer.js';
 // Save format version. Bump this and add a step to SAVE_MIGRATIONS below whenever the
 // save shape changes — migrateOldData dispatches off `loadedData.version`, not shape-sniffing.
 const CURRENT_SAVE_VERSION = 3;
+
+const RIBBON_TYPES = ['cool', 'beauty', 'cute', 'smart', 'tough'];
 
 // Rolling auto-backup history: an array of { savedAt, data } entries, newest first,
 // capped at AUTO_BACKUP_GENERATIONS. `data` is the raw JSON string of a past
@@ -61,7 +63,7 @@ export const useData = () => {
 export const DataProvider = ({ children }) => {
     const { showConfirm } = useConfirmModal();
     const { trainers, setTrainers, activeTrainerId, setActiveTrainerId } = useTrainerContext();
-    const { customSpecies, setCustomSpecies, pokedex } = useGameData();
+    const { customSpecies, setCustomSpecies, pokedex } = usePokedex();
 
     // Inventory owned here; shared with PokemonProvider via useData()
     const [inventory, setInventory] = useState([]);
@@ -318,19 +320,32 @@ export const DataProvider = ({ children }) => {
         }
     }, [migrateOldData, setTrainers, setActiveTrainerId, setInventory, setCustomSpecies]);
 
-    // Restore from a generation of the rolling auto-backup history (0 = most recent)
-    const restoreAutoBackup = useCallback((index = 0) => {
+    // Restore from a generation of the rolling auto-backup history, identified by its
+    // savedAt timestamp (not array position) — the modal that lists these can sit open
+    // across an auto-save tick, which would unshift a new generation and shift every
+    // later entry's index, so a positional index captured at render time can point at the
+    // wrong snapshot by the time the user clicks Restore. `fallbackIndex` only matters for
+    // the legacy pre-rolling-window entry, which has no savedAt and is always alone.
+    const restoreAutoBackup = useCallback((savedAt, fallbackIndex = 0) => {
+        const findEntry = (history) => savedAt != null
+            ? history.find(e => e.savedAt === savedAt)
+            : history[fallbackIndex];
+
+        const displayIndex = (() => {
+            const liveIndex = savedAt != null ? readBackupHistory().findIndex(e => e.savedAt === savedAt) : -1;
+            return liveIndex >= 0 ? liveIndex : fallbackIndex;
+        })();
+
         showConfirm({
             title: 'Restore Auto-Backup',
-            message: index === 0
+            message: displayIndex === 0
                 ? 'This will replace your current data with the snapshot taken before your last save. Any changes since then will be lost. Continue?'
-                : `This will replace your current data with the snapshot from ${index + 1} saves ago. Any changes since then will be lost. Continue?`,
+                : `This will replace your current data with the snapshot from ${displayIndex + 1} saves ago. Any changes since then will be lost. Continue?`,
             danger: true,
             confirmLabel: 'Restore',
             onConfirm: async () => {
                 try {
-                    const history = readBackupHistory();
-                    const entry = history[index];
+                    const entry = findEntry(readBackupHistory());
                     if (!entry) {
                         toast.warning('No auto-backup found at that generation. Save at least once to create a backup snapshot.');
                         return;
@@ -652,15 +667,16 @@ export const DataProvider = ({ children }) => {
 
                     const doInventoryImport = () => {
                         if (data.inventory && data.inventory.length > 0) {
+                            const sanitizedInventory = sanitizeImportedInventory(data.inventory);
                             if (inventory.length > 0) {
                                 showConfirm({
                                     title: 'Import Inventory',
-                                    message: `The import file contains ${data.inventory.length} inventory item(s).\n\nHow would you like to handle your existing inventory?`,
+                                    message: `The import file contains ${sanitizedInventory.length} inventory item(s).\n\nHow would you like to handle your existing inventory?`,
                                     confirmLabel: 'Merge',
                                     cancelLabel: 'Replace All',
                                     onConfirm: () => {
                                         const mergedInventory = [...inventory];
-                                        data.inventory.forEach(importItem => {
+                                        sanitizedInventory.forEach(importItem => {
                                             const existingIndex = mergedInventory.findIndex(i => i.name === importItem.name);
                                             if (existingIndex >= 0) {
                                                 mergedInventory[existingIndex] = {
@@ -673,10 +689,10 @@ export const DataProvider = ({ children }) => {
                                         });
                                         setInventory(mergedInventory);
                                     },
-                                    onCancel: () => setInventory(data.inventory)
+                                    onCancel: () => setInventory(sanitizedInventory)
                                 });
                             } else {
-                                setInventory(data.inventory);
+                                setInventory(sanitizedInventory);
                             }
                         }
                     };
@@ -722,6 +738,14 @@ export const DataProvider = ({ children }) => {
     }, [trainers, inventory, setTrainers, setActiveTrainerId, setInventory, setCustomSpecies, showConfirm]);
 
     // Export text functions
+    const ribbonsSummary = useCallback((entity) => {
+        const parts = RIBBON_TYPES.filter(k => (entity?.ribbons?.[k] || 0) > 0)
+            .map(k => `${k[0].toUpperCase()}${k.slice(1)} x${entity.ribbons[k]}`);
+        (entity?.customRibbons || []).filter(r => (r.count || 0) > 0)
+            .forEach(r => parts.push(`${r.name} x${r.count}`));
+        return parts.join(', ');
+    }, []);
+
     const exportTrainerText = useCallback((trainer) => {
         const maxHP = calculateTrainerMaxHP(trainer);
         const genderSymbol = trainer.gender === 'male' ? '♂' : trainer.gender === 'female' ? '♀' : '';
@@ -750,11 +774,15 @@ export const DataProvider = ({ children }) => {
         if (trainer.badges?.length > 0) {
             text += `**Badges:** ${trainer.badges.length}\n`;
         }
+        const trainerRibbons = ribbonsSummary(trainer);
+        if (trainerRibbons) {
+            text += `**Ribbons:** ${trainerRibbons}\n`;
+        }
         text += `**Money:** ₽${(trainer.money || 0).toLocaleString()}\n`;
         text += `**━━━━━━━━━━━━━━━━━━━━━**`;
 
         return text;
-    }, []);
+    }, [ribbonsSummary]);
 
     const exportPokemonText = useCallback((poke) => {
         const actualStats = getActualStats(poke);
@@ -782,6 +810,10 @@ export const DataProvider = ({ children }) => {
             const skillsStr = skills.map(s => s.value ? `${s.name} ${s.value}` : s.name).join(', ');
             text += `**Skills:** ${skillsStr}\n`;
         }
+        const pokeRibbons = ribbonsSummary(poke);
+        if (pokeRibbons) {
+            text += `**Ribbons:** ${pokeRibbons}\n`;
+        }
         text += `\n`;
 
         text += `**Stats** (Max HP: ${maxHP})\n`;
@@ -798,7 +830,7 @@ export const DataProvider = ({ children }) => {
         text += `**━━━━━━━━━━━━━━━━━━━━━**`;
 
         return text;
-    }, []);
+    }, [ribbonsSummary]);
 
     const exportTeamText = useCallback((trainer, party) => {
         const genderSymbol = trainer.gender === 'male' ? '♂' : trainer.gender === 'female' ? '♀' : '';
@@ -810,7 +842,12 @@ export const DataProvider = ({ children }) => {
 
         text += `📋 **TRAINER INFO**\n`;
         text += `Level ${trainer.level} ${classesDisplay}\n`;
-        text += `💰 ₽${(trainer.money || 0).toLocaleString()} | 🎖️ ${trainer.badges?.length || 0} Badges\n\n`;
+        text += `💰 ₽${(trainer.money || 0).toLocaleString()} | 🎖️ ${trainer.badges?.length || 0} Badges\n`;
+        const teamTrainerRibbons = ribbonsSummary(trainer);
+        if (teamTrainerRibbons) {
+            text += `🏆 Ribbons: ${teamTrainerRibbons}\n`;
+        }
+        text += `\n`;
 
         text += `⚔️ **ACTIVE PARTY** (${party.length}/6)\n`;
         text += `─────────────────────────────────\n`;
@@ -840,7 +877,7 @@ export const DataProvider = ({ children }) => {
         text += `📅 ${new Date().toLocaleDateString()} | P:TA Character Manager`;
 
         return text;
-    }, []);
+    }, [ribbonsSummary]);
 
     // Copy to clipboard
     const copyToClipboard = useCallback((text) => {
