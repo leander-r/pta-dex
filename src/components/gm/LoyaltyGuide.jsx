@@ -55,6 +55,17 @@ const RAISE_LOYALTY = [
     'Stone evolutions are not GM-controlled — they happen automatically.',
 ];
 
+// Green→red severity scale for the Defiance Table rows — "acts as normal" shouldn't
+// carry the same visual alarm as "attacks its Trainer".
+const lerpColor = (hexA, hexB, t) => {
+    const a = parseInt(hexA.slice(1), 16), b = parseInt(hexB.slice(1), 16);
+    const ar = (a >> 16) & 255, ag = (a >> 8) & 255, ab = a & 255;
+    const br = (b >> 16) & 255, bg = (b >> 8) & 255, bb = b & 255;
+    const r = Math.round(ar + (br - ar) * t), g = Math.round(ag + (bg - ag) * t), bl = Math.round(ab + (bb - ab) * t);
+    return `rgb(${r}, ${g}, ${bl})`;
+};
+const defianceSeverityColor = (i, total) => lerpColor('#66bb6a', '#b71c1c', i / (total - 1));
+
 const DEFIANCE_TABLE = [
     { range: '01–10', result: 'Acts as normal. It must have been feeling generous.' },
     { range: '11–20', result: 'Decides to take a nap. Falls asleep for 1d4 turns.' },
@@ -71,6 +82,7 @@ const DEFIANCE_TABLE = [
 const LoyaltyGuide = () => {
     const [defianceRoll, setDefianceRoll] = useState(null);
     const [expandedRank, setExpandedRank] = useState(1);
+    const [trackedLoyalty, setTrackedLoyalty] = useState(1);
 
     const rollDefiance = () => {
         const r = Math.floor(Math.random() * 100) + 1;
@@ -92,6 +104,59 @@ const LoyaltyGuide = () => {
                 Pokémon loyalty comes in 5 ranks (0–4). The GM tracks each Pokémon's loyalty privately
                 and uses it to control evolution timing and behavior. Source: PTA GM Guide, pp.10–13.
             </p>
+
+            {/* Live tracker — parity with the Encounter Guide's interactive Alliance
+                Scale, since this covers the same kind of GM-tracked hidden stat. */}
+            <div className="card-orange" style={{ marginBottom: 14 }}>
+                <h3 className="card-header font-bold">📍 Track This Pokémon's Loyalty</h3>
+                <div style={{ paddingTop: 14 }}>
+                    <div role="radiogroup" aria-label="Tracked loyalty rank" style={{ display: 'flex', gap: 4, marginBottom: 10 }}>
+                        {LOYALTY_RANKS.map(lr => {
+                            const isFilled = lr.rank <= trackedLoyalty;
+                            const isSelected = lr.rank === trackedLoyalty;
+                            return (
+                                <button
+                                    key={lr.rank}
+                                    role="radio"
+                                    aria-checked={isSelected}
+                                    aria-label={`Set tracked loyalty to ${lr.rank} — ${lr.label}`}
+                                    onClick={() => setTrackedLoyalty(lr.rank)}
+                                    style={{
+                                        flex: 1, padding: '8px 4px', borderRadius: 6,
+                                        border: `2px solid ${isFilled ? lr.color : lr.color + '55'}`,
+                                        background: isFilled ? lr.color : lr.color + '18',
+                                        color: isFilled ? 'white' : 'var(--text-secondary)',
+                                        boxShadow: isSelected ? `0 0 0 2px ${lr.color}66` : 'none',
+                                        cursor: 'pointer', fontWeight: 700, fontSize: 13,
+                                        transition: 'all 0.15s',
+                                    }}
+                                >
+                                    {lr.rank}
+                                </button>
+                            );
+                        })}
+                    </div>
+                    <div style={{
+                        padding: '8px 12px', borderRadius: 8,
+                        background: 'var(--surface-bg)', border: `1px solid ${LOYALTY_RANKS[trackedLoyalty].color}`,
+                        borderLeft: `4px solid ${LOYALTY_RANKS[trackedLoyalty].color}`,
+                        display: 'flex', alignItems: 'center', gap: 10,
+                    }}>
+                        <span style={{ fontSize: 20, fontWeight: 800, color: LOYALTY_RANKS[trackedLoyalty].color }}>{trackedLoyalty}</span>
+                        <div style={{ fontWeight: 700, color: LOYALTY_RANKS[trackedLoyalty].color }}>{LOYALTY_RANKS[trackedLoyalty].label}</div>
+                        <button
+                            onClick={() => setTrackedLoyalty(1)}
+                            style={{
+                                marginLeft: 'auto', padding: '4px 10px',
+                                background: 'var(--surface-bg)', border: '1px solid var(--border-medium)',
+                                borderRadius: 6, cursor: 'pointer', fontSize: 12, color: 'var(--text-secondary)',
+                            }}
+                        >
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             {/* Loyalty Ranks */}
             <div className="card-orange" style={{ marginBottom: 14 }}>
@@ -217,17 +282,22 @@ const LoyaltyGuide = () => {
                     )}
 
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        {DEFIANCE_TABLE.map((row, i) => (
-                            <div key={i} style={{
-                                display: 'flex', gap: 12, padding: '7px 10px', borderRadius: 6,
-                                background: defianceRoll?.entry === row ? 'var(--tint-fail-bg)' : 'var(--surface-bg)',
-                                border: `1px solid ${defianceRoll?.entry === row ? 'var(--color-danger-text)' : 'var(--border-light)'}`,
-                                fontSize: 13
-                            }}>
-                                <span style={{ fontWeight: 700, color: 'var(--color-danger-text)', flexShrink: 0, width: 54 }}>{row.range}</span>
-                                <span style={{ color: 'var(--text-secondary)' }}>{row.result}</span>
-                            </div>
-                        ))}
+                        {DEFIANCE_TABLE.map((row, i) => {
+                            const severityColor = defianceSeverityColor(i, DEFIANCE_TABLE.length);
+                            const isRolled = defianceRoll?.entry === row;
+                            return (
+                                <div key={i} style={{
+                                    display: 'flex', gap: 12, padding: '7px 10px', borderRadius: 6,
+                                    background: isRolled ? 'var(--tint-fail-bg)' : 'var(--surface-bg)',
+                                    border: `1px solid ${isRolled ? 'var(--color-danger-text)' : 'var(--border-light)'}`,
+                                    borderLeft: `4px solid ${severityColor}`,
+                                    fontSize: 13
+                                }}>
+                                    <span style={{ fontWeight: 700, color: severityColor, flexShrink: 0, width: 54 }}>{row.range}</span>
+                                    <span style={{ color: 'var(--text-secondary)' }}>{row.result}</span>
+                                </div>
+                            );
+                        })}
                     </div>
                 </div>
             </div>

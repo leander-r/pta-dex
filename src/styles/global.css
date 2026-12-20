@@ -3556,6 +3556,42 @@
             animation: status-chip-severe-pulse 1.8s ease-in-out infinite;
         }
 
+        /* Click feedback for EncounterGuide's ally-action buttons — the action and
+           its effect on the score elsewhere on the page otherwise feel disconnected. */
+        @keyframes ally-action-press-pulse {
+            0%   { transform: scale(1); }
+            40%  { transform: scale(0.96); }
+            100% { transform: scale(1); }
+        }
+
+        .ally-action-btn-pressed {
+            animation: ally-action-press-pulse 0.3s ease-out;
+        }
+
+        /* Judge voltage hitting MAX — one-shot shimmer sweep across the filled
+           segments (re-triggers naturally each time the class is newly applied,
+           i.e. each time voltage actually transitions to 6). */
+        /* Contest-winner name shimmer — same gradient-text technique as the
+           evolution-ready arrow, gold-themed for the trophy moment. */
+        .winner-name-shimmer {
+            background: linear-gradient(90deg, #d4a017, #fff3c4, #d4a017);
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: evolve-arrow-shimmer 2.4s linear infinite;
+        }
+
+        .voltage-max-glow::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.75) 50%, transparent 70%);
+            background-size: 250% 100%;
+            animation: foil-shine-sweep 0.7s ease;
+            pointer-events: none;
+        }
+
         .evolve-arrow-ready {
             background: linear-gradient(90deg, var(--stat-hp), #8bc34a, var(--stat-hp));
             background-size: 200% 100%;
@@ -4989,6 +5025,19 @@
             overflow: hidden;
         }
 
+        /* Shared material for the header's ⋯/Cancel/OK trio — consistent blur and
+           hover-lift so three previously-unrelated leftover button styles read as
+           one coherent action group, not three different widgets. */
+        .pokemon-header-action-btn {
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .pokemon-header-action-btn:hover {
+            transform: translateY(-1px);
+        }
+
         /* Expanded card header: flex row that stacks on narrow screens */
         .pokemon-expanded-header {
             display: flex;
@@ -6025,16 +6074,16 @@
 
         /* --- Header Money Display --- */
         .header-money-display {
-            background: rgba(255, 255, 255, 0.95);
+            background: var(--gradient-money);
             border: 2px solid rgba(255, 255, 255, 0.5);
-            color: #2d2d2d;
+            color: var(--money-text);
             transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
         }
 
         [data-theme="dark"] .header-money-display {
-            background: rgba(45, 45, 60, 0.95) !important;
-            border-color: rgba(100, 100, 120, 0.5) !important;
-            color: var(--text-primary) !important;
+            background: var(--gradient-money) !important;
+            border-color: rgba(255, 255, 255, 0.25) !important;
+            color: var(--money-text) !important;
         }
 
         /* --- Header Menu Button --- */

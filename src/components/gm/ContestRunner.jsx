@@ -711,13 +711,28 @@ const ContestRunner = () => {
                             </button>
                         ))}
                     </div>
-                    {contestType && (
-                        <div style={{ paddingBottom: 10, fontSize: 12, color: 'var(--text-muted)' }}>
-                            <strong>Adjacent</strong> (no voltage effect): {TYPE_ADJACENT[contestType]?.join(', ')} &nbsp;·&nbsp;
-                            <strong>Opposite</strong> (−1 voltage):&nbsp;
-                            {CONTEST_TYPES.filter(t => t.id !== contestType && !TYPE_ADJACENT[contestType]?.includes(t.id)).map(t => t.id).join(', ')}
-                        </div>
-                    )}
+                    {contestType && (() => {
+                        const adjacentIds = TYPE_ADJACENT[contestType] || [];
+                        const oppositeTypes = CONTEST_TYPES.filter(t => t.id !== contestType && !adjacentIds.includes(t.id));
+                        const typePill = (t) => (
+                            <span key={t.id} style={{
+                                display: 'inline-flex', alignItems: 'center', gap: 3,
+                                padding: '1px 8px', borderRadius: 10, fontSize: 11, fontWeight: 700,
+                                background: `${t.color}22`, color: t.color, border: `1px solid ${t.color}66`
+                            }}>
+                                {t.icon} {t.id}
+                            </span>
+                        );
+                        return (
+                            <div style={{ paddingBottom: 10, fontSize: 12, color: 'var(--text-muted)', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 4 }}>
+                                <strong>Adjacent</strong> (no voltage effect):
+                                {CONTEST_TYPES.filter(t => adjacentIds.includes(t.id)).map(typePill)}
+                                <span style={{ margin: '0 2px' }}>·</span>
+                                <strong>Opposite</strong> (−1 voltage):
+                                {oppositeTypes.map(typePill)}
+                            </div>
+                        );
+                    })()}
                 </div>
 
                 {/* Step 2 */}
@@ -850,9 +865,41 @@ const ContestRunner = () => {
                         {typeInfo?.icon} {contestType} Contest Results
                     </h3>
                     <p style={{ fontSize: 14, color: 'var(--text-secondary)', margin: 0 }}>
-                        Winner: <strong>{winner?.name}</strong> with {getTotal(winner || {})} appeal!
+                        Winner: <strong className="winner-name-shimmer">{winner?.name}</strong> with {getTotal(winner || {})} appeal!
                     </p>
                 </div>
+
+                {/* Podium — the top 3 get an actual stepped-height ceremony, not just
+                    a medal emoji prefix in the flat standings list below. */}
+                {sortedByAppeal.length >= 2 && (
+                    <div className="card-orange" style={{ marginBottom: 14 }}>
+                        <h3 className="card-header font-bold">🏅 Podium</h3>
+                        <div style={{ paddingTop: 14, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 10 }}>
+                            {[1, 0, 2].map(idx => {
+                                const p = sortedByAppeal[idx];
+                                if (!p) return <div key={`empty-${idx}`} style={{ flex: 1, maxWidth: 110 }} />;
+                                const height = idx === 0 ? 110 : idx === 1 ? 80 : 60;
+                                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉';
+                                const podiumColor = idx === 0 ? '#e6b800' : idx === 1 ? '#9e9e9e' : '#b87333';
+                                return (
+                                    <div key={p.id} style={{ flex: 1, maxWidth: 110, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+                                        <div style={{ fontSize: 22 }}>{medal}</div>
+                                        <div style={{ fontWeight: 800, fontSize: 13, textAlign: 'center', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{p.name}</div>
+                                        <div style={{ fontWeight: 800, fontSize: 18, color: podiumColor, marginBottom: 6 }}>{getTotal(p)}</div>
+                                        <div style={{
+                                            width: '100%', height, borderRadius: '6px 6px 0 0',
+                                            background: `linear-gradient(180deg, ${podiumColor}, ${podiumColor}99)`,
+                                            display: 'flex', alignItems: 'flex-start', justifyContent: 'center', paddingTop: 6,
+                                            color: 'white', fontWeight: 800, fontSize: 16,
+                                        }}>
+                                            {idx + 1}
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
 
                 <div className="card-orange" style={{ marginBottom: 14 }}>
                     <h3 className="card-header font-bold">📊 Final Standings</h3>
@@ -893,9 +940,13 @@ const ContestRunner = () => {
                 {log.length > 0 && (
                     <div className="card-orange" style={{ marginBottom: 14 }}>
                         <h3 className="card-header font-bold">📜 Appeal Log</h3>
-                        <div style={{ paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 3, maxHeight: 200, overflowY: 'auto' }}>
+                        <div style={{ paddingTop: 8, display: 'flex', flexDirection: 'column', gap: 1, maxHeight: 200, overflowY: 'auto' }}>
                             {log.map((entry, i) => (
-                                <div key={i} style={{ fontSize: 12, color: entry.color, fontFamily: 'monospace' }}>{entry.text}</div>
+                                <div key={i} style={{
+                                    fontSize: 12, color: entry.color, fontFamily: 'monospace',
+                                    padding: '2px 8px', borderLeft: `3px solid ${entry.color}`,
+                                    background: i % 2 === 0 ? 'var(--surface-bg)' : 'transparent',
+                                }}>{entry.text}</div>
                             ))}
                         </div>
                     </div>

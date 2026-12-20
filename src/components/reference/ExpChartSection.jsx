@@ -8,12 +8,33 @@ const ExpChartSection = () => {
     const expChart = GAME_DATA.pokemonExpChart || {};
     const levels = Object.keys(expChart).map(Number).sort((a, b) => a - b);
 
+    // Growth-curve sparkline — "how much harder each level gets" at a glance,
+    // before diving into the exact numbers in the table below.
+    const maxExp = Math.max(1, ...levels.map(lvl => expChart[lvl] || 0));
+    const sparkW = 600, sparkH = 80, sparkPad = 4;
+    const sparkPoints = levels.map((lvl, i) => {
+        const x = sparkPad + (i / Math.max(1, levels.length - 1)) * (sparkW - sparkPad * 2);
+        const y = sparkH - sparkPad - ((expChart[lvl] || 0) / maxExp) * (sparkH - sparkPad * 2);
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(' ');
+
     return (
         <div>
             <h3>Pokémon Experience Chart</h3>
             <p style={{ marginBottom: '15px', fontSize: '13px', color: 'var(--text-muted)' }}>
                 Experience points required to reach each level.
             </p>
+
+            {levels.length > 1 && (
+                <div style={{ marginBottom: '15px', padding: '10px 12px', background: 'var(--tint-purple-bg)', borderRadius: '8px', border: '1px solid var(--tint-purple-border)' }}>
+                    <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--color-purple)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
+                        Growth Curve — Lv.{levels[0]} to Lv.{levels[levels.length - 1]}
+                    </div>
+                    <svg viewBox={`0 0 ${sparkW} ${sparkH}`} style={{ width: '100%', height: '70px', display: 'block' }} preserveAspectRatio="none">
+                        <polyline points={sparkPoints} fill="none" stroke="var(--color-purple)" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+                    </svg>
+                </div>
+            )}
 
             <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>

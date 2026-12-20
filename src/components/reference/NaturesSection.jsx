@@ -214,11 +214,16 @@ const NaturesSection = () => {
                             {pageItems.map(([nature, data], index) => (
                                 <tr key={nature} style={{ background: index % 2 === 0 ? 'var(--bg-light)' : 'var(--input-bg)' }}>
                                     <td style={{ padding: '8px', fontWeight: 'bold', color: 'var(--text-primary)' }}>{nature}</td>
-                                    <td style={{ padding: '8px', textAlign: 'center', color: data.buff ? 'var(--stat-hp)' : 'var(--text-muted)', fontWeight: 'bold' }}>
-                                        {data.buff ? data.buff.toUpperCase() : '—'}
+                                    {/* Colored by the actual stat's own identity (ATK=orange, DEF=blue, etc.)
+                                        rather than a generic green/red pair — matches how every other
+                                        screen in the app (Pokémon cards, Battle) colors stats. */}
+                                    {/* ▲/▼ glyphs turn "read two cells" into a glance at the
+                                        +2/−2 trade-off shape, not just two separate labels */}
+                                    <td style={{ padding: '8px', textAlign: 'center', color: data.buff ? `var(--stat-${data.buff})` : 'var(--text-muted)', fontWeight: 'bold' }}>
+                                        {data.buff ? <>▲ {data.buff.toUpperCase()}</> : '—'}
                                     </td>
-                                    <td style={{ padding: '8px', textAlign: 'center', color: data.nerf ? 'var(--danger-btn-start)' : 'var(--text-muted)', fontWeight: 'bold' }}>
-                                        {data.nerf ? data.nerf.toUpperCase() : '—'}
+                                    <td style={{ padding: '8px', textAlign: 'center', color: data.nerf ? `var(--stat-${data.nerf})` : 'var(--text-muted)', fontWeight: 'bold' }}>
+                                        {data.nerf ? <>▼ {data.nerf.toUpperCase()}</> : '—'}
                                     </td>
                                     <td style={{ padding: '8px', textAlign: 'center', color: data.likedFlavor ? 'var(--text-secondary)' : 'var(--text-muted)' }}>
                                         {data.likedFlavor || '—'}

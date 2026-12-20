@@ -6,7 +6,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useTrainerContext, useData, useUI, useTheme, useModal, useConfirmModal } from '../../contexts/index.js';
 
-const MenuItem = ({ id, icon, label, onClick, danger, disabled, hoveredItem, setHoveredItem, title }) => (
+const MenuItem = ({ id, icon, label, onClick, danger, disabled, hoveredItem, setHoveredItem, title, tint }) => (
     <button
         role="menuitem"
         onClick={onClick}
@@ -40,7 +40,10 @@ const MenuItem = ({ id, icon, label, onClick, danger, disabled, hoveredItem, set
             width: '20px',
             display: 'flex',
             justifyContent: 'center',
-            color: hoveredItem === id && !danger ? 'var(--poke-orange)' : 'inherit'
+            // Resting-state tint by action type (export=blue, archive=amber, restore=
+            // green) so the menu is scannable without hovering each row; hover still
+            // always goes orange, same accent language as the rest of the app.
+            color: hoveredItem === id && !danger ? 'var(--poke-orange)' : (danger ? 'inherit' : (tint || 'inherit'))
         }}>{icon}</span>
         <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: '2px', minWidth: 0 }}>
             <span>{label}</span>
@@ -248,7 +251,7 @@ const Header = () => {
                 overflow: 'hidden'
             }}
         >
-            <span style={{ color: '#f5a623', fontWeight: 800, flexShrink: 0 }}>₽</span>
+            <span style={{ fontWeight: 800, flexShrink: 0 }}>₽</span>
             <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{(trainer.money || 0).toLocaleString()}</span>
         </div>
     );
@@ -321,17 +324,21 @@ const Header = () => {
             transition: 'all 0.25s ease',
             flexShrink: 0
         }}>
+            {/* Actual Pokéball coloring (red/white/black) instead of a flat white
+                outline — brand identity should land immediately, not rely on
+                viewer imagination. Fixed colors regardless of theme, same
+                treatment as the Shiny badge's fixed gold. */}
             <svg
                 width={isMobile ? "20" : (isScrolled ? "22" : "26")}
                 height={isMobile ? "20" : (isScrolled ? "22" : "26")}
                 viewBox="0 0 24 24"
-                fill="white"
                 style={{ transition: 'all 0.25s ease', flexShrink: 0 }}
             >
-                <circle cx="12" cy="12" r="10" fill="none" stroke="white" strokeWidth="2.5"/>
-                <circle cx="12" cy="12" r="4" fill="white"/>
-                <line x1="2" y1="12" x2="8" y2="12" stroke="white" strokeWidth="2.5"/>
-                <line x1="16" y1="12" x2="22" y2="12" stroke="white" strokeWidth="2.5"/>
+                <path d="M2 12a10 10 0 0 1 20 0z" fill="#ee1515" stroke="#1a1a1a" strokeWidth="1.2"/>
+                <path d="M2 12a10 10 0 0 0 20 0z" fill="#ffffff" stroke="#1a1a1a" strokeWidth="1.2"/>
+                <rect x="2" y="11" width="20" height="2" fill="#1a1a1a"/>
+                <circle cx="12" cy="12" r="3.2" fill="#ffffff" stroke="#1a1a1a" strokeWidth="1.2"/>
+                <circle cx="12" cy="12" r="1.4" fill="#ffffff" stroke="#1a1a1a" strokeWidth="1"/>
             </svg>
             <span>{isSmallMobile ? 'PTA' : 'PTA Dex'}</span>
         </h1>
@@ -514,6 +521,7 @@ const Header = () => {
                                     </svg>
                                 }
                                 label="Export Trainer JSON"
+                                tint="var(--poke-blue)"
                                 onClick={() => {
                                     exportSingleTrainer(trainer);
                                     setShowDataMenu(false);
@@ -529,6 +537,7 @@ const Header = () => {
                                     </svg>
                                 }
                                 label="Export All Data"
+                                tint="var(--poke-blue)"
                                 onClick={() => {
                                     exportAllData();
                                     setShowDataMenu(false);
@@ -543,6 +552,7 @@ const Header = () => {
                                     </svg>
                                 }
                                 label="Export Cards"
+                                tint="var(--poke-blue)"
                                 title={`Export trainer and Pokémon cards for ${trainer?.name || 'trainer'}`}
                                 onClick={() => {
                                     setShowCardModal(true);
@@ -574,6 +584,7 @@ const Header = () => {
                                     </svg>
                                 }
                                 label="Restore Auto-Backup"
+                                tint="var(--color-success-text)"
                                 onClick={() => {
                                     restoreAutoBackup();
                                     setShowDataMenu(false);
@@ -789,6 +800,7 @@ const Header = () => {
                                     </svg>
                                 }
                                 label="Archive Trainer"
+                                tint="var(--poke-orange-dark)"
                                 disabled={activeTrainers.length <= 1}
                                 title={activeTrainers.length <= 1 ? 'Need at least 2 active trainers to archive one' : 'Move this trainer to the archived list'}
                                 onClick={() => {
@@ -858,7 +870,9 @@ const Header = () => {
                                             alignItems: 'center',
                                             justifyContent: 'space-between',
                                             padding: '6px 18px',
-                                            gap: '8px'
+                                            gap: '8px',
+                                            opacity: 0.7,
+                                            borderTop: '1px dashed var(--border-light)'
                                         }}>
                                             <span style={{ fontSize: '13px', color: 'var(--text-muted)', flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                                 {t.name || 'Unnamed'} (Lv.{t.level})
@@ -896,7 +910,13 @@ const Header = () => {
 
     return (
         <header style={{
-            background: 'linear-gradient(135deg, var(--poke-orange) 0%, var(--poke-orange-dark) 100%)',
+            // Scrolled state already applies backdropFilter: blur() below, but an
+            // opaque background gives it nothing to blur — it was a no-op. Dropping
+            // to 90% opacity while scrolled makes it an actual frosted-glass sticky
+            // header instead of a dead filter.
+            background: isScrolled
+                ? 'linear-gradient(135deg, color-mix(in srgb, var(--poke-orange) 90%, transparent) 0%, color-mix(in srgb, var(--poke-orange-dark) 90%, transparent) 100%)'
+                : 'linear-gradient(135deg, var(--poke-orange) 0%, var(--poke-orange-dark) 100%)',
             padding: isMobile
                 ? (isScrolled ? '8px 10px' : '10px 12px')
                 : (isScrolled ? '10px 20px' : '14px 20px'),

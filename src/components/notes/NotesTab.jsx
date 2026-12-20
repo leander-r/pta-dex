@@ -328,6 +328,7 @@ Examples:
                                                         >
                                                             <polyline points="9 18 15 12 9 6"/>
                                                         </svg>
+                                                        <span aria-hidden="true" style={{ fontSize: '11px', flexShrink: 0 }}>{icon}</span>
                                                         {quest.title}
                                                         {quest.notes && <span style={{ fontSize: '10px', color: 'var(--text-muted)', marginLeft: '2px' }}>📝</span>}
                                                     </button>

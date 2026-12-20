@@ -274,6 +274,20 @@ const PokemonCardCollapsed = ({
                 >
                     ❤
                 </span>
+                {/* Nature abbreviation — lets a player tell apart multiple same-species
+                    Pokémon on the roster at a glance without opening each card */}
+                {pokemon.nature && (
+                    <span
+                        title={`Nature: ${pokemon.nature}`}
+                        style={{
+                            fontSize: '9px', fontWeight: 'bold', padding: '1px 4px', borderRadius: '6px',
+                            background: 'var(--tint-purple-bg)', color: 'var(--color-purple)',
+                            border: '1px solid var(--tint-purple-border)', textTransform: 'uppercase'
+                        }}
+                    >
+                        {pokemon.nature.slice(0, 3)}
+                    </span>
+                )}
             </div>
 
             {/* HP bar */}

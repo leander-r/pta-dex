@@ -11,6 +11,9 @@ import { MAX_NATURAL_MOVES, MAX_TAUGHT_MOVES, MAX_TOTAL_MOVES } from '../../data
 import { useGameData, useModal, useDetailModal, useHelp } from '../../contexts/index.js';
 import { POKEMON_TYPES_LIST } from './pokemonCardShared.js';
 
+// Same glyph set the card-export view already uses for category pills
+const CATEGORY_ICONS = { Physical: '💥', Special: '✨', Status: '🔄' };
+
 const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
     const { GAME_DATA } = useGameData();
     const { showDetail } = useDetailModal();
@@ -295,11 +298,18 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
                                         : 'var(--stat-hp)',
                                     color: 'white'
                                 }}>{move.source === 'taught' ? 'Taught' : move.source === 'egg' ? 'Egg' : move.source === 'custom' ? 'Custom' : 'Nat'}</span>
-                                <span style={{ padding: '1px 5px', borderRadius: '8px', fontSize: '10px', fontWeight: 'bold', background: move.category === 'Physical' ? 'var(--move-cat-physical)' : move.category === 'Special' ? 'var(--move-cat-special)' : 'var(--move-cat-status)', color: 'white' }}>{move.category || 'Status'}</span>
+                                <span style={{ padding: '1px 5px', borderRadius: '8px', fontSize: '10px', fontWeight: 'bold', background: move.category === 'Physical' ? 'var(--move-cat-physical)' : move.category === 'Special' ? 'var(--move-cat-special)' : 'var(--move-cat-status)', color: 'white' }}>{CATEGORY_ICONS[move.category] || CATEGORY_ICONS.Status} {move.category || 'Status'}</span>
                             </div>
-                            <span className="text-muted" style={{ fontSize: '11px' }}>
-                                {move.damage || '—'} · {(() => { const f = GAME_DATA?.moves?.[move.name]?.frequency || move.frequency || 'At-Will'; return f.charAt(0).toUpperCase() + f.slice(1); })()}
-                            </span>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                {move.damage && (
+                                    <span style={{ fontSize: '11px', fontWeight: 'bold', padding: '1px 6px', borderRadius: '4px', background: 'var(--tint-orange-bg)', color: 'var(--poke-orange-text)', border: '1px solid var(--tint-orange-border)' }}>
+                                        {move.damage}
+                                    </span>
+                                )}
+                                <span className="text-muted" style={{ fontSize: '11px' }}>
+                                    {(() => { const f = GAME_DATA?.moves?.[move.name]?.frequency || move.frequency || 'At-Will'; return f.charAt(0).toUpperCase() + f.slice(1); })()}
+                                </span>
+                            </div>
                         </div>
                     ))}
                 </div>
@@ -549,7 +559,9 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
                                                 <span style={{ fontSize: '12px', color: 'var(--text-muted)', marginLeft: '5px' }}>Lv.{moveLevel === 0 ? 'E' : moveLevel}</span>
                                             )}
                                             <div className="text-muted" style={{ fontSize: '12px' }}>
-                                                {data.damage || 'Status'} · {(() => { const f = data.frequency || 'At-Will'; return f.charAt(0).toUpperCase() + f.slice(1); })()}
+                                                {data.damage
+                                                    ? <span style={{ fontWeight: 'bold', color: 'var(--poke-orange-text)' }}>{data.damage}</span>
+                                                    : 'Status'} · {(() => { const f = data.frequency || 'At-Will'; return f.charAt(0).toUpperCase() + f.slice(1); })()}
                                             </div>
                                         </div>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '4px', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -568,7 +580,7 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
                                                 borderRadius: '8px',
                                                 fontSize: '12px',
                                                 fontWeight: 'bold'
-                                            }}>{data.category || 'Status'}</span>
+                                            }}>{CATEGORY_ICONS[data.category] || CATEGORY_ICONS.Status} {data.category || 'Status'}</span>
                                             <button
                                                 onClick={() => addMoveWithSource(name, data, 'natural')}
                                                 disabled={!canReplaceNatural && totalAtCap}

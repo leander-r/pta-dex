@@ -29,6 +29,7 @@ const ALLY_SCALE = [
 
 const EncounterGuide = () => {
     const [allyScore, setAllyScore] = useState(0);
+    const [pressedAction, setPressedAction] = useState(null);
     const [customHpBase, setCustomHpBase] = useState(5);
     const [customLevel, setCustomLevel]   = useState(10);
 
@@ -254,8 +255,12 @@ const EncounterGuide = () => {
                         {ALLY_ACTIONS.map(action => (
                             <button
                                 key={action.label}
-                                onClick={() => addAllyAction(action.value)}
-                                className="ally-action-btn"
+                                onClick={() => {
+                                    addAllyAction(action.value);
+                                    setPressedAction(action.label);
+                                    setTimeout(() => setPressedAction(prev => (prev === action.label ? null : prev)), 300);
+                                }}
+                                className={`ally-action-btn${pressedAction === action.label ? ' ally-action-btn-pressed' : ''}`}
                                 style={{
                                     display: 'flex', alignItems: 'center', justifyContent: 'space-between',
                                     padding: '8px 12px', borderRadius: 8,

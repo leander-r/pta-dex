@@ -160,8 +160,14 @@ const TrainerFeaturesSection = () => {
                                 </div>
                             </div>
                             {data.prerequisites && (
-                                <div style={{ fontSize: '12px', color: 'var(--poke-orange-dark)', marginTop: '4px' }}>
-                                    Requires: {data.prerequisites}
+                                <div style={{ marginTop: '6px' }}>
+                                    <span style={{
+                                        display: 'inline-flex', alignItems: 'center', gap: '4px',
+                                        padding: '2px 8px', borderRadius: '4px', fontSize: '11px', fontWeight: 'bold',
+                                        background: 'var(--tint-orange-bg)', color: 'var(--poke-orange-dark)', border: '1px solid var(--tint-orange-border)'
+                                    }}>
+                                        🔒 Requires: {data.prerequisites}
+                                    </span>
                                 </div>
                             )}
                             {(data.effect || data.description) && (

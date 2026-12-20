@@ -220,7 +220,13 @@ const PokemonCardHeader = ({
                                 opening a tab. Level is plain text now (not a translucent box
                                 matching the input above it), since that box read as an editable
                                 field it wasn't — editing lives in the Info tab's Set Level field. */}
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px', paddingLeft: '12px', flexWrap: 'wrap' }}>
+                            {/* HUD-style instrument strip — a bounded translucent panel instead
+                                of this row floating as loose text directly on the header gradient. */}
+                            <div style={{
+                                display: 'flex', alignItems: 'center', gap: '10px', marginTop: '8px', marginLeft: '12px',
+                                flexWrap: 'wrap', padding: '5px 10px', borderRadius: '8px',
+                                background: 'rgba(255,255,255,0.12)', backdropFilter: 'blur(4px)', WebkitBackdropFilter: 'blur(4px)'
+                            }}>
                                 <span style={{ whiteSpace: 'nowrap', fontSize: '13px', fontWeight: 'bold' }}>Lv.{pokemon.level}</span>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flex: '1 1 110px', maxWidth: '220px' }}>
                                     <div
@@ -273,6 +279,7 @@ const PokemonCardHeader = ({
                                 aria-label="More actions"
                                 aria-haspopup="true"
                                 aria-expanded={showHeaderMenu}
+                                className="pokemon-header-action-btn"
                                 style={{ background: 'rgba(255,255,255,0.15)', border: '1px solid rgba(255,255,255,0.35)', borderRadius: '6px', padding: '8px 12px', color: headerTextColor, cursor: 'pointer', fontSize: '16px', fontWeight: 'bold', lineHeight: 1 }}
                             >
                                 ⋯
@@ -321,11 +328,13 @@ const PokemonCardHeader = ({
                                     setEditing(false);
                                 }
                             }}
+                            className="pokemon-header-action-btn"
                             style={{
                                 // A visible outline, not muted translucent-on-translucent —
                                 // the previous styling read as a disabled button even though
-                                // Cancel is always active.
-                                background: 'transparent',
+                                // Cancel is always active. A faint frost tint (not fully
+                                // transparent) so it shares the same glass material as ⋯/OK.
+                                background: 'rgba(255,255,255,0.08)',
                                 border: `2px solid ${headerTextColor === 'white' ? 'rgba(255,255,255,0.85)' : 'rgba(26,26,46,0.55)'}`,
                                 borderRadius: '6px',
                                 padding: '7px 13px',
@@ -339,6 +348,7 @@ const PokemonCardHeader = ({
                         </button>
                         <button
                             onClick={() => setEditing(false)}
+                            className="pokemon-header-action-btn"
                             style={{
                                 background: 'rgba(255,255,255,0.95)',
                                 border: '2px solid rgba(255,255,255,0.8)',

@@ -2,7 +2,7 @@
 // Inventory Tab Component
 // ============================================================
 
-import { useState, useMemo, useRef, useCallback } from 'react';
+import { useState, useMemo, useRef, useCallback, Fragment } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
 import { useData, useConfirmModal, useDetailModal, useTrainerContext, usePokemonContext } from '../../contexts/index.js';
 import { calculatePokemonHP, parseDice, parseHealFormula, parseReviveAmount, parseStatusCure } from '../../utils/dataUtils.js';
@@ -44,6 +44,7 @@ const InventoryTab = () => {
     const [itemSearch, setItemSearch] = useState('');
     const [addQuantity, setAddQuantity] = useState(1);
     const [inventorySort, setInventorySort] = useState('');
+    const [groupByCategory, setGroupByCategory] = useState(false);
     // New states for add item panel
     const [addItemFilter, setAddItemFilter] = useState('all');
     const [addItemSort, setAddItemSort] = useState('name'); // 'name', 'price-low', 'price-high', 'type'
@@ -150,6 +151,17 @@ const InventoryTab = () => {
 
         return result;
     }, [inventory, filter, searchQuery]);
+
+    // When grouping is on, render items sorted by category (with section headers
+    // inserted at each boundary below) instead of filteredInventory's own order —
+    // makes a large, varied inventory far faster to scan than filtering one
+    // category at a time.
+    const displayList = useMemo(() => {
+        if (!groupByCategory) return filteredInventory;
+        return [...filteredInventory].sort((a, b) =>
+            (a.type || 'misc').localeCompare(b.type || 'misc') || a.name.localeCompare(b.name)
+        );
+    }, [filteredInventory, groupByCategory]);
 
     // Sort inventory action - sorts the actual data
     const sortInventory = (sortBy) => {
@@ -582,6 +594,19 @@ const InventoryTab = () => {
                     {inventorySort && (
                         <span style={{ fontSize: '11px', color: 'var(--text-muted)', alignSelf: 'center', whiteSpace: 'nowrap' }}>sorted</span>
                     )}
+                    <button
+                        onClick={() => setGroupByCategory(v => !v)}
+                        aria-pressed={groupByCategory}
+                        title={groupByCategory ? 'Show as one flat list' : 'Group items by category'}
+                        style={{
+                            padding: '8px 12px', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold',
+                            border: groupByCategory ? '2px solid var(--color-purple)' : '1px solid var(--border-medium)',
+                            background: groupByCategory ? 'var(--color-purple)' : 'var(--input-bg)',
+                            color: groupByCategory ? 'white' : 'var(--text-primary)',
+                        }}
+                    >
+                        🗂️ Group by Category
+                    </button>
                 </div>}
 
                 {/* Add Item Panel */}
@@ -853,12 +878,27 @@ const InventoryTab = () => {
                     </div>
                 ) : (
                     <div className="detail-tile-grid inventory-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))' }}>
-                        {filteredInventory.map((item, index) => {
+                        {displayList.map((item, index) => {
                             const itemType = (item.type || 'misc').toLowerCase();
                             const showHealPanel = healPanel?.itemName === item.name;
+                            const prevType = groupByCategory && index > 0 ? (displayList[index - 1].type || 'misc').toLowerCase() : null;
+                            const isNewGroup = groupByCategory && itemType !== prevType;
+                            const groupCount = isNewGroup
+                                ? displayList.filter(i => (i.type || 'misc').toLowerCase() === itemType).length
+                                : 0;
                             return (
+                                <Fragment key={`${item.name}-${index}`}>
+                                {isNewGroup && (
+                                    <div style={{
+                                        gridColumn: '1 / -1', marginTop: index > 0 ? '8px' : 0,
+                                        padding: '4px 2px', fontSize: '12px', fontWeight: 700,
+                                        color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px',
+                                        borderBottom: `2px solid ${getTypeColor(itemType)}`,
+                                    }}>
+                                        {getTypeIcon(itemType)} {itemType} ({groupCount})
+                                    </div>
+                                )}
                                 <div
-                                    key={`${item.name}-${index}`}
                                     className="detail-tile inventory-item-card"
                                     style={{
                                         alignItems: 'stretch',
@@ -1161,6 +1201,7 @@ const InventoryTab = () => {
                                         </div>
                                     )}
                                 </div>
+                                </Fragment>
                             );
                         })}
                     </div>

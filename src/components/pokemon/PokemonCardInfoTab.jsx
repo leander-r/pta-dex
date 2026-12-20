@@ -6,7 +6,7 @@
 // the danger-zone delete button.
 
 import { useState, useMemo, useEffect } from 'react';
-import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
+import { getTypeColor, getContrastTextColor, getTypeIcon } from '../../utils/typeUtils.js';
 import toast from '../../utils/toast.js';
 import { useGameData, usePokedex, useModal, useConfirmModal, useDetailModal, useHelp, useData } from '../../contexts/index.js';
 import { buildPokemonSkills, getEffectiveLevelUpMoves } from '../../utils/speciesFields.js';
@@ -281,6 +281,18 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
         return level;
     };
     const expPreviewLevel = hasExpChange ? previewLevelFromExp(expDraftNum) : null;
+    // Progress toward the Pokémon's actual next level (not the staged draft) —
+    // turns an abstract EXP number into the same kind of RPG progress bar the
+    // HP/stat bars elsewhere on this card already use.
+    const expBarInfo = (() => {
+        const chart = GAME_DATA?.pokemonExpChart || {};
+        const curThreshold = chart[pokemon.level] ?? 0;
+        const nextThreshold = chart[(pokemon.level || 1) + 1];
+        if (nextThreshold == null) return { pct: 100, isMax: true };
+        const span = nextThreshold - curThreshold;
+        const into = (pokemon.exp || 0) - curThreshold;
+        return { pct: span > 0 ? Math.max(0, Math.min(100, (into / span) * 100)) : 100, isMax: false, into, span };
+    })();
 
     const handleSelectSpecies = (speciesData) => {
         const doApply = () => {
@@ -591,6 +603,7 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                                                 tabIndex={0}
                                                 aria-label={`Select ${sp.species}`}
                                                 className="detail-tile species-list-item"
+                                                style={{ borderLeft: `4px solid ${getTypeColor(sp.types?.[0])}` }}
                                             >
                                                 {sp.isCustom && setCustomSpecies && (
                                                     <div className="species-tile-menu" style={{ position: 'absolute', top: '4px', right: '4px', zIndex: 2 }}>
@@ -671,7 +684,7 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                                                                 fontSize: '10px',
                                                                 fontWeight: 'bold'
                                                             }}
-                                                        >{t}</span>
+                                                        >{getTypeIcon(t)} {t}</span>
                                                     ))}
                                                 </div>
                                                 <span style={{ fontSize: '11px', color: 'var(--species-muted-text)' }}>
@@ -778,7 +791,7 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                                                         fontSize: '10px',
                                                         fontWeight: 'bold'
                                                     }}
-                                                >{t}</span>
+                                                >{getTypeIcon(t)} {t}</span>
                                             ))}
                                         </div>
                                     </button>
@@ -811,7 +824,7 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                                                             fontSize: '10px',
                                                             fontWeight: 'bold'
                                                         }}
-                                                    >{t}</span>
+                                                    >{getTypeIcon(t)} {t}</span>
                                                 ))}
                                             </div>
                                         </button>
@@ -912,6 +925,16 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                             (auto-levels)
                         </span>
                     </label>
+                    <div
+                        title={expBarInfo.isMax ? 'Max level reached' : `${expBarInfo.into} / ${expBarInfo.span} EXP to next level`}
+                        style={{ height: '5px', background: 'var(--border-light)', borderRadius: '3px', overflow: 'hidden', marginBottom: '6px' }}
+                    >
+                        <div style={{
+                            width: `${expBarInfo.pct}%`, height: '100%',
+                            background: expBarInfo.isMax ? 'var(--poke-orange)' : 'var(--color-purple)',
+                            transition: 'width 0.3s ease'
+                        }} />
+                    </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
                         <input
                             type="number"
@@ -1089,6 +1112,11 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                         </div>
                         <div role="radiogroup" aria-label="Loyalty" style={{ display: 'flex', gap: '6px' }}>
                             {[0, 1, 2, 3, 4].map(rank => {
+                                // Left-filled gauge: every rank up to the current one reads as "lit",
+                                // not just the exact match — this is an ordered scale (higher = more
+                                // loyal), not 5 unrelated categories. The exact current rank still gets
+                                // its own ring so it stays distinguishable from the filled-but-lower ranks.
+                                const isFilled = rank <= currentLoyalty;
                                 const isSelected = currentLoyalty === rank;
                                 return (
                                     <button
@@ -1101,15 +1129,15 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                                         className="detail-tile-filled"
                                         style={{
                                             flex: 1, padding: '8px 4px', border: '2px solid',
-                                            borderColor: isSelected ? LOYALTY_COLORS[rank] : LOYALTY_COLORS[rank] + '55',
-                                            background: isSelected ? LOYALTY_COLORS[rank] : LOYALTY_COLORS[rank] + '18',
-                                            color: isSelected ? (rank === 2 ? 'black' : 'white') : 'var(--text-secondary)',
+                                            borderColor: isFilled ? LOYALTY_COLORS[rank] : LOYALTY_COLORS[rank] + '55',
+                                            background: isFilled ? LOYALTY_COLORS[rank] : LOYALTY_COLORS[rank] + '18',
+                                            color: isFilled ? (rank === 2 ? 'black' : 'white') : 'var(--text-secondary)',
                                             boxShadow: isSelected ? `0 0 0 2px ${LOYALTY_COLORS[rank]}66, var(--shadow-sm)` : 'var(--shadow-sm)',
                                             gap: '2px'
                                         }}
                                     >
                                         <span style={{ fontSize: '14px', lineHeight: 1 }}>{rank}</span>
-                                        <span style={{ fontSize: '10px', fontWeight: isSelected ? 'bold' : 'normal', opacity: isSelected ? 1 : 0.7, lineHeight: 1 }}>{LOYALTY_LABELS[rank]}</span>
+                                        <span style={{ fontSize: '10px', fontWeight: isSelected ? 'bold' : 'normal', opacity: isFilled ? 1 : 0.7, lineHeight: 1 }}>{LOYALTY_LABELS[rank]}</span>
                                     </button>
                                 );
                             })}

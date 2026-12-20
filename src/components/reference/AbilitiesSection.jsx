@@ -33,6 +33,7 @@ const AbilitiesSection = () => {
     const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredAbilities, filter);
 
     const quickTerms = ['weather', 'contact', 'stat', 'damage', 'STAB', 'immunity', 'heal', 'status'];
+    const quickTermIcons = { weather: '🌦️', contact: '👊', stat: '📊', damage: '💥', STAB: '🔥', immunity: '🛡️', heal: '❤️', status: '⚠️' };
 
     return (
         <div>
@@ -95,7 +96,7 @@ const AbilitiesSection = () => {
                                 fontSize: '12px'
                             }}
                         >
-                            {term}
+                            {quickTermIcons[term]} {term}
                         </button>
                     ))}
                 </div>

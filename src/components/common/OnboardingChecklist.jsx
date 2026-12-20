@@ -16,6 +16,8 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
     const showChecklist = !dismissed && !allDone;
     const showAllDone   = !dismissed && allDone;
     const blockMargin   = layout === 'sidebar' ? '10px 8px 0' : '0 0 16px';
+    const doneCount = steps.filter(s => s.done).length;
+    const donePct = steps.length > 0 ? Math.round((doneCount / steps.length) * 100) : 0;
 
     if (!showChecklist && !showAllDone) return null;
 
@@ -31,6 +33,7 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
                 }}>
                     {/* Header */}
                     <div style={{
+                        position: 'relative',
                         background: 'linear-gradient(135deg, var(--poke-orange), var(--poke-orange-dark))',
                         color: 'white',
                         padding: '7px 10px',
@@ -41,7 +44,17 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
                         fontSize: '13px',
                         letterSpacing: '0.3px'
                     }}>
-                        <span>✦ Getting Started</span>
+                        <span style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                            ✦ Getting Started
+                            <span style={{ fontSize: '11px', fontWeight: 700, padding: '1px 6px', borderRadius: '8px', background: 'rgba(255,255,255,0.25)' }}>
+                                {doneCount}/{steps.length}
+                            </span>
+                        </span>
+                        {/* Thin completion bar along the header's bottom edge — same
+                            visual language as the quest-log progress bar */}
+                        <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '3px', background: 'rgba(255,255,255,0.25)' }}>
+                            <div style={{ width: `${donePct}%`, height: '100%', background: 'white', transition: 'width 0.3s ease' }} />
+                        </div>
                         <button
                             onClick={dismiss}
                             aria-label="Dismiss getting started checklist"

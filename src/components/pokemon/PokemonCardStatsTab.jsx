@@ -50,6 +50,26 @@ function getBaseRelationBlockReason(stat, baseStats, addedStats, delta) {
     return null;
 }
 
+// Same violation check as above, but returns the conflicting stat pair + current
+// totals (for a small visual comparison) instead of just a message string.
+function getBaseRelationViolationPair(stat, baseStats, addedStats, delta) {
+    const STATS = ['hp', 'atk', 'def', 'satk', 'sdef', 'spd'];
+    const base = baseStats || {};
+    const newAdded = { ...addedStats };
+    newAdded[stat] = (newAdded[stat] || 0) + delta;
+    const totals = {};
+    for (const s of STATS) totals[s] = (base[s] || 0) + (newAdded[s] || 0);
+    for (const sA of STATS) {
+        for (const sB of STATS) {
+            if (sA === sB) continue;
+            if ((base[sA] || 0) > (base[sB] || 0) && totals[sA] <= totals[sB]) {
+                return { sA, sB, totalA: totals[sA], totalB: totals[sB] };
+            }
+        }
+    }
+    return null;
+}
+
 const PokemonCardStatsTab = ({ pokemon, updatePokemon, setEditing }) => {
     const { showConfirm } = useConfirmModal();
     const { showHelp } = useHelp();
@@ -255,11 +275,31 @@ const PokemonCardStatsTab = ({ pokemon, updatePokemon, setEditing }) => {
                                 transition: 'width 0.3s ease'
                             }} />
                         </div>
-                        {(addViolates || removeViolates) && (
-                            <div style={{ fontSize: '11px', color: 'var(--color-danger-text)', lineHeight: 1.3, textAlign: 'center', opacity: 0.85 }}>
-                                ⚠ Base Relation
-                            </div>
-                        )}
+                        {(addViolates || removeViolates) && (() => {
+                            const pair = addViolates
+                                ? getBaseRelationViolationPair(stat, natureModifiedBase, pokemon.addedStats || {}, 1)
+                                : getBaseRelationViolationPair(stat, natureModifiedBase, pokemon.addedStats || {}, -1);
+                            const maxTotal = pair ? Math.max(pair.totalA, pair.totalB, 1) : 1;
+                            return (
+                                <div style={{ fontSize: '11px', color: 'var(--color-danger-text)', lineHeight: 1.3, textAlign: 'center', opacity: 0.85 }}>
+                                    ⚠ Base Relation
+                                    {/* Tiny two-bar comparison — makes the violation visually
+                                        self-evident instead of requiring a hover to read why */}
+                                    {pair && (
+                                        <div style={{ marginTop: '3px', display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                                            {[['sA', pair.sA, pair.totalA], ['sB', pair.sB, pair.totalB]].map(([k, s, total]) => (
+                                                <div key={k} style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                                                    <span style={{ fontSize: '9px', width: '26px', textAlign: 'right', color: `var(--stat-${s})`, fontWeight: 'bold', flexShrink: 0 }}>{s.toUpperCase()}</span>
+                                                    <div style={{ flex: 1, height: '3px', background: 'var(--border-light)', borderRadius: '2px', overflow: 'hidden' }}>
+                                                        <div style={{ width: `${Math.max(4, (total / maxTotal) * 100)}%`, height: '100%', background: `var(--stat-${s})` }} />
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                            );
+                        })()}
                     </div>
                     );
                 });

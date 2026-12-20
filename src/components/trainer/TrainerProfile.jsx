@@ -266,24 +266,38 @@ const TrainerProfile = () => {
                     fontSize: '12px',
                     marginBottom: '12px'
                 }}>
-                    <div style={{ fontWeight: 'bold', marginBottom: '6px', color: 'var(--warning-text)' }}>
+                    <div style={{ fontWeight: 'bold', marginBottom: '8px', color: 'var(--warning-text)' }}>
                         Character Creation — allocate stats, pick a class, then level up!
                     </div>
-                    <div
-                        onClick={() => document.getElementById('trainer-stats-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
-                        title="Jump to the Stats section"
-                        style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px', cursor: 'pointer', color: creationPointsRemaining === 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)' }}
-                    >
-                        <span>{creationPointsRemaining === 0 ? '✓' : '○'}</span>
-                        <span>Spend all {CREATION_STAT_POINTS} Creation points ({CREATION_STAT_POINTS - creationPointsRemaining}/{CREATION_STAT_POINTS})</span>
-                    </div>
-                    <div
-                        onClick={() => document.getElementById('trainer-classes-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
-                        title="Jump to the Classes section"
-                        style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer', color: hasClass ? 'var(--color-success-text)' : 'var(--color-danger-text)' }}
-                    >
-                        <span>{hasClass ? '✓' : '○'}</span>
-                        <span>Pick your first class</span>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                        <span
+                            onClick={() => document.getElementById('trainer-stats-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+                            title="Jump to the Stats section"
+                            style={{
+                                display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer',
+                                padding: '3px 9px', borderRadius: '10px', fontSize: '11px', fontWeight: 700,
+                                background: creationPointsRemaining === 0 ? 'var(--color-success-text)' : 'transparent',
+                                border: `1px solid ${creationPointsRemaining === 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)'}`,
+                                color: creationPointsRemaining === 0 ? 'white' : 'var(--color-danger-text)',
+                            }}
+                        >
+                            <span>{creationPointsRemaining === 0 ? '✓' : '○'}</span>
+                            <span>Spend all {CREATION_STAT_POINTS} Creation points ({CREATION_STAT_POINTS - creationPointsRemaining}/{CREATION_STAT_POINTS})</span>
+                        </span>
+                        <span
+                            onClick={() => document.getElementById('trainer-classes-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+                            title="Jump to the Classes section"
+                            style={{
+                                display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer',
+                                padding: '3px 9px', borderRadius: '10px', fontSize: '11px', fontWeight: 700,
+                                background: hasClass ? 'var(--color-success-text)' : 'transparent',
+                                border: `1px solid ${hasClass ? 'var(--color-success-text)' : 'var(--color-danger-text)'}`,
+                                color: hasClass ? 'white' : 'var(--color-danger-text)',
+                            }}
+                        >
+                            <span>{hasClass ? '✓' : '○'}</span>
+                            <span>Pick your first class</span>
+                        </span>
                     </div>
                 </div>
             )}

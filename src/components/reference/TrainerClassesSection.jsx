@@ -132,8 +132,8 @@ const TrainerClassesSection = () => {
                         if (groupNames.length === 0) return null;
                         return (
                             <div key={baseName} style={{ marginBottom: '18px' }}>
-                                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px', paddingLeft: '2px' }}>
-                                    {baseName} Family
+                                <div style={{ fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px', paddingLeft: '2px', borderLeft: '2px solid var(--color-purple)' }}>
+                                    &nbsp;{baseName} Family
                                 </div>
                                 <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', padding: '2px' }}>
                                 {groupNames.map(name => {
@@ -153,6 +153,10 @@ const TrainerClassesSection = () => {
                                         >
                                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap' }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                                                    {/* Branch glyph makes the Base→Advanced hierarchy explicit on the
+                                                        card itself — a literal connector line isn't reliable across a
+                                                        responsive multi-column grid where card positions reflow. */}
+                                                    {!isBase && <span aria-hidden="true" style={{ color: 'var(--stat-satk)', fontWeight: 700 }}>↳</span>}
                                                     <strong style={{ fontSize: '14px', color: 'var(--abilities-name-text)' }}>{name}</strong>
                                                     <span style={{
                                                         padding: '2px 8px',

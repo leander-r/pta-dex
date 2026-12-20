@@ -10,15 +10,19 @@ import { normalizeKeyword, KEYWORD_COLOR, KEYWORD_DESC } from './contestHelpers.
 
 export const VoltageBar = ({ voltage, color }) => (
     <div style={{ display: 'flex', gap: 3, alignItems: 'center' }}>
-        {Array.from({ length: 6 }, (_, i) => (
-            <div key={i} style={{
-                width: 16, height: 16, borderRadius: 3,
-                background: i < voltage ? color : 'var(--border-light)',
-                border: `1px solid ${i < voltage ? color : 'var(--border-medium)'}`,
-                transition: 'background 0.2s',
-                boxShadow: i < voltage ? `0 0 5px ${color}66` : 'none',
-            }} />
-        ))}
+        {/* Brief shimmer sweep the moment voltage hits 6 — a real "this is the
+            moment" cue instead of just the MAX text label appearing below. */}
+        <div className={voltage === 6 ? 'voltage-max-glow' : undefined} style={{ display: 'flex', gap: 3, position: 'relative' }}>
+            {Array.from({ length: 6 }, (_, i) => (
+                <div key={i} style={{
+                    width: 16, height: 16, borderRadius: 3,
+                    background: i < voltage ? color : 'var(--border-light)',
+                    border: `1px solid ${i < voltage ? color : 'var(--border-medium)'}`,
+                    transition: 'background 0.2s',
+                    boxShadow: i < voltage ? `0 0 5px ${color}66` : 'none',
+                }} />
+            ))}
+        </div>
         <span style={{ fontSize: 12, color: 'var(--text-muted)', marginLeft: 3, fontWeight: 700 }}>
             {voltage}/6
         </span>
@@ -65,12 +69,12 @@ export const KeywordPill = ({ keyword }) => {
     const c = KEYWORD_COLOR[kw] || '#9e9e9e';
     return (
         <span title={KEYWORD_DESC[kw]} style={{
-            padding: '1px 6px', borderRadius: 8, fontSize: 12, fontWeight: 700,
+            display: 'inline-flex', alignItems: 'center', gap: 3,
+            padding: '1px 7px', borderRadius: 8, fontSize: 12, fontWeight: 700,
             background: `${c}22`, border: `1px solid ${c}55`, color: c,
             cursor: 'help', whiteSpace: 'nowrap',
-            textDecoration: 'underline dotted', textUnderlineOffset: '2px',
         }}>
-            {kw}
+            {kw} <span aria-hidden="true" style={{ fontSize: 11, opacity: 0.85 }}>ⓘ</span>
         </span>
     );
 };

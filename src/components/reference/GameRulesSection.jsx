@@ -4,12 +4,25 @@
 
 import { useState } from 'react';
 
+// Highlighted monospace callout for load-bearing formulas — makes them pop
+// out of the surrounding bullet-point prose instead of blending in.
+const FormulaCallout = ({ children }) => (
+    <div style={{
+        margin: '8px 0 12px', padding: '10px 14px', borderRadius: 8,
+        background: 'var(--tint-purple-bg)', border: '1px solid var(--tint-purple-border)',
+        fontFamily: 'monospace', fontSize: 13, fontWeight: 700, color: 'var(--color-purple)',
+    }}>
+        {children}
+    </div>
+);
+
 const GameRulesSection = () => {
     const [expandedSection, setExpandedSection] = useState('combat');
 
     const sections = [
         {
             id: 'combat',
+            icon: '⚔️',
             title: 'Combat Basics',
             content: (
                 <div>
@@ -38,11 +51,12 @@ const GameRulesSection = () => {
         },
         {
             id: 'damage',
+            icon: '💥',
             title: 'Damage & HP',
             content: (
                 <div>
                     <h4>Damage Calculation</h4>
-                    <p>Total Damage = Dice Roll + Stat Bonus + STAB</p>
+                    <FormulaCallout>Total Damage = Dice Roll + Stat Bonus + STAB</FormulaCallout>
                     <ul>
                         <li>Physical moves use ATK stat</li>
                         <li>Special moves use SATK stat</li>
@@ -69,6 +83,7 @@ const GameRulesSection = () => {
         },
         {
             id: 'stats',
+            icon: '📊',
             title: 'Stats & Combat Stages',
             content: (
                 <div>
@@ -98,6 +113,7 @@ const GameRulesSection = () => {
         },
         {
             id: 'trainer',
+            icon: '🎓',
             title: 'Trainer Rules',
             content: (
                 <div>
@@ -135,11 +151,12 @@ const GameRulesSection = () => {
         },
         {
             id: 'capture',
+            icon: '⚾',
             title: 'Capture Rules',
             content: (
                 <div>
                     <h4>Capture Formula</h4>
-                    <p>Roll 1d100 against Capture DC</p>
+                    <FormulaCallout>Roll 1d100 against Capture DC</FormulaCallout>
 
                     <h4>Capture Modifiers</h4>
                     <ul>
@@ -186,7 +203,7 @@ const GameRulesSection = () => {
                                 alignItems: 'center'
                             }}
                         >
-                            <span>{section.title}</span>
+                            <span>{section.icon} {section.title}</span>
                             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
                                 style={{ flexShrink: 0, transition: 'transform 0.2s', transform: expandedSection === section.id ? 'rotate(-90deg)' : 'rotate(90deg)' }}>
                                 <polyline points="9 18 15 12 9 6" />
