@@ -366,6 +366,7 @@ Examples:
                                                         <textarea
                                                             value={quest.notes || ''}
                                                             onChange={(e) => handleQuestNotes(quest.id, e.target.value)}
+                                                            onKeyDown={(e) => { if (e.key === 'Escape') { e.currentTarget.blur(); handleExpandQuest(quest.id); } }}
                                                             aria-label={`Notes for quest: ${quest.title}`}
                                                             placeholder="Quest notes, clues, progress..."
                                                             rows={3}

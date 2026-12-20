@@ -7,7 +7,7 @@
 
 import { getTypeColor, getTypeIcon } from '../../utils/typeUtils.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
-import { useDetailModal } from '../../contexts/index.js';
+import { useDetailModal, usePokedex, useUI, useFilter } from '../../contexts/index.js';
 import MoveDetails from './DetailModalMoveDetails.jsx';
 import FeatureDetails from './DetailModalFeatureDetails.jsx';
 import ClassDetails from './DetailModalClassDetails.jsx';
@@ -19,11 +19,35 @@ import ItemDetails from './DetailModalItemDetails.jsx';
 const DetailModal = () => {
     // Get state from context
     const { detailModal, setDetailModal, showDetail } = useDetailModal();
+    const { pokedex, customSpecies } = usePokedex();
+    const { setActiveTab, setReferenceTab, setPokedexJumpTarget } = useUI();
+    const { setMovesFilter, setAbilitiesFilter } = useFilter();
     const closeModal = () => setDetailModal({ show: false, type: '', name: '', data: null });
 
     const { modalRef } = useModalKeyboard(detailModal.show, closeModal);
 
     if (!detailModal.show) return null;
+
+    const allSpecies = [...pokedex, ...(customSpecies || [])];
+
+    // "View full entry" — jumps out of this drill-down popup to the actual Reference
+    // sub-section with the search box pre-filled, for when the quick view here isn't
+    // enough (e.g. checking a move's contest stats across the whole database).
+    const viewFullEntry = (section, name) => {
+        if (section === 'moves') setMovesFilter(prev => ({ ...prev, search: name }));
+        else setAbilitiesFilter(prev => ({ ...prev, search: name }));
+        setReferenceTab(section);
+        setActiveTab('reference');
+        closeModal();
+    };
+
+    // A species name in a "Learned by" / "Usable by" list jumps to its full Pokédex
+    // entry — same mechanism as the "View in Pokédex" links used elsewhere in the app.
+    const jumpToSpecies = (speciesName) => {
+        setPokedexJumpTarget(speciesName);
+        setActiveTab('reference');
+        closeModal();
+    };
 
     // Moves get a gradient from their actual elemental type (meaningful game data);
     // every other detail type shares the app's one brand gradient rather than each
@@ -126,7 +150,13 @@ const DetailModal = () => {
                 <div className="p-20 modal-body" style={{ overflowY: 'auto', flex: 1, padding: '20px 25px' }}>
                     {/* Move Details */}
                     {detailModal.type === 'move' && detailModal.data && (
-                        <MoveDetails data={detailModal.data} moveName={detailModal.name} />
+                        <MoveDetails
+                            data={detailModal.data}
+                            moveName={detailModal.name}
+                            allSpecies={allSpecies}
+                            onViewFullEntry={() => viewFullEntry('moves', detailModal.name)}
+                            onJumpToSpecies={jumpToSpecies}
+                        />
                     )}
 
                     {/* Feature Details */}
@@ -141,7 +171,13 @@ const DetailModal = () => {
 
                     {/* Ability Details */}
                     {detailModal.type === 'ability' && (
-                        <AbilityDetails data={detailModal.data} />
+                        <AbilityDetails
+                            data={detailModal.data}
+                            name={detailModal.name}
+                            allSpecies={allSpecies}
+                            onViewFullEntry={() => viewFullEntry('abilities', detailModal.name)}
+                            onJumpToSpecies={jumpToSpecies}
+                        />
                     )}
 
                     {/* Skill Details */}

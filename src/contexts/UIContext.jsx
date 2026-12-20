@@ -22,7 +22,10 @@ export const useUI = () => {
 export const UIProvider = ({ children }) => {
     // Navigation & UI State
     const [activeTab, setActiveTab] = useState('trainer');
-    const [referenceTab, setReferenceTab] = useState('types');
+    // One-shot jump signal consumed by ReferenceTab (mirrors pokedexJumpTarget below) —
+    // set to a section id ('moves' | 'abilities' | ...) by a "View full entry" link
+    // elsewhere in the app, then cleared immediately after ReferenceTab switches to it.
+    const [referenceTab, setReferenceTab] = useState(null);
 
     // Level Up Notification
     const [levelUpNotification, setLevelUpNotification] = useState(null);

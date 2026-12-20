@@ -17,6 +17,7 @@ import { MAX_TOTAL_MOVES } from '../../data/constants.js';
 import { useGameData, useConfirmModal, useDetailModal, usePokemonContext, useUI } from '../../contexts/index.js';
 import { tileMenuStyle, tileMenuItemStyle } from './pokemonCardShared.js';
 import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
+import useModalKeyboard from '../../hooks/useModalKeyboard.js';
 
 const PokemonCardHeader = ({
     pokemon,
@@ -40,6 +41,29 @@ const PokemonCardHeader = ({
     // only mounts while isEditing is true, so a lazy initializer captures it exactly
     // once per edit session (no effect/ref needed to guard against re-capturing).
     const [snapshot] = useState(() => ({ ...pokemon }));
+
+    // Shared by the Cancel button and Escape — the expanded card isn't a true
+    // modal (no overlay, no focus trap/auto-focus, which would be wrong for an
+    // inline element), so this only opts into Escape-to-close from the hook.
+    const handleCancel = () => {
+        const hasChanges = snapshot && JSON.stringify(snapshot) !== JSON.stringify(pokemon);
+        if (hasChanges) {
+            showConfirm({
+                title: 'Discard Changes?',
+                message: 'You have unsaved changes. Discard them and revert to the previous state?',
+                confirmLabel: 'Discard',
+                danger: true,
+                onConfirm: () => {
+                    if (restorePokemon) restorePokemon(snapshot);
+                    setEditing(false);
+                }
+            });
+        } else {
+            if (snapshot && restorePokemon) restorePokemon(snapshot);
+            setEditing(false);
+        }
+    };
+    useModalKeyboard(true, handleCancel, { trapFocus: false, autoFocus: false });
 
     // Collapsed-tile overflow menu for Export/Copy on the expanded header
     const [showHeaderMenu, setShowHeaderMenu] = useState(false);
@@ -310,24 +334,7 @@ const PokemonCardHeader = ({
                             )}
                         </div>
                         <button
-                            onClick={() => {
-                                const hasChanges = snapshot && JSON.stringify(snapshot) !== JSON.stringify(pokemon);
-                                if (hasChanges) {
-                                    showConfirm({
-                                        title: 'Discard Changes?',
-                                        message: 'You have unsaved changes. Discard them and revert to the previous state?',
-                                        confirmLabel: 'Discard',
-                                        danger: true,
-                                        onConfirm: () => {
-                                            if (restorePokemon) restorePokemon(snapshot);
-                                            setEditing(false);
-                                        }
-                                    });
-                                } else {
-                                    if (snapshot && restorePokemon) restorePokemon(snapshot);
-                                    setEditing(false);
-                                }
-                            }}
+                            onClick={handleCancel}
                             className="pokemon-header-action-btn"
                             style={{
                                 // A visible outline, not muted translucent-on-translucent —

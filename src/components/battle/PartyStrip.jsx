@@ -31,6 +31,7 @@ const PartyStrip = ({ party, selectedPokemonId, onSelect }) => {
     if (!party?.length) return null;
 
     return (
+        <div style={{ position: 'relative' }}>
         <div
             role="group"
             aria-label="Select Pokémon"
@@ -85,6 +86,16 @@ const PartyStrip = ({ party, selectedPokemonId, onSelect }) => {
                     </button>
                 );
             })}
+        </div>
+        {/* Scroll-affordance fade — with up to 6 members this strip can overflow and,
+            unlike other scrollable lists in the app, had no hint that there's more
+            to scroll to. Purely decorative (pointer-events none), so it's harmless
+            on a strip that happens to fit without overflowing. */}
+        <div aria-hidden="true" style={{
+            position: 'absolute', top: 0, right: 0, bottom: '4px', width: '24px',
+            background: 'linear-gradient(to right, transparent, var(--surface-bg))',
+            pointerEvents: 'none'
+        }} />
         </div>
     );
 };

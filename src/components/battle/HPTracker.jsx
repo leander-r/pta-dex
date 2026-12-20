@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useHelp } from '../../contexts/index.js';
 import toast from '../../utils/toast.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
@@ -6,6 +6,33 @@ import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 const HPTracker = ({ label, currentHP, maxHP, onDamage, onHeal, onFull, level, isTrainer }) => {
     const inputRef = useRef(null);
     const { showHelp } = useHelp();
+
+    // Lightweight single-level undo — a misclick (wrong amount, wrong button) during
+    // live play otherwise requires the GM to do counter-math by hand. Computes the
+    // correction from the observed before/after HP rather than replaying the same
+    // amount, since onDamage/onHeal both clamp at their boundaries (0 and 2x max) —
+    // replaying the original amount could over/under-correct right at those edges.
+    const [preActionHP, setPreActionHP] = useState(null);
+    useEffect(() => {
+        if (preActionHP === null) return;
+        const timer = setTimeout(() => setPreActionHP(null), 5000);
+        return () => clearTimeout(timer);
+    }, [preActionHP]);
+    const withUndoTracking = (actionFn) => (...args) => {
+        setPreActionHP(currentHP);
+        actionFn(...args);
+    };
+    const trackedDamage = withUndoTracking(onDamage);
+    const trackedHeal = withUndoTracking(onHeal);
+    const trackedFull = withUndoTracking(onFull);
+    const canUndo = preActionHP !== null && preActionHP !== currentHP;
+    const handleUndo = () => {
+        if (!canUndo) return;
+        const delta = preActionHP - currentHP;
+        if (delta > 0) onHeal(delta);
+        else onDamage(-delta);
+        setPreActionHP(null);
+    };
 
     const isFainted = currentHP <= 0;
     // Death threshold: HP ≤ −maxHP (GM Guide p.17)
@@ -54,13 +81,13 @@ const HPTracker = ({ label, currentHP, maxHP, onDamage, onHeal, onFull, level, i
 
     const handleCustomDmg = () => {
         const val = parseInt(inputRef.current?.value);
-        if (val > 0) { onDamage(val); inputRef.current.value = ''; inputRef.current.focus(); }
+        if (val > 0) { trackedDamage(val); inputRef.current.value = ''; inputRef.current.focus(); }
         else { toast.warning('Enter a positive number.'); if (inputRef.current) { inputRef.current.value = ''; inputRef.current.focus(); } }
     };
 
     const handleCustomHeal = () => {
         const val = parseInt(inputRef.current?.value);
-        if (val > 0) { onHeal(val); inputRef.current.value = ''; inputRef.current.focus(); }
+        if (val > 0) { trackedHeal(val); inputRef.current.value = ''; inputRef.current.focus(); }
         else { toast.warning('Enter a positive number.'); if (inputRef.current) { inputRef.current.value = ''; inputRef.current.focus(); } }
     };
 
@@ -79,6 +106,20 @@ const HPTracker = ({ label, currentHP, maxHP, onDamage, onHeal, onFull, level, i
                         aria-label="Help: HP tracking"
                         title="About HP tracking"
                     >?</button>
+                    {canUndo && (
+                        <button
+                            onClick={handleUndo}
+                            aria-label={`Undo last HP change for ${label}`}
+                            title="Undo the last HP change"
+                            style={{
+                                padding: '2px 8px', borderRadius: '10px', border: '1px solid var(--color-purple)',
+                                background: 'var(--tint-purple-bg)', color: 'var(--color-purple)',
+                                fontSize: '11px', fontWeight: 'bold', cursor: 'pointer'
+                            }}
+                        >
+                            ↩ Undo
+                        </button>
+                    )}
                 </span>
                 <span style={{ lineHeight: 1 }}>
                     <span style={{ fontSize: '22px', fontWeight: '800', color: hpColor }}>{displayHP}</span>
@@ -142,7 +183,7 @@ const HPTracker = ({ label, currentHP, maxHP, onDamage, onHeal, onFull, level, i
                         {[10, 5, 1].map(val => (
                             <button
                                 key={`dmg-${val}`}
-                                onClick={() => onDamage(val)}
+                                onClick={() => trackedDamage(val)}
                                 aria-label={`Deal ${val} damage to ${label}`}
                                 className="hp-btn"
                                 style={dmgBtnStyle}
@@ -157,7 +198,7 @@ const HPTracker = ({ label, currentHP, maxHP, onDamage, onHeal, onFull, level, i
                 <div style={{ alignSelf: 'end' }}>
                     <div style={{ ...groupLabelStyle, visibility: 'hidden' }}>Full</div>
                     <button
-                        onClick={onFull}
+                        onClick={trackedFull}
                         disabled={isAtFullHP}
                         aria-label={`Restore ${label} to full HP`}
                         className="hp-btn"
@@ -183,7 +224,7 @@ const HPTracker = ({ label, currentHP, maxHP, onDamage, onHeal, onFull, level, i
                         {[1, 5, 10].map(val => (
                             <button
                                 key={`heal-${val}`}
-                                onClick={() => onHeal(val)}
+                                onClick={() => trackedHeal(val)}
                                 aria-label={`Heal ${val} HP for ${label}`}
                                 className="hp-btn"
                                 style={healBtnStyle}

@@ -12,6 +12,11 @@ import PokemonCardMovesTab from './PokemonCardMovesTab.jsx';
 import PokemonCardSkillsTab from './PokemonCardSkillsTab.jsx';
 import PokemonCardEvolutionTab from './PokemonCardEvolutionTab.jsx';
 
+// Module-scoped (not per-Pokémon) so a freshly-opened card — one just added, or one
+// whose edit view hasn't mounted yet this session — starts on whichever tab the player
+// was most recently working in, instead of always resetting to Info.
+let lastUsedEditTab = 'info';
+
 const PokemonCard = ({
     // Pokemon-specific props (must be passed per-card)
     pokemon,
@@ -42,7 +47,8 @@ const PokemonCard = ({
     isCompareSelected,
     onToggleCompare
 }) => {
-    const [editTab, setEditTab] = useState('info');
+    const [editTab, setEditTabState] = useState(() => lastUsedEditTab);
+    const setEditTab = (tab) => { lastUsedEditTab = tab; setEditTabState(tab); };
 
     const primaryType = pokemon.types?.[0] || 'Normal';
     const secondaryType = pokemon.types?.[1] || null;
@@ -55,6 +61,7 @@ const PokemonCard = ({
             <PokemonCardCollapsed
                 pokemon={pokemon}
                 setEditing={setEditing}
+                setEditTab={setEditTab}
                 isInParty={isInParty}
                 canMoveToParty={canMoveToParty}
                 onMoveToParty={onMoveToParty}

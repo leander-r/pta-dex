@@ -36,6 +36,7 @@ const CollapsedAvatar = ({ src, alt }) => {
 const PokemonCardCollapsed = ({
     pokemon,
     setEditing,
+    setEditTab,
     isInParty,
     canMoveToParty,
     onMoveToParty,
@@ -132,68 +133,68 @@ const PokemonCardCollapsed = ({
                 )}
             </div>
 
-            {/* Top-right overlay: overflow menu (reorder / party / reserve) */}
+            {/* Top-right overlay: one-tap Move to Party/Reserve + overflow menu (reorder).
+                Previously Move-to-Party/Reserve was buried a menu-level deeper than the
+                equally-common Evolve/Devolve action, which gets a dedicated tab — promoted
+                to its own always-visible icon button so it doesn't need discovery via ⋮ first. */}
             {!compareMode && (
-                <div ref={tileMenuRef} style={{ position: 'absolute', top: '6px', right: '6px', zIndex: 2 }}>
+                <>
                     <button
-                        onClick={(e) => { e.stopPropagation(); setShowTileMenu(v => !v); }}
-                        title="More actions"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            if (isInParty) { onMoveToReserve && onMoveToReserve(); }
+                            else if (canMoveToParty) { onMoveToParty && onMoveToParty(); }
+                        }}
+                        disabled={!isInParty && !canMoveToParty}
+                        title={isInParty ? 'Move to Reserve' : (canMoveToParty ? 'Move to Party' : 'Party is full (6/6)')}
+                        aria-label={isInParty ? 'Move to Reserve' : 'Move to Party'}
                         className="detail-tile-remove"
-                        aria-label="More actions"
-                        aria-haspopup="true"
-                        aria-expanded={showTileMenu}
+                        style={{
+                            position: 'absolute', top: '6px', right: '34px', zIndex: 2,
+                            color: isInParty ? 'var(--poke-orange-dark)' : (canMoveToParty ? 'var(--color-success-text)' : 'var(--collapsed-btn-text)'),
+                            opacity: (!isInParty && !canMoveToParty) ? 0.5 : 1,
+                            cursor: (!isInParty && !canMoveToParty) ? 'not-allowed' : 'pointer'
+                        }}
                     >
-                        ⋮
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            {isInParty ? <path d="M5 12h14M12 5l7 7-7 7"/> : <path d="M19 12H5M12 19l-7-7 7-7"/>}
+                        </svg>
                     </button>
-                    {showTileMenu && (
-                        <div style={tileMenuStyle} onClick={(e) => e.stopPropagation()}>
-                            {canMoveUp && (
-                                <button onClick={() => { onMoveUp(); setShowTileMenu(false); }} style={tileMenuItemStyle}>
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <polyline points="18 15 12 9 6 15"></polyline>
-                                    </svg>
-                                    Move Up
-                                </button>
-                            )}
-                            {canMoveDown && (
-                                <button onClick={() => { onMoveDown(); setShowTileMenu(false); }} style={tileMenuItemStyle}>
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <polyline points="6 9 12 15 18 9"></polyline>
-                                    </svg>
-                                    Move Down
-                                </button>
-                            )}
-                            {isInParty ? (
-                                <button
-                                    onClick={() => { onMoveToReserve && onMoveToReserve(); setShowTileMenu(false); }}
-                                    style={{ ...tileMenuItemStyle, color: 'var(--poke-orange-dark)' }}
-                                >
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--poke-orange-dark)" strokeWidth="2">
-                                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                                    </svg>
-                                    Move to Reserve
-                                </button>
-                            ) : (
-                                <button
-                                    onClick={() => { if (canMoveToParty) { onMoveToParty && onMoveToParty(); setShowTileMenu(false); } }}
-                                    disabled={!canMoveToParty}
-                                    title={canMoveToParty ? 'Move to Party' : 'Party is full (6/6)'}
-                                    style={{
-                                        ...tileMenuItemStyle,
-                                        color: canMoveToParty ? 'var(--color-success-text)' : 'var(--collapsed-btn-text)',
-                                        cursor: canMoveToParty ? 'pointer' : 'not-allowed',
-                                        opacity: canMoveToParty ? 1 : 0.6
-                                    }}
-                                >
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke={canMoveToParty ? 'var(--color-success-text)' : 'var(--collapsed-btn-text)'} strokeWidth="2">
-                                        <path d="M19 12H5M12 19l-7-7 7-7"/>
-                                    </svg>
-                                    Move to Party
-                                </button>
-                            )}
-                        </div>
+                    {(canMoveUp || canMoveDown) && (
+                    <div ref={tileMenuRef} style={{ position: 'absolute', top: '6px', right: '6px', zIndex: 2 }}>
+                        <button
+                            onClick={(e) => { e.stopPropagation(); setShowTileMenu(v => !v); }}
+                            title="More actions"
+                            className="detail-tile-remove"
+                            aria-label="More actions"
+                            aria-haspopup="true"
+                            aria-expanded={showTileMenu}
+                        >
+                            ⋮
+                        </button>
+                        {showTileMenu && (
+                            <div style={tileMenuStyle} onClick={(e) => e.stopPropagation()}>
+                                {canMoveUp && (
+                                    <button onClick={() => { onMoveUp(); setShowTileMenu(false); }} style={tileMenuItemStyle}>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                            <polyline points="18 15 12 9 6 15"></polyline>
+                                        </svg>
+                                        Move Up
+                                    </button>
+                                )}
+                                {canMoveDown && (
+                                    <button onClick={() => { onMoveDown(); setShowTileMenu(false); }} style={tileMenuItemStyle}>
+                                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                            <polyline points="6 9 12 15 18 9"></polyline>
+                                        </svg>
+                                        Move Down
+                                    </button>
+                                )}
+                            </div>
+                        )}
+                    </div>
                     )}
-                </div>
+                </>
             )}
 
             {/* Avatar — shiny Pokémon get a gold ring + sparkle badge so the collapsed
@@ -274,6 +275,22 @@ const PokemonCardCollapsed = ({
                 >
                     ❤
                 </span>
+                {/* Pending stat points go un-noticed inside the Stats tab until a card is
+                    opened — surface it on the tile itself so a leveled-up Pokémon doesn't
+                    sit under-built for several sessions, and jump straight to Stats on tap. */}
+                {(pokemon.statPointsAvailable || 0) > 0 && (
+                    <span
+                        onClick={(e) => { e.stopPropagation(); setEditTab?.('stats'); setEditing(true); }}
+                        title={`${pokemon.statPointsAvailable} stat point${pokemon.statPointsAvailable === 1 ? '' : 's'} available — tap to spend`}
+                        style={{
+                            fontSize: '9px', fontWeight: 'bold', padding: '1px 5px', borderRadius: '6px',
+                            background: 'var(--tint-success-bg)', color: 'var(--color-success-text)',
+                            border: '1px solid var(--stat-hp)', cursor: 'pointer'
+                        }}
+                    >
+                        +{pokemon.statPointsAvailable} STAT
+                    </span>
+                )}
                 {/* Nature abbreviation — lets a player tell apart multiple same-species
                     Pokémon on the roster at a glance without opening each card */}
                 {pokemon.nature && (

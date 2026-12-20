@@ -99,6 +99,11 @@ const MainNavigation = ({ activeTab, setActiveTab }) => {
         setActiveTab(tab);
         setJustActivated(tab);
         setTimeout(() => setJustActivated(prev => (prev === tab ? null : prev)), 450);
+        // Tabs stay mounted (CSS display:none) rather than unmounting, so the
+        // window's scroll position carries over from whatever tab you were on —
+        // switching tabs while scrolled deep into a long list otherwise lands you
+        // mid-page in the new tab with no visible header/context.
+        window.scrollTo(0, 0);
     };
 
     // Close the "More" popover on outside click/touch or Escape

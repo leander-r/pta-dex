@@ -9,34 +9,50 @@
 // to avoid risking a regression in an already-working, well-tested section for no
 // functional gain.
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 
 export const PAGE_SIZE = 30;
 
 /** Pagination state + slicing for a filtered list. Resets to page 0 whenever
     `resetKey` changes (pass a value — or JSON-able object — derived from the active
-    filters/search/sort, so changing any of them re-starts from page 1). */
+    filters/search/sort, so changing any of them re-starts from page 1). `justReset`
+    is briefly true right after an actual reset (not on initial mount), so callers
+    can show a one-line "why did my view change" cue instead of silently snapping
+    back to page 1 with no explanation. */
 export function usePagination(filteredList, resetKey, pageSize = PAGE_SIZE) {
     const [page, setPage] = useState(0);
+    const [justReset, setJustReset] = useState(false);
     const listRef = useRef(null);
 
     const prevKeyRef = useRef(resetKey);
     if (prevKeyRef.current !== resetKey) {
         prevKeyRef.current = resetKey;
-        if (page !== 0) setPage(0);
+        if (page !== 0) {
+            setPage(0);
+            setJustReset(true);
+        }
     }
+
+    useEffect(() => {
+        if (!justReset) return;
+        const timer = setTimeout(() => setJustReset(false), 2500);
+        return () => clearTimeout(timer);
+    }, [justReset]);
 
     const totalPages = Math.max(1, Math.ceil(filteredList.length / pageSize));
     const pageItems = filteredList.slice(page * pageSize, (page + 1) * pageSize);
-    return { page, setPage, totalPages, pageItems, listRef };
+    return { page, setPage, totalPages, pageItems, listRef, justReset };
 }
 
 /** "X–Y / Z" range label — renders nothing when the list fits on one page. */
-export const PageRangeLabel = ({ page, pageSize = PAGE_SIZE, total }) => {
+export const PageRangeLabel = ({ page, pageSize = PAGE_SIZE, total, justReset }) => {
     if (total <= pageSize) return null;
     return (
-        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-            {page * pageSize + 1}–{Math.min((page + 1) * pageSize, total)} / {total}
+        <div style={{ fontSize: '12px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <span>{page * pageSize + 1}–{Math.min((page + 1) * pageSize, total)} / {total}</span>
+            {justReset && (
+                <span style={{ color: 'var(--color-purple)', fontStyle: 'italic' }}>— back to page 1 for your new filter</span>
+            )}
         </div>
     );
 };

@@ -39,7 +39,11 @@ const InventoryTab = () => {
     const { updatePokemon } = usePokemonContext();
     const [filter, setFilter] = useState('all');
     const [searchQuery, setSearchQuery] = useState('');
-    const [showSearch, setShowSearch] = useState(false);
+    // Defaults visible — every sibling Reference section (Moves/Abilities/Natures/
+    // Pokédex) shows its search inline with no extra toggle-click first; Inventory
+    // was the one place "find an item fast" cost an extra step for no stated reason.
+    // The toggle itself stays available for anyone who wants to collapse it.
+    const [showSearch, setShowSearch] = useState(true);
     const [showAddItem, setShowAddItem] = useState(false);
     const [itemSearch, setItemSearch] = useState('');
     const [addQuantity, setAddQuantity] = useState(1);
@@ -560,6 +564,7 @@ const InventoryTab = () => {
                     <select
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
+                        aria-label="Filter inventory by type"
                         style={{
                             padding: '8px 12px',
                             borderRadius: '6px',
@@ -677,6 +682,7 @@ const InventoryTab = () => {
                                 <select
                                     value={addItemFilter}
                                     onChange={(e) => setAddItemFilter(e.target.value)}
+                                    aria-label="Filter items by type"
                                     style={{
                                         padding: '6px 10px',
                                         borderRadius: '6px',

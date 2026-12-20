@@ -6,6 +6,7 @@
 
 import { useState, useMemo } from 'react';
 import toast from '../../utils/toast.js';
+import { useUI, usePokemonContext } from '../../contexts/index.js';
 
 const HP_MODS = [
     { label: 'Full HP',        value: -15, note: 'Full' },
@@ -76,6 +77,8 @@ const BALL_MODS = [
 const sign = n => (n >= 0 ? `+${n}` : `${n}`);
 
 const CaptureCalculator = () => {
+    const { setActiveTab } = useUI();
+    const { addPokemon } = usePokemonContext();
     const [baseRate, setBaseRate] = useState(20);
     const [hpMod,    setHpMod]   = useState(-15);
     const [statMod,  setStatMod] = useState(0);
@@ -106,6 +109,15 @@ const CaptureCalculator = () => {
         setRollResult({ value: r, success, target, ts: Date.now() });
         if (success) toast.success(`Rolled ${r} — Capture SUCCESS! (needed < ${target})`);
         else         toast.error(`Rolled ${r} — Capture FAILED (needed < ${target})`);
+    };
+
+    // The calculator only knows a numeric Capture Rate, not the species/level that was
+    // actually rolled against — so this can't build a filled-in Pokémon automatically.
+    // It opens a blank roster card in edit mode instead, landing the GM/player right
+    // where they'd otherwise have to navigate to manually right after a capture.
+    const addCaptured = (toParty) => {
+        addPokemon(toParty ? 'party' : 'reserve');
+        setActiveTab('pokemon');
     };
 
     return (
@@ -313,7 +325,7 @@ const CaptureCalculator = () => {
                         display: 'flex', alignItems: 'center', gap: 10
                     }}>
                         <span style={{ fontSize: 22 }}>{rollResult.success ? '✅' : '❌'}</span>
-                        <div>
+                        <div style={{ flex: 1 }}>
                             <div style={{ fontWeight: 700, color: rollResult.success ? 'var(--color-success-text)' : 'var(--color-danger-text)' }}>
                                 Rolled {rollResult.value} — {rollResult.success ? 'CAPTURE SUCCESSFUL' : 'CAPTURE FAILED'}
                             </div>
@@ -321,6 +333,25 @@ const CaptureCalculator = () => {
                                 Needed 1–{rollResult.target - 1} to succeed (strictly less than {rollResult.target})
                             </div>
                         </div>
+                        {rollResult.success && (
+                            <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid rgba(0,0,0,0.08)', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                                <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Add the catch to your roster:</span>
+                                <button
+                                    onClick={() => addCaptured(true)}
+                                    className="btn btn-secondary"
+                                    style={{ padding: '6px 14px', fontSize: 13 }}
+                                >
+                                    Add to Party
+                                </button>
+                                <button
+                                    onClick={() => addCaptured(false)}
+                                    className="btn btn-secondary"
+                                    style={{ padding: '6px 14px', fontSize: 13 }}
+                                >
+                                    Add to Reserve
+                                </button>
+                            </div>
+                        )}
                     </div>
                 )}
 

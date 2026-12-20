@@ -116,3 +116,36 @@ export const buildSpeciesUpdateFields = (speciesData, regionalForm, allSpecies) 
         }
     };
 };
+
+const moveEntryName = (m) => (typeof m === 'string' ? m : m?.name || m?.move || '');
+
+// Reverse-lookup for the DetailModal's "Learned by" list — which species can learn a
+// given move at all (level-up, egg, or tutor), not just the ones a player's current
+// roster happens to include. Level-up checks the effective (inherited) learnset so an
+// evolved species whose own levelUpMoves is empty in the data still shows up correctly.
+export const getSpeciesThatLearnMove = (moveName, allSpecies) => {
+    if (!moveName || !Array.isArray(allSpecies)) return [];
+    const target = moveName.toLowerCase();
+    const matches = allSpecies.filter(species => {
+        const levelUp = getEffectiveLevelUpMoves(species, allSpecies);
+        if (levelUp.some(m => moveEntryName(m).toLowerCase() === target)) return true;
+        if (species.eggMoves?.some(m => moveEntryName(m).toLowerCase() === target)) return true;
+        if (species.tutorMoves?.some(m => moveEntryName(m).toLowerCase() === target)) return true;
+        return false;
+    });
+    return [...new Set(matches.map(s => s.species))].sort();
+};
+
+// Reverse-lookup for the DetailModal's "Usable by" list — which species can have a
+// given ability (basic, advanced, or hidden/high tier).
+export const getSpeciesWithAbility = (abilityName, allSpecies) => {
+    if (!abilityName || !Array.isArray(allSpecies)) return [];
+    const target = abilityName.toLowerCase();
+    const matches = allSpecies.filter(species => {
+        const abilities = species.abilities || {};
+        return ['basic', 'adv', 'high'].some(tier =>
+            abilities[tier]?.some(a => a.toLowerCase() === target)
+        );
+    });
+    return [...new Set(matches.map(s => s.species))].sort();
+};

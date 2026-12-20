@@ -37,9 +37,13 @@ const DeathSaves = () => {
             <h3 style={{ marginBottom: 4, color: 'var(--text-primary)', fontWeight: 700 }}>
                 💀 Death Saves & Fainting
             </h3>
-            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 16 }}>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', marginBottom: 8 }}>
                 Fainting happens at 0 HP; death is possible below −100% max HP.
                 Source: PTA GM Guide, p.17.
+            </p>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic', marginBottom: 16 }}>
+                This is a reference calculator — rolling here doesn't change the real
+                Trainer/Pokémon's saved HP or fainted state. Record the result yourself.
             </p>
 
             {/* Fainting rules */}

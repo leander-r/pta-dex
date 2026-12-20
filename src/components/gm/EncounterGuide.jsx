@@ -3,7 +3,7 @@
 // ============================================================
 // Wild encounter composition, stats formula, and Pokémon allying rules.
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const ALLY_ACTIONS = [
     { value: -10, label: 'Attacking a Pokémon' },
@@ -46,6 +46,26 @@ const EncounterGuide = () => {
             if (val > 0 && prev < -10) next = prev + Math.round(val / 5); // below -10: +1/5 effect
             return Math.max(-50, Math.min(50, next));
         });
+    };
+
+    // Lightweight single-level undo — computed from observed before/after score
+    // rather than replaying -val, since the reduced-effect-below-10 rule and the
+    // ±50 clamp both mean the applied delta can differ from the button's own value.
+    const [preActionScore, setPreActionScore] = useState(null);
+    useEffect(() => {
+        if (preActionScore === null) return;
+        const timer = setTimeout(() => setPreActionScore(null), 5000);
+        return () => clearTimeout(timer);
+    }, [preActionScore]);
+    const trackedAllyAction = val => {
+        setPreActionScore(allyScore);
+        addAllyAction(val);
+    };
+    const canUndoAlly = preActionScore !== null && preActionScore !== allyScore;
+    const handleUndoAlly = () => {
+        if (!canUndoAlly) return;
+        setAllyScore(preActionScore);
+        setPreActionScore(null);
     };
 
     return (
@@ -206,10 +226,26 @@ const EncounterGuide = () => {
                                 <div style={{ fontWeight: 700, color: allyTier.color }}>{allyTier.label}</div>
                                 <div style={{ fontSize: 12, color: 'var(--text-muted)' }}>{allyTier.desc}</div>
                             </div>
+                            {canUndoAlly && (
+                                <button
+                                    onClick={handleUndoAlly}
+                                    aria-label="Undo last ally-score change"
+                                    title="Undo the last action's effect"
+                                    style={{
+                                        marginLeft: 'auto', padding: '4px 10px',
+                                        background: 'var(--tint-purple-bg)',
+                                        border: '1px solid var(--color-purple)',
+                                        borderRadius: 6, cursor: 'pointer',
+                                        fontSize: 12, fontWeight: 'bold', color: 'var(--color-purple)',
+                                    }}
+                                >
+                                    ↩ Undo
+                                </button>
+                            )}
                             <button
                                 onClick={() => setAllyScore(0)}
                                 style={{
-                                    marginLeft: 'auto', padding: '4px 10px',
+                                    marginLeft: canUndoAlly ? 0 : 'auto', padding: '4px 10px',
                                     background: 'var(--surface-bg)',
                                     border: '1px solid var(--border-medium)',
                                     borderRadius: 6, cursor: 'pointer',
@@ -256,7 +292,7 @@ const EncounterGuide = () => {
                             <button
                                 key={action.label}
                                 onClick={() => {
-                                    addAllyAction(action.value);
+                                    trackedAllyAction(action.value);
                                     setPressedAction(action.label);
                                     setTimeout(() => setPressedAction(prev => (prev === action.label ? null : prev)), 300);
                                 }}

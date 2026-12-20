@@ -127,7 +127,12 @@ export const PokemonProvider = ({ children }) => {
     partyRef.current = party;
 
     // Add new Pokemon
-    const addPokemon = useCallback(() => {
+    // `forceDestination` lets a caller outside the Pokémon tab (e.g. the GM Capture
+    // Calculator) route the new card without depending on `pokemonView`, which reflects
+    // whatever the player last viewed there and would otherwise require a setPokemonView
+    // call immediately before this — a stale-closure trap since that state update isn't
+    // visible to this callback until the next render.
+    const addPokemon = useCallback((forceDestination) => {
         const newPokemon = {
             id: Date.now() * 1000 + Math.floor(Math.random() * 999),
             name: 'New Pokémon',
@@ -156,13 +161,13 @@ export const PokemonProvider = ({ children }) => {
             customRibbons: []
         };
 
-        if (pokemonView === 'party' && partyRef.current.length < MAX_PARTY_SIZE) {
+        const wantsParty = forceDestination ? forceDestination === 'party' : pokemonView === 'party';
+        if (wantsParty && partyRef.current.length < MAX_PARTY_SIZE) {
             setParty(prev => [...prev, newPokemon]);
+            setPokemonView('party');
         } else {
             setReserve(prev => [...prev, newPokemon]);
-            if (pokemonView === 'party') {
-                setPokemonView('reserve');
-            }
+            setPokemonView('reserve');
         }
         setEditingPokemon(newPokemon.id);
         return newPokemon;

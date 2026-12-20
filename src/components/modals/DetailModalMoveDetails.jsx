@@ -2,11 +2,12 @@
 // Detail Modal — Move Details
 // ============================================================
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { getTypeColor } from '../../utils/typeUtils.js';
 import { parseDice } from '../../utils/dataUtils.js';
+import { getSpeciesThatLearnMove } from '../../utils/speciesFields.js';
 import toast from '../../utils/toast.js';
-import { InfoBox, StatBox, DetailBadge } from './detailModalShared.jsx';
+import { InfoBox, StatBox, DetailBadge, LinkBadge } from './detailModalShared.jsx';
 
 const getContestTypeColor = (contestType) => {
     switch (contestType) {
@@ -19,8 +20,11 @@ const getContestTypeColor = (contestType) => {
     }
 };
 
-const MoveDetails = ({ data, moveName }) => {
+const MAX_LEARNERS_SHOWN = 16;
+
+const MoveDetails = ({ data, moveName, allSpecies, onViewFullEntry, onJumpToSpecies }) => {
     const [contestRoll, setContestRoll] = useState(null);
+    const learnedBy = useMemo(() => getSpeciesThatLearnMove(moveName, allSpecies), [moveName, allSpecies]);
 
     const rollAppeal = () => {
         if (!data.contestDice) return;
@@ -156,6 +160,36 @@ const MoveDetails = ({ data, moveName }) => {
             <InfoBox label="Notes" icon="📝" variant="orange">
                 {data.notes}
             </InfoBox>
+        )}
+
+        {learnedBy.length > 0 && (
+            <InfoBox label={`Learned by (${learnedBy.length})`} icon="🐾" variant="blue">
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+                    {learnedBy.slice(0, MAX_LEARNERS_SHOWN).map(species => (
+                        <LinkBadge key={species} color="#2196f3" onClick={() => onJumpToSpecies?.(species)}>
+                            {species}
+                        </LinkBadge>
+                    ))}
+                    {learnedBy.length > MAX_LEARNERS_SHOWN && (
+                        <span style={{ fontSize: '12px', color: 'var(--text-muted)', alignSelf: 'center' }}>
+                            +{learnedBy.length - MAX_LEARNERS_SHOWN} more
+                        </span>
+                    )}
+                </div>
+            </InfoBox>
+        )}
+
+        {onViewFullEntry && (
+            <button
+                onClick={onViewFullEntry}
+                style={{
+                    background: 'none', border: 'none', padding: 0, marginTop: '4px',
+                    color: 'var(--color-purple)', fontSize: '13px', fontWeight: 'bold',
+                    cursor: 'pointer', textDecoration: 'underline'
+                }}
+            >
+                View full entry in Moves Database →
+            </button>
         )}
     </div>
     );

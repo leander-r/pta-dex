@@ -54,7 +54,7 @@ const TrainerFeaturesSection = () => {
     }, [allFeatures, filter]);
 
     const totalFeatures = allFeatures.length;
-    const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredFeatures, filter);
+    const { page, setPage, totalPages, pageItems, listRef, justReset } = usePagination(filteredFeatures, filter);
 
     return (
         <div>
@@ -115,7 +115,7 @@ const TrainerFeaturesSection = () => {
             {/* Results Count */}
             <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                 <span>Showing {filteredFeatures.length} of {totalFeatures} features</span>
-                <PageRangeLabel page={page} total={filteredFeatures.length} />
+                <PageRangeLabel page={page} total={filteredFeatures.length} justReset={justReset} />
             </div>
 
             {/* Features List */}

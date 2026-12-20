@@ -91,7 +91,10 @@ const Header = () => {
     };
     const [showCharacterMenu, setShowCharacterMenu] = useState(false);
     const [showDataMenu, setShowDataMenu] = useState(false);
-    const [showArchivedSection, setShowArchivedSection] = useState(false);
+    // Defaults open — un-archiving is a plausible "undo" action and archived
+    // rows already read as de-emphasized (dimmed, dashed separator), so there's
+    // no clutter cost to skipping the extra disclosure click before Restore.
+    const [showArchivedSection, setShowArchivedSection] = useState(true);
     const [hoveredItem, setHoveredItem] = useState(null);
     const [hoveredDataItem, setHoveredDataItem] = useState(null);
     const [isScrolled, setIsScrolled] = useState(false);
@@ -275,7 +278,10 @@ const Header = () => {
         >
             <select
                 value={activeTrainerId || ''}
-                onChange={(e) => handleTrainerChange(parseInt(e.target.value, 10))}
+                onChange={(e) => {
+                    if (e.target.value === '__new__') { addNewTrainer(); return; }
+                    handleTrainerChange(parseInt(e.target.value, 10));
+                }}
                 title={trainer ? `${trainer.name || 'Unnamed'} (Lv.${trainer.level})` : undefined}
                 aria-label="Select active trainer"
                 className="header-trainer-select"
@@ -307,6 +313,10 @@ const Header = () => {
                         {t.name || 'Unnamed'} (Lv.{t.level})
                     </option>
                 ))}
+                {/* Creating a trainer is the same frequency of action as switching
+                    between them — putting it right in the switcher removes a trip
+                    to the separate Character Menu for a closely-related action. */}
+                <option value="__new__">+ New Trainer...</option>
             </select>
         </div>
     );
@@ -418,6 +428,60 @@ const Header = () => {
                 )}
             </button>
 
+            {/* Compact Mode toggle — previously only reachable via Character Menu →
+                Preferences, 3 menu-levels deep, with no visible indicator of whether
+                it was currently on. A density toggle this useful deserves the same
+                one-tap discoverability as the theme toggle right next to it. */}
+            <button
+                type="button"
+                onClick={() => setCompactMode(m => !m)}
+                className="header-menu-button"
+                aria-pressed={compactMode}
+                style={{
+                    width: isMobile ? '44px' : (isScrolled ? '40px' : '42px'),
+                    height: isMobile ? '44px' : (isScrolled ? '40px' : '42px'),
+                    borderRadius: isMobile ? '8px' : '12px',
+                    border: compactMode ? '2px solid var(--poke-orange)' : 'none',
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.25s ease',
+                    boxShadow: 'var(--shadow-sm)',
+                    WebkitTapHighlightColor: 'transparent',
+                    touchAction: 'manipulation',
+                    userSelect: 'none',
+                    WebkitUserSelect: 'none',
+                    flexShrink: 0
+                }}
+                title={compactMode ? 'Switch to comfortable view' : 'Switch to compact view'}
+                aria-label={compactMode ? 'Switch to comfortable view' : 'Switch to compact view'}
+            >
+                <svg
+                    width={isMobile ? "18" : (isScrolled ? "18" : "20")}
+                    height={isMobile ? "18" : (isScrolled ? "18" : "20")}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="var(--poke-orange)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    style={{ transition: 'all 0.25s ease', pointerEvents: 'none', display: 'block' }}
+                >
+                    {compactMode ? (
+                        <>
+                            <line x1="3" y1="7" x2="21" y2="7"></line>
+                            <line x1="3" y1="12" x2="21" y2="12"></line>
+                            <line x1="3" y1="17" x2="21" y2="17"></line>
+                        </>
+                    ) : (
+                        <>
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </>
+                    )}
+                </svg>
+            </button>
+
             {/* Data Menu Button — Save/Load, Export, Import, Backup */}
             <div style={{ position: 'relative', flexShrink: 0, zIndex: 101 }} ref={dataMenuRef}>
                 <button
@@ -492,6 +556,11 @@ const Header = () => {
                             textShadow: '1px 1px 0 rgba(0,0,0,0.15)'
                         }}>
                             Data &amp; Export
+                            {/* The split with Character Menu isn't obvious from either label alone —
+                                this is "move data in/out"; Character Menu is "manage who's active". */}
+                            <div style={{ fontSize: '10px', fontWeight: 400, textTransform: 'none', letterSpacing: 'normal', opacity: 0.85, marginTop: '2px' }}>
+                                Save, load, import &amp; export your data
+                            </div>
                         </div>
 
                         <div style={{ padding: '8px 0' }}>
@@ -730,6 +799,9 @@ const Header = () => {
                             textShadow: '1px 1px 0 rgba(0,0,0,0.15)'
                         }}>
                             Character Menu
+                            <div style={{ fontSize: '10px', fontWeight: 400, textTransform: 'none', letterSpacing: 'normal', opacity: 0.85, marginTop: '2px' }}>
+                                Create, clone, archive &amp; delete trainers
+                            </div>
                         </div>
 
                         {/* Trainer Section */}

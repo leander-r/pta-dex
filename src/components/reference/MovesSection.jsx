@@ -57,7 +57,7 @@ const MovesSection = () => {
     }, [filter]);
 
     const totalMoves = Object.keys(GAME_DATA.moves || {}).length;
-    const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredMoves, filter);
+    const { page, setPage, totalPages, pageItems, listRef, justReset } = usePagination(filteredMoves, filter);
 
     return (
         <div>
@@ -179,7 +179,7 @@ const MovesSection = () => {
             {/* Results Count */}
             <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                 <span>Showing {filteredMoves.length} of {totalMoves} moves</span>
-                <PageRangeLabel page={page} total={filteredMoves.length} />
+                <PageRangeLabel page={page} total={filteredMoves.length} justReset={justReset} />
             </div>
 
             {/* Moves List */}

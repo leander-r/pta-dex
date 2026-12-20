@@ -3,7 +3,7 @@
 // ============================================================
 // Main Game Master tools tab with sub-section navigation.
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import CaptureCalculator from './CaptureCalculator.jsx';
 import EncounterGuide from './EncounterGuide.jsx';
 import RewardTables from './RewardTables.jsx';
@@ -13,6 +13,7 @@ import DeathSaves from './DeathSaves.jsx';
 import BiomeEncounters from './BiomeEncounters.jsx';
 import ContestRunner from './ContestRunner.jsx';
 import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
+import { safeLocalStorageGet, safeLocalStorageSet } from '../../utils/storageUtils.js';
 
 // Sections drawn directly from the PTA GM Guide (final).pdf
 const SECTIONS = [
@@ -37,10 +38,20 @@ const SECTION_COMPONENTS = {
     contest:   ContestRunner,
 };
 
+// GMs flip between sections constantly mid-session (roll a capture, check loyalty,
+// look up EXP) — always landing back on Capture Rates after navigating away to another
+// app tab meant re-finding the same section over and over. Remember the last one instead.
+const initialSection = () => {
+    const stored = safeLocalStorageGet('pta-gm-last-section', 'capture');
+    return SECTIONS.some(s => s.id === stored) ? stored : 'capture';
+};
+
 const GMTab = () => {
-    const [activeSection, setActiveSection] = useState('capture');
-    const visitedRef = useRef(new Set(['capture']));
+    const [activeSection, setActiveSection] = useState(initialSection);
+    const visitedRef = useRef(new Set([initialSection()]));
     const handleTabKeyDown = useTabListKeyboard();
+
+    useEffect(() => { safeLocalStorageSet('pta-gm-last-section', activeSection); }, [activeSection]);
 
     const handleSectionChange = (id) => {
         visitedRef.current.add(id);

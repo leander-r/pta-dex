@@ -68,7 +68,7 @@ const NaturesSection = () => {
         return entries;
     }, [filter]);
 
-    const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredNatures, filter);
+    const { page, setPage, totalPages, pageItems, listRef, justReset } = usePagination(filteredNatures, filter);
 
     const quickStats = ['atk', 'def', 'satk', 'sdef', 'spd'];
 
@@ -188,7 +188,7 @@ const NaturesSection = () => {
             {/* Results Count */}
             <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                 <span>Showing {filteredNatures.length} of {totalNatures} natures</span>
-                <PageRangeLabel page={page} total={filteredNatures.length} />
+                <PageRangeLabel page={page} total={filteredNatures.length} justReset={justReset} />
             </div>
 
             <div style={{ position: 'relative' }} ref={listRef}>

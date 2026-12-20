@@ -186,11 +186,14 @@ const PokemonTab = () => {
         prevListLengthRef.current = len;
     }, [currentList.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    // Reset to page 1 whenever the view, search, or type filter changes — otherwise a
-    // filter that narrows the list could leave the user stranded on a now-empty page.
+    // Reset to page 1 when switching between Party/Reserve views — filter changes
+    // no longer force this (that previously fired on every search keystroke,
+    // discarding the user's page position even when it was still valid for the
+    // narrowed results). The clamp effect below already prevents being stranded
+    // on a now-invalid page when a filter actually shrinks the list past it.
     useEffect(() => {
         setReservePage(0);
-    }, [pokemonView, filter.search, filter.type]);
+    }, [pokemonView]);
 
     const handleDragStart = useCallback((id) => {
         setDragId(id);
@@ -322,8 +325,7 @@ const PokemonTab = () => {
             try {
                 const pokemon = importSinglePokemon(e.target.result);
                 if (pokemon) {
-                    importPokemon(pokemon, pokemonView === 'party');
-                    toast.success(`${pokemon.name || pokemon.species} was added to your ${pokemonView}!`);
+                    confirmImportPokemon(pokemon);
                 }
             } catch (err) {
                 toast.error('Error reading file: ' + err.message);
@@ -340,8 +342,7 @@ const PokemonTab = () => {
             const text = await navigator.clipboard.readText();
             const pokemon = importSinglePokemon(text);
             if (pokemon) {
-                importPokemon(pokemon, pokemonView === 'party');
-                toast.success(`${pokemon.name || pokemon.species} was added to your ${pokemonView}!`);
+                confirmImportPokemon(pokemon);
             } else {
                 toast.error('Invalid Pokémon data in clipboard. Make sure you copied a valid PTA Pokémon export.');
             }
@@ -349,6 +350,29 @@ const PokemonTab = () => {
             toast.error('Could not read from clipboard. Please use the file import option instead.');
         }
         setShowImportOptions(false);
+    };
+
+    // A trade/gift import silently overwrites nothing of the importer's own, but it's
+    // still an unreviewed payload from outside the app — show what's about to be added
+    // and which list it's landing in before committing, instead of adding on parse alone.
+    const confirmImportPokemon = (pokemon) => {
+        const destination = pokemonView === 'party' ? 'Party' : 'Reserve';
+        showConfirm({
+            title: 'Import this Pokémon?',
+            message: [
+                `Name: ${pokemon.name || pokemon.species}`,
+                `Species: ${pokemon.species}`,
+                `Level: ${pokemon.level || 1}`,
+                `Type: ${(pokemon.types || []).join(' / ') || 'Unknown'}`,
+                '',
+                `This will be added to your ${destination}.`
+            ].join('\n'),
+            confirmLabel: 'Add Pokémon',
+            onConfirm: () => {
+                importPokemon(pokemon, pokemonView === 'party');
+                toast.success(`${pokemon.name || pokemon.species} was added to your ${pokemonView}!`);
+            }
+        });
     };
 
     // Filtered list (sorting is done via sortPokemonList action, not here)
@@ -430,23 +454,40 @@ const PokemonTab = () => {
                     </button>
                 </div>
 
-                {/* Import / Add split-button group */}
+                {/* Add Pokémon — the frequent action, always one tap. Lower-frequency
+                    ways to populate the roster (Import, Presets, Custom Species) live
+                    in the "⋯ More" overflow menu below instead of competing for space here. */}
+                <button
+                    onClick={handleAddPokemon}
+                    className="pokemon-action-btn import"
+                    style={{ padding: '10px 14px', borderRadius: '6px' }}
+                    title="Add a new Pokémon"
+                >
+                    + Add
+                </button>
+
+                {/* Hidden file input for Import From File, triggered from the More menu */}
+                <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json"
+                    onChange={handleFileImport}
+                    style={{ display: 'none' }}
+                />
+
+                {/* "More" overflow menu — Import, Presets, Custom Species */}
                 <div ref={importDropdownRef} style={{ position: 'relative', display: 'flex' }}>
                     <button
                         onClick={() => setShowImportOptions(!showImportOptions)}
-                        className="pokemon-action-btn import"
-                        title="Import a Pokemon from another trainer (trade/gift)"
-                        style={{ borderRadius: '6px 0 0 6px', borderRight: '1px solid rgba(255,255,255,0.3)' }}
+                        className="btn btn-secondary"
+                        style={{ padding: '10px 14px' }}
+                        aria-haspopup="true"
+                        aria-expanded={showImportOptions}
+                        title="Import, Presets, and Custom Species"
                     >
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="17 8 12 3 7 8"></polyline>
-                            <line x1="12" y1="3" x2="12" y2="15"></line>
-                        </svg>
-                        Import
+                        ⋯ More
                     </button>
 
-                    {/* Import Options Dropdown */}
                     {showImportOptions && (
                         <div className="pokemon-import-dropdown" style={{
                             position: 'absolute',
@@ -455,7 +496,7 @@ const PokemonTab = () => {
                             marginTop: '4px',
                             borderRadius: '8px',
                             boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
-                            minWidth: '200px',
+                            minWidth: '220px',
                             zIndex: 100,
                             overflow: 'hidden'
                         }}>
@@ -469,7 +510,7 @@ const PokemonTab = () => {
                                 Import Pokémon
                             </div>
                             <button
-                                onClick={() => fileInputRef.current?.click()}
+                                onClick={() => { fileInputRef.current?.click(); setShowImportOptions(false); }}
                                 className="pokemon-import-option"
                                 style={{
                                     width: '100%',
@@ -492,7 +533,7 @@ const PokemonTab = () => {
                                 From File (.json)
                             </button>
                             <button
-                                onClick={handleClipboardImport}
+                                onClick={() => { handleClipboardImport(); setShowImportOptions(false); }}
                                 className="pokemon-import-option"
                                 style={{
                                     width: '100%',
@@ -521,26 +562,45 @@ const PokemonTab = () => {
                             }}>
                                 Receive Pokemon from trades or gifts
                             </div>
+                            <div style={{ borderTop: '1px solid var(--border-light)' }}>
+                                {pokemonView === 'party' && (
+                                    <button
+                                        onClick={() => { setActivePanel(p => p === 'presets' ? null : 'presets'); setShowImportOptions(false); }}
+                                        className="pokemon-import-option"
+                                        style={{
+                                            width: '100%', padding: '12px 14px', border: 'none', background: 'transparent',
+                                            cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center',
+                                            gap: '10px', fontSize: '14px'
+                                        }}
+                                    >
+                                        ⭐ Party Presets
+                                        {partyPresets.length > 0 && (
+                                            <span style={{ marginLeft: 'auto', background: 'var(--bg-secondary)', color: 'var(--text-muted)', borderRadius: '8px', padding: '0 6px', fontSize: '11px', fontWeight: 'bold' }}>
+                                                {partyPresets.length}
+                                            </span>
+                                        )}
+                                    </button>
+                                )}
+                                <button
+                                    onClick={() => { setEditingCustomSpeciesId(null); setShowCustomSpeciesModal(true); setShowImportOptions(false); }}
+                                    className="pokemon-import-option"
+                                    style={{
+                                        width: '100%', padding: '12px 14px', border: 'none', background: 'transparent',
+                                        cursor: 'pointer', textAlign: 'left', display: 'flex', alignItems: 'center',
+                                        gap: '10px', fontSize: '14px'
+                                    }}
+                                    title="Create or edit homebrew species"
+                                >
+                                    ✨ Custom Species
+                                    {customSpecies.length > 0 && (
+                                        <span style={{ marginLeft: 'auto', background: 'var(--tint-purple-bg)', color: 'var(--color-purple-text)', borderRadius: '8px', padding: '0 6px', fontSize: '11px', fontWeight: 'bold', border: '1px solid var(--tint-purple-border)' }}>
+                                            {customSpecies.length}
+                                        </span>
+                                    )}
+                                </button>
+                            </div>
                         </div>
                     )}
-
-                    {/* Hidden file input */}
-                    <input
-                        ref={fileInputRef}
-                        type="file"
-                        accept=".json"
-                        onChange={handleFileImport}
-                        style={{ display: 'none' }}
-                    />
-                    {/* Add Pokémon — right half of the split button */}
-                    <button
-                        onClick={handleAddPokemon}
-                        className="pokemon-action-btn import"
-                        style={{ padding: '10px 14px', borderRadius: '0 6px 6px 0', borderLeft: '1px solid rgba(255,255,255,0.35)', marginLeft: '0' }}
-                        title="Add a new Pokémon"
-                    >
-                        + Add
-                    </button>
                 </div>
 
                 <button
@@ -592,12 +652,12 @@ const PokemonTab = () => {
                 }}>
                     <span aria-hidden="true">☑</span>
                     {compareSelected.length === 0 && 'Tap two Pokémon below to compare them.'}
-                    {compareSelected.length === 1 && '1 of 2 selected — tap one more Pokémon.'}
+                    {compareSelected.length === 1 && '1 of 2 selected — tap one more Pokémon (Party or Reserve both work).'}
                     {compareSelected.length === 2 && '2 selected — click "View Comparison →" above.'}
                 </div>
             )}
 
-            {/* Tools toolbar — Search / Coverage / Presets */}
+            {/* Tools toolbar — Search / Coverage (Presets and Custom Species moved into the "⋯ More" menu above) */}
             <div style={{ display: 'flex', gap: '6px', marginBottom: '12px', flexWrap: 'wrap' }}>
                 <button
                     onClick={() => setActivePanel(p => p === 'search' ? null : 'search')}
@@ -636,47 +696,6 @@ const PokemonTab = () => {
                     </button>
                 )}
 
-                {pokemonView === 'party' && (
-                    <button
-                        onClick={() => setActivePanel(p => p === 'presets' ? null : 'presets')}
-                        aria-pressed={activePanel === 'presets'}
-                        style={{
-                            padding: '6px 13px', borderRadius: '20px', cursor: 'pointer',
-                            border: `1.5px solid ${activePanel === 'presets' ? 'var(--color-purple)' : 'var(--border-medium)'}`,
-                            background: activePanel === 'presets' ? 'var(--color-purple)' : 'var(--input-bg)',
-                            color: activePanel === 'presets' ? 'white' : 'var(--text-primary)',
-                            fontSize: '12px', fontWeight: 'bold',
-                            display: 'flex', alignItems: 'center', gap: '5px'
-                        }}
-                    >
-                        ⭐ Presets
-                        {partyPresets.length > 0 && (
-                            <span style={{ background: activePanel === 'presets' ? 'var(--bg-primary)' : 'var(--bg-secondary)', color: activePanel === 'presets' ? 'white' : 'var(--text-muted)', borderRadius: '8px', padding: '0 5px', fontSize: '11px', fontWeight: 'bold', minWidth: '18px', textAlign: 'center' }}>
-                                {partyPresets.length}
-                            </span>
-                        )}
-                    </button>
-                )}
-
-                <button
-                    onClick={() => { setEditingCustomSpeciesId(null); setShowCustomSpeciesModal(true); }}
-                    title="Create or edit homebrew species (opens dialog)"
-                    style={{
-                        padding: '6px 13px', borderRadius: '20px', cursor: 'pointer',
-                        border: '1.5px dashed var(--color-purple)',
-                        background: 'var(--input-bg)',
-                        color: 'var(--color-purple-text)',
-                        fontSize: '12px', fontWeight: 'bold',
-                        display: 'flex', alignItems: 'center', gap: '5px'
-                    }}
-                >
-                    ✨ Custom Species
-                    {customSpecies.length > 0 && (
-                        <span style={{ background: 'var(--tint-purple-bg)', color: 'var(--color-purple-text)', borderRadius: '8px', padding: '0 5px', fontSize: '11px', fontWeight: 'bold', border: '1px solid var(--tint-purple-border)', minWidth: '18px', textAlign: 'center' }}>
-                            {customSpecies.length}
-                        </span>
-                    )}
-                </button>
             </div>
 
             {/* Search panel */}

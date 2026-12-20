@@ -58,7 +58,7 @@ const TrainerClassesSection = () => {
         ),
     [baseClasses, filteredNames]);
 
-    const { page, setPage, totalPages, pageItems: pagedFamilies, listRef } =
+    const { page, setPage, totalPages, pageItems: pagedFamilies, listRef, justReset } =
         usePagination(visibleFamilies, filter, FAMILIES_PER_PAGE);
 
     return (
@@ -114,7 +114,7 @@ const TrainerClassesSection = () => {
             {/* Results Count */}
             <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                 <span>Showing {filteredClasses.length} of {totalClasses} classes</span>
-                <PageRangeLabel page={page} pageSize={FAMILIES_PER_PAGE} total={visibleFamilies.length} />
+                <PageRangeLabel page={page} pageSize={FAMILIES_PER_PAGE} total={visibleFamilies.length} justReset={justReset} />
             </div>
 
             {/* Classes List — grouped by Base Class family */}

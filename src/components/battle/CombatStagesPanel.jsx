@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { COMBAT_STAGE_POSITIVE_MULTIPLIER, COMBAT_STAGE_NEGATIVE_MULTIPLIER } from '../../data/constants.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
 
@@ -25,8 +25,38 @@ const getModifiedStat = (baseStat, stages) => {
 };
 
 const CombatStagesPanel = ({ selectedPokemon, combatStages, getStatsWithMega, updateCombatStage, resetCombatStages, onHelp, statusConditions }) => {
-    const [show, setShow] = useState(false);
+    const [show, setShow] = useState(() => Object.values(combatStages || {}).some(Boolean));
     const [showEva, setShowEva] = useState(false);
+
+    // Auto-reveal the moment any stage is actually non-zero — during a fight
+    // where stages change multiple times per round, re-collapsing after every
+    // buff/debuff (or every Pokémon switch) would cost an extra expand-tap for
+    // the exact moments this panel matters most. Never auto-closes, so a
+    // manual collapse while genuinely at all-zero stages still sticks.
+    useEffect(() => {
+        if (Object.values(combatStages || {}).some(Boolean)) setShow(true);
+    }, [combatStages]);
+
+    // Lightweight single-level undo for the last ±1 stage button pressed — a
+    // misclick on the wrong stat/direction is otherwise only fixable by manually
+    // counting back up or down, which is exactly the fiddly live-play correction
+    // this is meant to remove.
+    const [lastChange, setLastChange] = useState(null); // { stat, before }
+    useEffect(() => {
+        if (!lastChange) return;
+        const timer = setTimeout(() => setLastChange(null), 5000);
+        return () => clearTimeout(timer);
+    }, [lastChange]);
+    const trackedUpdateStage = (stat, delta) => {
+        setLastChange({ stat, before: combatStages[stat] || 0 });
+        updateCombatStage(stat, delta);
+    };
+    const canUndoStage = lastChange && (combatStages[lastChange.stat] || 0) !== lastChange.before;
+    const handleUndoStage = () => {
+        if (!canUndoStage) return;
+        updateCombatStage(lastChange.stat, lastChange.before - (combatStages[lastChange.stat] || 0));
+        setLastChange(null);
+    };
 
     if (!selectedPokemon) return null;
 
@@ -58,6 +88,20 @@ const CombatStagesPanel = ({ selectedPokemon, combatStages, getStatsWithMega, up
                             aria-label="Help: Combat Stages"
                             title="About combat stages"
                         >?</button>
+                    )}
+                    {canUndoStage && (
+                        <button
+                            onClick={(e) => { e.stopPropagation(); handleUndoStage(); }}
+                            aria-label={`Undo last ${lastChange.stat.toUpperCase()} stage change`}
+                            title="Undo the last stage change"
+                            style={{
+                                padding: '2px 8px', borderRadius: '10px', border: '1px solid var(--color-purple)',
+                                background: 'var(--tint-purple-bg)', color: 'var(--color-purple)',
+                                fontSize: '11px', fontWeight: 'bold', cursor: 'pointer'
+                            }}
+                        >
+                            ↩ Undo
+                        </button>
                     )}
                     {!show && (() => {
                         const nonZero = STATS.filter(s => (combatStages[s.key] || 0) !== 0);
@@ -123,7 +167,7 @@ const CombatStagesPanel = ({ selectedPokemon, combatStages, getStatsWithMega, up
                                     )}
                                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px', marginTop: '4px' }}>
                                         <button
-                                            onClick={() => updateCombatStage(stat.key, -1)}
+                                            onClick={() => trackedUpdateStage(stat.key, -1)}
                                             disabled={stages <= -6}
                                             className="combat-stage-btn combat-stage-btn-minus"
                                             title={stages <= -6 ? 'Minimum stage reached (−6)' : undefined}
@@ -134,7 +178,7 @@ const CombatStagesPanel = ({ selectedPokemon, combatStages, getStatsWithMega, up
                                             {stages > 0 ? '+' : ''}{stages}
                                         </span>
                                         <button
-                                            onClick={() => updateCombatStage(stat.key, 1)}
+                                            onClick={() => trackedUpdateStage(stat.key, 1)}
                                             disabled={stages >= 6}
                                             className="combat-stage-btn combat-stage-btn-plus"
                                             title={stages >= 6 ? 'Maximum stage reached (+6)' : undefined}

@@ -30,7 +30,7 @@ const AbilitiesSection = () => {
     }, [filter]);
 
     const totalAbilities = Object.keys(GAME_DATA.abilities || {}).length;
-    const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredAbilities, filter);
+    const { page, setPage, totalPages, pageItems, listRef, justReset } = usePagination(filteredAbilities, filter);
 
     const quickTerms = ['weather', 'contact', 'stat', 'damage', 'STAB', 'immunity', 'heal', 'status'];
     const quickTermIcons = { weather: '🌦️', contact: '👊', stat: '📊', damage: '💥', STAB: '🔥', immunity: '🛡️', heal: '❤️', status: '⚠️' };
@@ -105,7 +105,7 @@ const AbilitiesSection = () => {
             {/* Results Count */}
             <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
                 <span>Showing {filteredAbilities.length} of {totalAbilities} abilities</span>
-                <PageRangeLabel page={page} total={filteredAbilities.length} />
+                <PageRangeLabel page={page} total={filteredAbilities.length} justReset={justReset} />
             </div>
 
             {/* Abilities List */}

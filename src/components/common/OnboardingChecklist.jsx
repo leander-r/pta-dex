@@ -7,6 +7,7 @@
 
 import { useModal, useData } from '../../contexts/index.js';
 import { useOnboarding } from '../../hooks/useOnboarding.js';
+import { scrollToSectionWithFlash } from '../../utils/scrollUtils.js';
 
 const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) => {
     const { openSaveLoadModal } = useModal();
@@ -104,7 +105,7 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
                                         if (step.tab) setActiveTab(step.tab);
                                         else openSaveLoadModal();
                                         if (step.sectionId) {
-                                            setTimeout(() => document.getElementById(step.sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+                                            setTimeout(() => scrollToSectionWithFlash(step.sectionId), 50);
                                         }
                                     }}
                                     className="onboarding-step-btn"

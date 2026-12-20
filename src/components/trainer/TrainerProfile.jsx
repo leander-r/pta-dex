@@ -6,6 +6,7 @@ import { useTrainerContext, useConfirmModal } from '../../contexts/index.js';
 import { CREATION_STAT_POINTS } from '../../data/constants.js';
 import { RIBBON_TYPES } from '../../data/ribbons.js';
 import { resizeImageFile } from '../../utils/imageUtils.js';
+import { scrollToSectionWithFlash } from '../../utils/scrollUtils.js';
 import toast from '../../utils/toast.js';
 
 // Distinguishable gradients for a multi-class trainer's class pills, built from
@@ -238,7 +239,7 @@ const TrainerProfile = () => {
                     {(trainer.classes || []).map((cls, i) => (
                         <span
                             key={i}
-                            onClick={() => document.getElementById('trainer-classes-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+                            onClick={() => scrollToSectionWithFlash('trainer-classes-section')}
                             title="Manage classes in the Classes section below"
                             style={{
                                 padding: '2px 8px',
@@ -271,7 +272,7 @@ const TrainerProfile = () => {
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                         <span
-                            onClick={() => document.getElementById('trainer-stats-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+                            onClick={() => scrollToSectionWithFlash('trainer-stats-section')}
                             title="Jump to the Stats section"
                             style={{
                                 display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer',
@@ -285,7 +286,7 @@ const TrainerProfile = () => {
                             <span>Spend all {CREATION_STAT_POINTS} Creation points ({CREATION_STAT_POINTS - creationPointsRemaining}/{CREATION_STAT_POINTS})</span>
                         </span>
                         <span
-                            onClick={() => document.getElementById('trainer-classes-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+                            onClick={() => scrollToSectionWithFlash('trainer-classes-section')}
                             title="Jump to the Classes section"
                             style={{
                                 display: 'inline-flex', alignItems: 'center', gap: '5px', cursor: 'pointer',
@@ -347,7 +348,7 @@ const TrainerProfile = () => {
                 <div
                     style={{ textAlign: 'center', padding: '10px 6px', background: 'var(--tint-purple-bg)', borderRadius: '8px', border: '1px solid var(--tint-purple-border)', borderTop: '3px solid var(--color-purple)', cursor: 'pointer' }}
                     title="Gym Badges earned — click to jump to list"
-                    onClick={() => document.getElementById('trainer-badges-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
+                    onClick={() => scrollToSectionWithFlash('trainer-badges-section')}
                 >
                     <div style={{ fontSize: '12px', color: 'var(--color-purple)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>🏅 Badges</div>
                     <div key={badges.length} className="value-pulse" style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--color-purple)', lineHeight: 1.2 }}>{badges.length}</div>

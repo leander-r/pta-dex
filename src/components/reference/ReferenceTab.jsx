@@ -3,8 +3,9 @@
 // ============================================================
 // Quick reference section with type chart, moves, abilities, etc.
 
-import { useState, useRef, useEffect } from 'react';
-import { useUI } from '../../contexts/index.js';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useUI, usePokedex, useFilter } from '../../contexts/index.js';
+import { GAME_DATA } from '../../data/configs.js';
 
 // Sub-components for each reference section
 import TypeChartSection from './TypeChartSection.jsx';
@@ -25,8 +26,51 @@ import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 const ReferenceTab = () => {
     const [activeSection, setActiveSection] = useState('pokedex');
     const visitedRef = useRef(new Set(['pokedex']));
-    const { pokedexJumpTarget } = useUI();
+    const { pokedexJumpTarget, referenceTab, setReferenceTab, setPokedexJumpTarget } = useUI();
+    const { pokedex, customSpecies } = usePokedex();
+    const { setMovesFilter, setAbilitiesFilter } = useFilter();
     const handleTabKeyDown = useTabListKeyboard();
+
+    // Always-visible cross-section search — a player hunting for a specific move,
+    // ability, or species shouldn't have to guess which of the 9 sub-tabs to open
+    // first just to start typing a name.
+    const [globalQuery, setGlobalQuery] = useState('');
+    const [showResults, setShowResults] = useState(false);
+    const searchBoxRef = useRef(null);
+
+    useEffect(() => {
+        if (!showResults) return;
+        const handleOutsideClick = (e) => {
+            if (searchBoxRef.current && !searchBoxRef.current.contains(e.target)) setShowResults(false);
+        };
+        document.addEventListener('mousedown', handleOutsideClick);
+        return () => document.removeEventListener('mousedown', handleOutsideClick);
+    }, [showResults]);
+
+    const globalMatches = useMemo(() => {
+        const q = globalQuery.trim().toLowerCase();
+        if (!q) return { species: [], moves: [], abilities: [] };
+        const allSpecies = [...pokedex, ...(customSpecies || [])];
+        const species = [...new Set(allSpecies.map(s => s.species))]
+            .filter(name => name.toLowerCase().includes(q)).sort().slice(0, 6);
+        const moves = Object.keys(GAME_DATA.moves || {})
+            .filter(name => name.toLowerCase().includes(q)).sort().slice(0, 6);
+        const abilities = Object.keys(GAME_DATA.abilities || {})
+            .filter(name => name.toLowerCase().includes(q)).sort().slice(0, 6);
+        return { species, moves, abilities };
+    }, [globalQuery, pokedex, customSpecies]);
+
+    const hasGlobalMatches = globalMatches.species.length > 0 || globalMatches.moves.length > 0 || globalMatches.abilities.length > 0;
+
+    const jumpTo = (section, name) => {
+        if (section === 'pokedex') setPokedexJumpTarget(name);
+        else if (section === 'moves') setMovesFilter(prev => ({ ...prev, search: name }));
+        else setAbilitiesFilter(prev => ({ ...prev, search: name }));
+        visitedRef.current.add(section);
+        setActiveSection(section);
+        setGlobalQuery('');
+        setShowResults(false);
+    };
 
     // A "View in Pokédex" link elsewhere in the app sets pokedexJumpTarget —
     // switch to the Pokédex sub-section so PokedexSection can pick it up.
@@ -36,6 +80,23 @@ const ReferenceTab = () => {
             setActiveSection('pokedex');
         }
     }, [pokedexJumpTarget]);
+
+    // A "View full entry" link from the DetailModal (move/ability) sets referenceTab —
+    // switch to that sub-section, then clear it so it doesn't fire again on a later
+    // unrelated re-render (the search itself is prefilled directly into FilterContext
+    // by the caller, since that state already lives outside this component).
+    useEffect(() => {
+        if (referenceTab) {
+            visitedRef.current.add(referenceTab);
+            setActiveSection(referenceTab);
+            setReferenceTab(null);
+        }
+    }, [referenceTab, setReferenceTab]);
+
+    const resultButtonStyle = {
+        display: 'block', width: '100%', padding: '8px 14px', border: 'none', background: 'transparent',
+        textAlign: 'left', cursor: 'pointer', fontSize: '14px', color: 'var(--text-primary)'
+    };
 
     const sections = [
         { id: 'pokedex', label: 'Pokédex' },
@@ -55,6 +116,71 @@ const ReferenceTab = () => {
             <p className="section-description">
                 Browse the Pokédex, type chart, moves, abilities, natures, trainer classes/features, and game rules.
             </p>
+
+            {/* Cross-section search — jumps straight to the matching Pokédex/Moves/Abilities
+                entry instead of requiring the right sub-tab to already be open. */}
+            <div ref={searchBoxRef} style={{ position: 'relative', marginBottom: '16px' }}>
+                <input
+                    type="text"
+                    value={globalQuery}
+                    onChange={(e) => { setGlobalQuery(e.target.value); setShowResults(true); }}
+                    onFocus={() => globalQuery && setShowResults(true)}
+                    placeholder="🔍 Search any species, move, or ability..."
+                    aria-label="Search all Reference sections"
+                    style={{
+                        width: '100%', padding: '10px 15px', borderRadius: '8px',
+                        border: '2px solid var(--border-medium)', fontSize: '14px',
+                        background: 'var(--input-bg)', color: 'var(--text-primary)', boxSizing: 'border-box'
+                    }}
+                />
+                {showResults && globalQuery.trim() && (
+                    <div style={{
+                        position: 'absolute', top: '100%', left: 0, right: 0, marginTop: '4px',
+                        background: 'var(--surface-bg)', border: '1px solid var(--border-light)',
+                        borderRadius: '8px', boxShadow: '0 4px 20px rgba(0,0,0,0.15)',
+                        zIndex: 50, maxHeight: '320px', overflowY: 'auto'
+                    }}>
+                        {!hasGlobalMatches ? (
+                            <div style={{ padding: '14px', fontSize: '13px', color: 'var(--text-muted)' }}>
+                                No species, moves, or abilities match "{globalQuery}".
+                            </div>
+                        ) : (
+                            <>
+                                {globalMatches.species.length > 0 && (
+                                    <div>
+                                        <div style={{ padding: '8px 14px 4px', fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Species</div>
+                                        {globalMatches.species.map(name => (
+                                            <button key={`sp-${name}`} onClick={() => jumpTo('pokedex', name)} style={resultButtonStyle}>
+                                                🐾 {name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                {globalMatches.moves.length > 0 && (
+                                    <div>
+                                        <div style={{ padding: '8px 14px 4px', fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Moves</div>
+                                        {globalMatches.moves.map(name => (
+                                            <button key={`mv-${name}`} onClick={() => jumpTo('moves', name)} style={resultButtonStyle}>
+                                                ⚔️ {name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                                {globalMatches.abilities.length > 0 && (
+                                    <div>
+                                        <div style={{ padding: '8px 14px 4px', fontSize: '11px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase' }}>Abilities</div>
+                                        {globalMatches.abilities.map(name => (
+                                            <button key={`ab-${name}`} onClick={() => jumpTo('abilities', name)} style={resultButtonStyle}>
+                                                ✨ {name}
+                                            </button>
+                                        ))}
+                                    </div>
+                                )}
+                            </>
+                        )}
+                    </div>
+                )}
+            </div>
 
             {/* Tab Navigation — wraps into as many rows as needed, never scrolls or overflows.
                 Flex-wrap (not CSS Grid) deliberately: a grid with equal-width columns forces every

@@ -171,7 +171,7 @@ test('search filters the inventory list', async ({ page }) => {
     await addItem(page, 'Poké Ball');
     await page.getByRole('button', { name: /Close/ }).click(); // close add-item panel
 
-    await page.getByRole('button', { name: /Filter/ }).click();
+    // Search is visible by default now (no extra toggle-click needed, unlike before)
     await page.getByPlaceholder('Search inventory...').fill('Potion');
 
     await expect(page.getByText('No items found')).toBeVisible();

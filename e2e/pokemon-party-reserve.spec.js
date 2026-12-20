@@ -41,12 +41,6 @@ const SEEDED_SAVE = JSON.stringify({
     }],
 });
 
-async function openTileMenu(page, tileName) {
-    const tile = page.locator('.pokemon-roster-tile', { hasText: tileName });
-    await tile.locator('[aria-label="More actions"]').click();
-    return tile;
-}
-
 test('moving a Pokémon from reserve into a non-full party does not falsely report "party is full"', async ({ page }) => {
     await page.route('**/pokedex.min.json',       r => r.fulfill({ json: MOCK_POKEDEX }));
     await page.route('**/pta-game-data.min.json', r => r.fulfill({ json: MOCK_GAME_DATA }));
@@ -67,15 +61,15 @@ test('moving a Pokémon from reserve into a non-full party does not falsely repo
     // Move a party Pokémon out to reserve, dropping the party to 5/6, without ever touching
     // Pika's cache entry.
     await page.locator('[role="tab"]', { hasText: /^Party/ }).click();
-    const mon1Tile = await openTileMenu(page, 'Mon1');
-    await mon1Tile.getByText('Move to Reserve').click();
+    const mon1Tile = page.locator('.pokemon-roster-tile', { hasText: 'Mon1' });
+    await mon1Tile.locator('[aria-label="Move to Reserve"]').click();
     await expect(page.locator('[role="tab"]', { hasText: /^Party/ })).toContainText('Party (5/6)');
 
     // Now move Pika (the untouched reserve Pokémon) into the party. With the bug, this
     // fires a "party is full" toast and does nothing; it should actually succeed.
     await page.locator('[role="tab"]', { hasText: 'Reserve' }).click();
-    const pikaTile = await openTileMenu(page, 'Pika');
-    await pikaTile.getByText('Move to Party').click();
+    const pikaTile = page.locator('.pokemon-roster-tile', { hasText: 'Pika' });
+    await pikaTile.locator('[aria-label="Move to Party"]').click();
 
     await expect(page.getByText(/party is full/i)).not.toBeVisible();
     await page.locator('[role="tab"]', { hasText: /^Party/ }).click();

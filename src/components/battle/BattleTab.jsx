@@ -860,6 +860,16 @@ const BattleTab = () => {
                                     {lastPokemonRoll && (
                                         <div style={{ marginTop: '10px' }}>
                                             <RollResultEntry key={lastPokemonRoll.timestamp} roll={lastPokemonRoll} />
+                                            {/* Same Pokémon+move spamming its one move turn after turn is a common
+                                                live-play pattern — selection already persists, so this just
+                                                saves re-confirming the same selection every turn. */}
+                                            <button
+                                                onClick={rollPokemonMove}
+                                                disabled={!selectedPokemon || !selectedMove}
+                                                style={{ width: '100%', marginTop: '6px', padding: '8px', background: 'var(--surface-bg)', border: '1px solid var(--border-medium)', borderRadius: '6px', color: 'var(--text-secondary)', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold' }}
+                                            >
+                                                🎲 Roll Again
+                                            </button>
                                         </div>
                                     )}
                                 </div>
