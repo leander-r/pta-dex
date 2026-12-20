@@ -210,7 +210,7 @@ const DeathSaves = () => {
                             onClick={rollPoke}
                             style={{
                                 padding: '9px 20px', whiteSpace: 'nowrap',
-                                background: 'linear-gradient(135deg, var(--danger-btn-start), var(--danger-btn-end))',
+                                background: 'linear-gradient(135deg, var(--poke-orange), var(--poke-orange-dark))',
                                 border: 'none', borderRadius: 8, color: 'white',
                                 fontSize: 14, fontWeight: 700, cursor: 'pointer',
                                 boxShadow: '0 2px 6px rgba(0,0,0,0.18)'

@@ -6214,6 +6214,15 @@
             padding: 14px 18px !important;
         }
 
+        /* ConfirmModal deliberately uses a small 8px bottom gap at rest so the message
+           sits close to the Confirm/Cancel row below it — the generic rule above would
+           replace that with a looser 14px, the opposite of what Compact Mode should do.
+           Two classes on the element (.modal-body.confirm-modal-body) outrank the single-
+           class rule above regardless of source order. */
+        [data-compact="true"] .modal-body.confirm-modal-body {
+            padding: 10px 18px 6px 18px !important;
+        }
+
         /* ============================================================
            POKEMON CARD — NEW POKEMON HIGHLIGHT ANIMATION
            ============================================================ */

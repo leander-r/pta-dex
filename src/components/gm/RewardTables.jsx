@@ -137,7 +137,7 @@ const ExpCalculator = () => {
                                         onClick={() => setIsTrainer(t)}
                                         style={{
                                             flex: 1, padding: '8px 6px', borderRadius: 6,
-                                            border: `1px solid ${isTrainer === t ? 'var(--color-purple)' : 'var(--border-light)'}`,
+                                            border: isTrainer === t ? '2px solid var(--color-purple)' : '1px solid var(--border-light)',
                                             background: isTrainer === t ? 'var(--gradient-purple)' : 'var(--surface-bg)',
                                             color: isTrainer === t ? 'white' : 'var(--text-muted)',
                                             cursor: 'pointer', fontSize: 13, fontWeight: isTrainer === t ? 700 : 400

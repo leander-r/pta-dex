@@ -11,7 +11,7 @@
 
 import { useState, useRef } from 'react';
 
-export const PAGE_SIZE = 50;
+export const PAGE_SIZE = 30;
 
 /** Pagination state + slicing for a filtered list. Resets to page 0 whenever
     `resetKey` changes (pass a value — or JSON-able object — derived from the active

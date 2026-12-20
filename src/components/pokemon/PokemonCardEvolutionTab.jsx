@@ -177,7 +177,6 @@ const PokemonCardEvolutionTab = ({ pokemon, evolvePokemon, devolvePokemon, onJum
                                                             title: `Evolve into ${evo.species}?`,
                                                             message: `Evolve ${pokemon.name || pokemon.species} into ${evo.regionalForm ? `${evo.regionalForm} ` : ''}${evo.species}? Stat allocation will be reset — you'll reallocate all points against ${evo.species}'s base relation.`,
                                                             confirmLabel: 'Evolve',
-                                                            danger: true,
                                                             onConfirm: () => evolvePokemon(evo.species, evo.regionalForm, evo.needsItem)
                                                         })}
                                                         style={{ padding: '6px 16px', background: 'linear-gradient(135deg, var(--stat-hp), #388e3c)', color: 'white', border: 'none', borderRadius: '6px', cursor: 'pointer', fontSize: '13px', fontWeight: 'bold', whiteSpace: 'nowrap', flexShrink: 0 }}

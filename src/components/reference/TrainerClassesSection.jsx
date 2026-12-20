@@ -11,7 +11,7 @@ import { usePagination, PageRangeLabel, Pager } from './referenceShared.jsx';
 // pagination here paginates by FAMILY (not individual class) to avoid splitting a
 // family's base + advanced classes across two pages. A smaller page size than the
 // other Reference sections' 50/page suits the family-group unit.
-const FAMILIES_PER_PAGE = 6;
+const FAMILIES_PER_PAGE = 4;
 
 const STAT_LABELS = { hp: 'HP', atk: 'ATK', def: 'DEF', satk: 'SATK', sdef: 'SDEF', spd: 'SPD' };
 

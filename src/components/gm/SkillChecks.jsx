@@ -297,13 +297,9 @@ const SKILLS = {
 };
 
 const ROLL_HOW = (
-    <div style={{
-        padding: '12px 14px', borderRadius: 8,
-        background: 'var(--surface-bg)', border: '1px solid var(--border-light)',
-        fontSize: 13, marginBottom: 14
-    }}>
-        <div style={{ fontWeight: 700, marginBottom: 6, color: 'var(--text-primary)' }}>How Skill Checks Work</div>
-        <div style={{ color: 'var(--text-secondary)', lineHeight: 1.7 }}>
+    <div className="card-orange" style={{ fontSize: 13, marginBottom: 14 }}>
+        <div className="card-header font-bold">ℹ️ How Skill Checks Work</div>
+        <div style={{ paddingTop: 14, color: 'var(--text-secondary)', lineHeight: 1.7 }}>
             <div>• <strong>No skill:</strong> Roll 1d20 plain.</div>
             <div>• <strong>Skill once:</strong> Roll 1d20 + 2 + Stat Modifier.</div>
             <div>• <strong>Skill twice:</strong> Roll 1d20 + 4 + (2 × Stat Modifier).</div>
@@ -417,8 +413,8 @@ const SkillChecks = () => {
                         onClick={() => setActiveGroup(key)}
                         style={{
                             padding: '4px 12px', borderRadius: 20, fontSize: 12, fontWeight: 700,
-                            border: activeGroup === key ? `1px solid ${g.color}` : '1px solid transparent',
-                            background: activeGroup === key ? g.color : 'transparent',
+                            border: activeGroup === key ? `2px solid ${g.color}` : '1px solid var(--border-light)',
+                            background: activeGroup === key ? g.color : 'var(--surface-bg)',
                             color: activeGroup === key ? 'white' : g.color,
                             cursor: 'pointer', transition: 'all 0.15s',
                         }}

@@ -162,7 +162,7 @@ const OnboardingChecklist = ({ setActiveTab, layout = 'sidebar', className }) =>
                 }}>
                     <div style={{
                         padding: '7px 10px',
-                        background: 'var(--color-success-text)',
+                        background: 'linear-gradient(135deg, var(--success-header-start), var(--success-header-end))',
                         color: 'white',
                         fontWeight: 700,
                         fontSize: '13px',
