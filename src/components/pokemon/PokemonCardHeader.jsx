@@ -80,7 +80,11 @@ const PokemonCardHeader = ({
                 className="pokemon-expanded-header-bg"
                 style={{
                     position: 'relative',
-                    background: `radial-gradient(circle at var(--header-glow-pos, 65px 50%), color-mix(in srgb, ${primaryColor} 55%, white) 0%, transparent 65%), ${primaryColor}`,
+                    // Scrim darkens specifically where the text sits (right side), so
+                    // legibility holds up on light types like Electric/Ice regardless of
+                    // the base color's own luminance — the glow/color stay vivid near the
+                    // sprite, which doesn't need to carry any text.
+                    background: `linear-gradient(to right, transparent 0, transparent 40px, rgba(0,0,0,0.38) 130px, rgba(0,0,0,0.38) 100%), radial-gradient(circle at var(--header-glow-pos, 65px 50%), color-mix(in srgb, ${primaryColor} 55%, white) 0%, transparent 65%), ${primaryColor}`,
                     boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.1)',
                     padding: '15px',
                     paddingBottom: secondaryType ? '19px' : '15px',
@@ -139,7 +143,11 @@ const PokemonCardHeader = ({
                         <div style={{ flex: 1, minWidth: 0 }}>
                             {/* No nickname set: show the species itself as the real field
                                 value (full contrast) rather than as placeholder text, which
-                                read as greyed-out/disabled against lighter type colors. */}
+                                read as greyed-out/disabled against lighter type colors.
+                                Styled to blend in as plain text at rest (no visible box/
+                                border) — the scrim behind it carries legibility instead,
+                                so it doesn't need its own translucent panel to read as an
+                                input; the native focus ring still appears on click/tab. */}
                             <input
                                 type="text"
                                 value={pokemon.name || pokemon.species || ''}
@@ -148,11 +156,9 @@ const PokemonCardHeader = ({
                                 className="pokemon-expanded-nickname"
                                 aria-label="Pokémon nickname"
                                 style={{
-                                    background: 'rgba(255,255,255,0.2)',
+                                    background: 'none',
                                     border: 'none',
-                                    borderBottom: '1px solid rgba(255,255,255,0.45)',
-                                    borderRadius: '6px 6px 0 0',
-                                    padding: '8px 12px',
+                                    padding: '2px 12px',
                                     color: headerTextColor,
                                     fontSize: '16px',
                                     fontWeight: 'bold',
