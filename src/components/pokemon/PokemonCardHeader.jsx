@@ -11,7 +11,7 @@ import { useState, useMemo, useEffect, useRef } from 'react';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { calculatePokemonHP } from '../../utils/dataUtils.js';
 import { exportSinglePokemon, copyPokemonToClipboard } from '../../utils/exportUtils.js';
-import { getPokemonSprite, SHINY_SPRITE_FILTER, shinySparkleStyle } from '../../utils/pokemonSprite.js';
+import { getPokemonSprite, SHINY_SPRITE_FILTER, SHINY_RING_BOX_SHADOW, shinySparkleStyle } from '../../utils/pokemonSprite.js';
 import { STATUS_CONDITIONS } from '../../data/statusConditions.js';
 import { MAX_TOTAL_MOVES } from '../../data/constants.js';
 import { useGameData, useConfirmModal, useDetailModal, usePokemonContext, useUI } from '../../contexts/index.js';
@@ -97,21 +97,36 @@ const PokemonCardHeader = ({
                             const headerSprite = getPokemonSprite(pokemon);
                             return headerSprite ? (
                                 <div style={{ position: 'relative', flexShrink: 0 }}>
-                                    <img
-                                        src={headerSprite}
-                                        alt=""
-                                        aria-hidden="true"
-                                        loading="lazy"
-                                        className="pokemon-expanded-sprite"
+                                    <div
+                                        className={`pokemon-expanded-sprite-backplate${pokemon.shiny ? ' shiny-shimmer' : ''}`}
                                         style={{
-                                            imageRendering: 'pixelated',
-                                            objectFit: 'contain',
-                                            flexShrink: 0,
-                                            opacity: 1,
-                                            ...(pokemon.shiny ? { filter: SHINY_SPRITE_FILTER } : null),
+                                            borderRadius: '50%',
+                                            background: `radial-gradient(circle at 38% 32%, rgba(255,255,255,0.45) 0%, ${primaryColor}cc 45%, ${secondaryColor}ff 100%)`,
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            overflow: 'hidden',
+                                            boxShadow: pokemon.shiny
+                                                ? `${SHINY_RING_BOX_SHADOW}, inset 0 1px 3px rgba(255,255,255,0.3)`
+                                                : `0 2px 10px ${primaryColor}88, inset 0 1px 3px rgba(255,255,255,0.3)`,
                                         }}
-                                        onError={e => { e.target.style.visibility = 'hidden'; }}
-                                    />
+                                    >
+                                        <img
+                                            src={headerSprite}
+                                            alt=""
+                                            aria-hidden="true"
+                                            loading="lazy"
+                                            className="pokemon-expanded-sprite"
+                                            style={{
+                                                imageRendering: 'pixelated',
+                                                objectFit: 'contain',
+                                                flexShrink: 0,
+                                                opacity: 1,
+                                                ...(pokemon.shiny ? { filter: SHINY_SPRITE_FILTER } : null),
+                                            }}
+                                            onError={e => { e.target.style.visibility = 'hidden'; }}
+                                        />
+                                    </div>
                                     {pokemon.shiny && (
                                         <span aria-hidden="true" style={shinySparkleStyle('0', '16px')}>✨</span>
                                     )}

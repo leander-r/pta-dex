@@ -240,6 +240,21 @@ const PokemonCardStatsTab = ({ pokemon, updatePokemon, setEditing }) => {
                         <div aria-label={`${stat.toUpperCase()} total`} style={{ borderTop: '1px solid var(--border-light)', marginTop: '4px', paddingTop: '4px', fontSize: '20px', fontWeight: 'bold' }} title="Total stat (base ± added). Used for damage calculations and skill checks.">
                             {actualStats[stat]}
                         </div>
+                        {/* Relative-size bar so a build's shape (glass cannon vs. tank)
+                            is readable at a glance, not just as six separate numbers */}
+                        <div
+                            aria-hidden="true"
+                            title={`${actualStats[stat]} / 20`}
+                            style={{ height: '4px', background: 'var(--border-light)', borderRadius: '2px', overflow: 'hidden', marginTop: '2px' }}
+                        >
+                            <div style={{
+                                width: `${Math.min(100, Math.round((actualStats[stat] / 20) * 100))}%`,
+                                height: '100%',
+                                background: statColor,
+                                borderRadius: '2px',
+                                transition: 'width 0.3s ease'
+                            }} />
+                        </div>
                         {(addViolates || removeViolates) && (
                             <div style={{ fontSize: '11px', color: 'var(--color-danger-text)', lineHeight: 1.3, textAlign: 'center', opacity: 0.85 }}>
                                 ⚠ Base Relation

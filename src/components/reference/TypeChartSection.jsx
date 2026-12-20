@@ -5,7 +5,26 @@
 
 import { useState, useMemo } from 'react';
 import { TYPE_CHART, POKEMON_TYPES, getCombinedTypeEffectiveness } from '../../data/typeChart.js';
-import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
+import { getTypeColor, getContrastTextColor, getTypeIcon } from '../../utils/typeUtils.js';
+
+// Attacker→defender multiplier for single types (dual-type stacking only ever
+// multiplies these same four values, so the heatmap — one type at a time — never
+// needs the 4x/0.25x tiers that getCombinedTypeEffectiveness produces for pairs).
+const getSingleTypeMultiplier = (attackType, defendType) => {
+    const def = TYPE_CHART[defendType];
+    if (!def) return 1;
+    if (def.immune.includes(attackType)) return 0;
+    if (def.weak.includes(attackType)) return 2;
+    if (def.resist.includes(attackType)) return 0.5;
+    return 1;
+};
+
+const HEATMAP_CELL_STYLE = {
+    0:   { background: '#263238', color: 'white',              label: '0' },
+    0.5: { background: 'rgba(76,175,80,0.55)', color: 'white', label: '½' },
+    1:   { background: 'var(--bg-light)', color: 'var(--text-muted)', label: '' },
+    2:   { background: 'rgba(229,57,53,0.75)', color: 'white', label: '2' },
+};
 
 // Type badge pill used throughout the component
 const TypeBadge = ({ type, size = 'md', onClick, style = {} }) => {
@@ -36,7 +55,7 @@ const TypeBadge = ({ type, size = 'md', onClick, style = {} }) => {
                 ...style
             }}
         >
-            {type}
+            {getTypeIcon(type)} {type}
         </span>
     );
 };
@@ -85,6 +104,7 @@ const TypeChartSection = () => {
     const [selectedTypes, setSelectedTypes] = useState([]);
     const [showNeutral, setShowNeutral] = useState(false);
     const [showFullTable, setShowFullTable] = useState(false);
+    const [showHeatmap, setShowHeatmap] = useState(false);
 
     // Toggle a type in selection (max 2)
     const toggleType = (type) => {
@@ -146,7 +166,7 @@ const TypeChartSection = () => {
                                     opacity: selectedTypes.length > 0 && !isSelected ? 0.65 : 1
                                 }}
                             >
-                                {type}
+                                {getTypeIcon(type)} {type}
                             </button>
                         );
                     })}
@@ -467,6 +487,88 @@ const TypeChartSection = () => {
                                     </tr>
                                 );
                             })}
+                        </tbody>
+                    </table>
+                </div>
+            )}
+
+            {/* Heatmap Toggle */}
+            <button
+                onClick={() => setShowHeatmap(!showHeatmap)}
+                style={{
+                    width: '100%',
+                    padding: '10px',
+                    borderRadius: '8px',
+                    border: '1px solid var(--border-medium)',
+                    background: showHeatmap ? 'var(--bg-light)' : 'var(--bg-secondary)',
+                    cursor: 'pointer',
+                    fontSize: '13px',
+                    fontWeight: 'bold',
+                    color: 'var(--text-secondary)',
+                    marginTop: '8px',
+                    marginBottom: showHeatmap ? '12px' : 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: '8px'
+                }}
+            >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ flexShrink: 0, transition: 'transform 0.2s', transform: showHeatmap ? 'rotate(-90deg)' : 'rotate(90deg)' }}>
+                    <polyline points="9 18 15 12 9 6" />
+                </svg>
+                {showHeatmap ? 'Hide Heatmap' : 'Show Type Chart Heatmap'}
+            </button>
+
+            {/* Heatmap View — attacking types (columns) × defending types (rows),
+                one glance at the whole matrix instead of three separate badge lists
+                per row in the Full Table above. */}
+            {showHeatmap && (
+                <div style={{ overflowX: 'auto' }}>
+                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', marginBottom: '8px', textAlign: 'center' }}>
+                        Columns = attacking type · Rows = defending type · hover a cell for details
+                    </div>
+                    <table style={{ borderCollapse: 'collapse', fontSize: '11px', margin: '0 auto' }}>
+                        <thead>
+                            <tr>
+                                <th style={{ padding: '2px', position: 'sticky', left: 0, background: 'var(--bg-primary)' }}></th>
+                                {POKEMON_TYPES.map(atk => (
+                                    <th key={atk} title={atk} style={{ padding: '2px', width: '24px', height: '24px', textAlign: 'center' }}>
+                                        {getTypeIcon(atk)}
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {POKEMON_TYPES.map(def => (
+                                <tr key={def}>
+                                    <th
+                                        title={def}
+                                        style={{
+                                            padding: '2px 6px', textAlign: 'right', whiteSpace: 'nowrap',
+                                            position: 'sticky', left: 0, background: 'var(--bg-primary)'
+                                        }}
+                                    >
+                                        {getTypeIcon(def)} {def}
+                                    </th>
+                                    {POKEMON_TYPES.map(atk => {
+                                        const mult = getSingleTypeMultiplier(atk, def);
+                                        const cell = HEATMAP_CELL_STYLE[mult];
+                                        return (
+                                            <td
+                                                key={atk}
+                                                title={`${atk} → ${def}: ${mult}×`}
+                                                style={{
+                                                    width: '24px', height: '24px', textAlign: 'center',
+                                                    background: cell.background, color: cell.color,
+                                                    fontWeight: 700, border: '1px solid var(--border-light)'
+                                                }}
+                                            >
+                                                {cell.label}
+                                            </td>
+                                        );
+                                    })}
+                                </tr>
+                            ))}
                         </tbody>
                     </table>
                 </div>

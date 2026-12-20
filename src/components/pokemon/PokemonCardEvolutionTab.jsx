@@ -6,7 +6,40 @@
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { applyNature } from '../../utils/dataUtils.js';
 import { getPokemonSprite } from '../../utils/pokemonSprite.js';
+import { EVOLUTION_CHAINS } from '../../data/evolutionChains.js';
 import { useGameData, usePokedex, useConfirmModal, usePokemonContext } from '../../contexts/index.js';
+
+// Walks the full evolution line for a species — backward via evolvesFrom to the
+// base stage, forward via evolvesTo until a branch (Eevee, Wurmple, Tyrogue...) or
+// a dead end. Branches are left as a fan of options rather than arbitrarily picking
+// one, since there's no "correct" single path past that point.
+const buildFullEvolutionChain = (species, regionalForm) => {
+    const matchesForm = (evo, form) => !form || evo.regionalForm === form;
+
+    const backward = [];
+    let cur = { species, regionalForm };
+    for (let i = 0; i < 10; i++) {
+        const devo = EVOLUTION_CHAINS[cur.species]?.evolvesFrom;
+        if (!devo) break;
+        const parentForm = devo.regionalForm || cur.regionalForm || null;
+        cur = { species: devo.species, regionalForm: parentForm };
+        backward.unshift(cur);
+    }
+
+    const forward = [];
+    let branchOptions = [];
+    cur = { species, regionalForm };
+    for (let i = 0; i < 10; i++) {
+        let options = EVOLUTION_CHAINS[cur.species]?.evolvesTo || [];
+        if (cur.regionalForm) options = options.filter(evo => matchesForm(evo, cur.regionalForm));
+        if (options.length === 0) break;
+        if (options.length > 1) { branchOptions = options; break; }
+        cur = { species: options[0].species, regionalForm: options[0].regionalForm || null };
+        forward.push(cur);
+    }
+
+    return { backward, forward, branchOptions };
+};
 
 const PokemonCardEvolutionTab = ({ pokemon, evolvePokemon, devolvePokemon, onJumpToInfo }) => {
     const { GAME_DATA } = useGameData();
@@ -125,8 +158,60 @@ const PokemonCardEvolutionTab = ({ pokemon, evolvePokemon, devolvePokemon, onJum
                     );
                 };
 
+                const { backward, forward, branchOptions } = pokemon.species
+                    ? buildFullEvolutionChain(pokemon.species, pokemon.regionalForm)
+                    : { backward: [], forward: [], branchOptions: [] };
+                const hasFullChain = backward.length > 0 || forward.length > 0 || branchOptions.length > 0;
+
+                // Small sprite + name chip for the timeline — a lighter-weight stand-in
+                // for the full stat-comparison card above, since a 3-6 stage chain needs
+                // to read at a glance, not as a wall of stat grids.
+                const timelineChip = (stage, { isCurrent = false } = {}) => (
+                    <div
+                        key={`${stage.species}-${stage.regionalForm || ''}`}
+                        style={{
+                            display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '2px',
+                            padding: '6px 8px', borderRadius: '8px', flexShrink: 0, minWidth: '64px',
+                            background: isCurrent ? 'var(--tint-purple-bg)' : 'var(--surface-bg)',
+                            border: isCurrent ? '2px solid var(--color-purple)' : '1px solid var(--border-light)',
+                        }}
+                    >
+                        <img
+                            src={getPokemonSprite(stage)}
+                            alt={stage.species}
+                            style={{ width: '36px', height: '36px', imageRendering: 'pixelated', objectFit: 'contain' }}
+                            onError={e => { e.target.style.visibility = 'hidden'; }}
+                        />
+                        <span style={{ fontSize: '10px', fontWeight: isCurrent ? 700 : 500, textAlign: 'center', lineHeight: 1.2, color: isCurrent ? 'var(--color-purple)' : 'var(--text-secondary)' }}>
+                            {stage.regionalForm ? `${stage.regionalForm} ` : ''}{stage.species}
+                        </span>
+                    </div>
+                );
+                const timelineArrow = (key) => (
+                    <span key={key} aria-hidden="true" style={{ fontSize: '14px', color: 'var(--text-muted)', flexShrink: 0 }}>→</span>
+                );
+
                 return (
                     <>
+                        {hasFullChain && (
+                            <div style={{ marginBottom: '16px' }}>
+                                <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px' }}>Evolution Line</div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', overflowX: 'auto', paddingBottom: '4px' }}>
+                                    {backward.flatMap((stage, i) => [timelineChip(stage), timelineArrow(`b-${i}`)])}
+                                    {timelineChip({ species: pokemon.species, regionalForm: pokemon.regionalForm }, { isCurrent: true })}
+                                    {forward.flatMap((stage, i) => [timelineArrow(`f-${i}`), timelineChip(stage)])}
+                                    {branchOptions.length > 0 && (
+                                        <>
+                                            {timelineArrow('branch')}
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flexShrink: 0 }}>
+                                                {branchOptions.map(evo => timelineChip({ species: evo.species, regionalForm: evo.regionalForm || null }))}
+                                            </div>
+                                        </>
+                                    )}
+                                </div>
+                            </div>
+                        )}
+
                         {canEvolve && canEvolve.length > 0 && (
                             <div style={{ marginBottom: '16px' }}>
                                 <div style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.6px', marginBottom: '10px', paddingTop: '10px', borderTop: '1px solid var(--border-light)' }}>Evolution Options</div>
@@ -148,7 +233,10 @@ const PokemonCardEvolutionTab = ({ pokemon, evolvePokemon, devolvePokemon, onJum
                                                     label: 'Current', types: pokemon.types, baseStats: pokemon.baseStats, variant: 'current'
                                                 })}
                                                 <div style={{ flexShrink: 0, width: 28, textAlign: 'center', alignSelf: 'center' }}>
-                                    <span style={{ fontSize: '20px', fontWeight: 'bold', color: evo.canEvolveNow ? 'var(--stat-hp)' : 'var(--border-medium)', lineHeight: 1 }}>→</span>
+                                    <span
+                                        className={evo.canEvolveNow ? 'evolve-arrow-ready' : ''}
+                                        style={{ fontSize: '20px', fontWeight: 'bold', color: evo.canEvolveNow ? undefined : 'var(--border-medium)', lineHeight: 1 }}
+                                    >→</span>
                                 </div>
                                                 {renderSpeciesCard({
                                                     species: evo.species, regionalForm: evo.regionalForm,

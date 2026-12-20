@@ -10,9 +10,9 @@ import useTabListKeyboard from '../../hooks/useTabListKeyboard.js';
 import toast from '../../utils/toast.js';
 
 const QUEST_STATUSES = [
-    { key: 'active',     label: 'Active',     color: 'var(--color-success-text, #4caf50)' },
-    { key: 'completed',  label: 'Completed',  color: 'var(--color-purple, #667eea)' },
-    { key: 'abandoned',  label: 'Abandoned',  color: 'var(--text-secondary)' },
+    { key: 'active',     label: 'Active',     color: 'var(--color-success-text, #4caf50)', icon: '▶' },
+    { key: 'completed',  label: 'Completed',  color: 'var(--color-purple, #667eea)',       icon: '✓' },
+    { key: 'abandoned',  label: 'Abandoned',  color: 'var(--text-secondary)',              icon: '⊘' },
 ];
 
 /**
@@ -112,6 +112,7 @@ const NotesTab = () => {
     const activeText = isCampaign ? (trainer.notes || '') : (trainer.sessionNotes || '');
     const wordCount = activeText.trim().split(/\s+/).filter(Boolean).length;
     const activeCount = quests.filter(q => q.status === QUEST_STATUSES[0].key).length;
+    const questStatusCounts = QUEST_STATUSES.map(s => ({ ...s, count: quests.filter(q => q.status === s.key).length }));
 
     return (
         <div>
@@ -199,7 +200,11 @@ Examples:
                             fontSize: '14px', lineHeight: '1.7',
                             border: `2px solid ${isFocused ? 'var(--poke-orange, #667eea)' : 'var(--border-light, #e8e3f3)'}`,
                             borderRadius: '10px', resize: 'vertical', fontFamily: 'inherit',
-                            background: isFocused ? 'var(--input-bg, #fff)' : 'var(--hover-bg, #fafafa)',
+                            backgroundColor: isFocused ? 'var(--input-bg, #fff)' : 'var(--hover-bg, #fafafa)',
+                            // Faint ruled-paper lines — a trainer's-journal touch rather than
+                            // a plain flat input, fitting the PTA theme of this tab.
+                            backgroundImage: 'repeating-linear-gradient(to bottom, transparent 0, transparent 23px, var(--border-light, #e8e3f3) 23px, var(--border-light, #e8e3f3) 24px)',
+                            backgroundPosition: '0 14px',
                             color: 'var(--text-primary, #333)',
                             transition: 'border-color 0.2s ease, background-color 0.2s ease', outline: 'none'
                         }}
@@ -233,6 +238,24 @@ Examples:
                             {activeCount} active · {quests.filter(q => q.status === QUEST_STATUSES[1].key).length} done
                         </span>
                     </h3>
+
+                    {/* Quest progress bar — a 3-segment visual read on "how's this
+                        campaign going" without parsing the counts above */}
+                    {quests.length > 0 && (
+                        <div
+                            role="img"
+                            aria-label={questStatusCounts.map(s => `${s.count} ${s.label.toLowerCase()}`).join(', ')}
+                            style={{ display: 'flex', height: '6px', borderRadius: '3px', overflow: 'hidden', marginBottom: '16px', background: 'var(--border-light)' }}
+                        >
+                            {questStatusCounts.filter(s => s.count > 0).map(s => (
+                                <div
+                                    key={s.key}
+                                    title={`${s.count} ${s.label}`}
+                                    style={{ flex: s.count, background: s.color, transition: 'flex 0.25s ease' }}
+                                />
+                            ))}
+                        </div>
+                    )}
 
                     {/* Add quest */}
                     <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
@@ -273,13 +296,13 @@ Examples:
                         </div>
                     ) : (
                         <div style={{ display: 'grid', gap: '8px' }}>
-                            {QUEST_STATUSES.map(({ key, label, color }) => {
+                            {QUEST_STATUSES.map(({ key, label, color, icon }) => {
                                 const group = quests.filter(q => q.status === key);
                                 if (!group.length) return null;
                                 return (
                                     <div key={key}>
                                         <div style={{ fontSize: '11px', fontWeight: 'bold', color, textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '6px' }}>
-                                            {label} ({group.length})
+                                            {icon} {label} ({group.length})
                                         </div>
                                         {group.map(quest => (
                                             <div key={quest.id} style={{
@@ -324,7 +347,7 @@ Examples:
                                                             whiteSpace: 'nowrap', flexShrink: 0
                                                         }}
                                                     >
-                                                        {label}
+                                                        {icon} {label}
                                                     </button>
                                                     <button
                                                         onClick={() => handleDeleteQuest(quest.id)}

@@ -1065,6 +1065,16 @@ const PokemonTab = () => {
                             </div>
                         );
                     })}
+                    {/* Empty party-slot placeholders — only when the party is shown
+                        unfiltered, so capacity (e.g. "4/6") is visually obvious without
+                        counting tiles, and filtered-out members don't look like gaps */}
+                    {pokemonView === 'party' && !compareMode && !filter.search && !filter.type &&
+                        Array.from({ length: Math.max(0, MAX_PARTY_SIZE - party.length) }).map((_, i) => (
+                            <div key={`ghost-${i}`} className="party-slot-ghost" aria-hidden="true" title="Open party slot">
+                                <span style={{ fontSize: '22px', opacity: 0.4 }}>+</span>
+                            </div>
+                        ))
+                    }
                 </div>
                 {pokemonView === 'reserve' && filteredList.length > ROSTER_PAGE_SIZE && (
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginTop: '10px', flexWrap: 'wrap' }}>

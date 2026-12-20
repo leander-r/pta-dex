@@ -101,7 +101,8 @@ const PokemonCardCollapsed = ({
                 opacity: isDragging ? 0.5 : 1,
                 transform: isDragging ? 'scale(0.98)' : 'none',
                 outline: isDragOver ? '2px dashed var(--color-purple)' : 'none',
-                transition: 'opacity 0.2s, outline 0.15s, transform 0.15s'
+                transition: 'opacity 0.2s, outline 0.15s, transform 0.15s',
+                '--tile-glow': `${primaryColor}55`
             }}
             onClick={() => { if (!compareMode) setEditing(true); }}
         >
@@ -198,7 +199,7 @@ const PokemonCardCollapsed = ({
             {/* Avatar — shiny Pokémon get a gold ring + sparkle badge so the collapsed
                 tile signals rarity without needing to open the card. */}
             <div style={{ position: 'relative', marginTop: '8px' }}>
-                <div style={{
+                <div className={pokemon.shiny ? 'shiny-shimmer' : ''} style={{
                     width: '48px',
                     height: '48px',
                     borderRadius: '50%',

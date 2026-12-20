@@ -5,7 +5,7 @@
 
 import React, { useState, useMemo, useCallback, memo, useRef, useEffect } from 'react';
 import { useGameData, usePokedex, useDetailModal, useUI } from '../../contexts/index.js';
-import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
+import { getTypeColor, getContrastTextColor, getTypeIcon } from '../../utils/typeUtils.js';
 import { getPokemonDisplayImage, getMegaSprite, getPokemonSprite } from '../../utils/pokemonSprite.js';
 import { POKEMON_TYPES, getCombinedTypeEffectiveness } from '../../data/typeChart.js';
 import { getEffectiveLevelUpMoves } from '../../utils/speciesFields.js';
@@ -37,7 +37,7 @@ const TypeChip = ({ type }) => (
     <span
         className={`type-pill-single type-${type.toLowerCase()}`}
         style={{ color: getContrastTextColor(getTypeColor(type)), flexShrink: 0 }}
-    >{type}</span>
+    >{getTypeIcon(type)} {type}</span>
 );
 
 const DualTypeDisplay = ({ types }) => {
@@ -48,11 +48,11 @@ const DualTypeDisplay = ({ types }) => {
             <span
                 className={`type-${types[0].toLowerCase()}`}
                 style={{ color: getContrastTextColor(getTypeColor(types[0])) }}
-            >{types[0]}</span>
+            >{getTypeIcon(types[0])} {types[0]}</span>
             <span
                 className={`type-${types[1].toLowerCase()}`}
                 style={{ color: getContrastTextColor(getTypeColor(types[1])) }}
-            >{types[1]}</span>
+            >{getTypeIcon(types[1])} {types[1]}</span>
         </div>
     );
 };
@@ -70,9 +70,10 @@ const StatBar = ({ label, statKey, value }) => {
                 background: 'var(--border-medium)',
                 borderRadius: '4px', overflow: 'hidden'
             }}>
-                <div style={{
+                <div className="statbar-fill" style={{
                     width: `${pct}%`, height: '100%',
-                    background: STAT_COLORS[statKey], borderRadius: '4px',
+                    background: `linear-gradient(90deg, ${STAT_COLORS[statKey]}, color-mix(in srgb, ${STAT_COLORS[statKey]} 55%, white))`,
+                    borderRadius: '4px',
                     transition: 'width 0.3s ease'
                 }} />
             </div>
@@ -777,7 +778,7 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
 
     if (isExpanded) {
         return (
-            <div className="detail-tile" style={{ gridColumn: '1 / -1', alignItems: 'stretch', textAlign: 'left', padding: 0, cursor: 'default' }}>
+            <div className="detail-tile" style={{ gridColumn: '1 / -1', alignItems: 'stretch', textAlign: 'left', padding: 0, cursor: 'default', borderLeft: `4px solid ${getTypeColor(species.types?.[0])}` }}>
                 <button
                     onClick={onRowClick}
                     aria-label={`${species.species} — click to collapse`}
@@ -833,6 +834,7 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
             className="detail-tile"
             aria-label={`${species.species} — click to expand`}
             aria-expanded={false}
+            style={{ borderLeft: `4px solid ${getTypeColor(species.types?.[0])}` }}
         >
             <div style={{ width: '44px', height: '44px', flexShrink: 0, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ position: 'absolute', inset: 0, borderRadius: '8px', background: 'var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: 'var(--text-muted)', opacity: 0.4 }}>◌</div>
@@ -872,6 +874,42 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
     );
 });
 
+// Sprite-forward grid tile — bigger sprite, name + type pills, BST badge.
+// A casual "browse species" view, as an alternative to the list's denser rows.
+const PokedexGridTile = memo(({ species, onClick }) => {
+    const spriteUrl = getPokemonDisplayImage(species);
+    const bst = getBST(species);
+    return (
+        <button
+            onClick={onClick}
+            className="detail-tile"
+            aria-label={`${species.species} — click to view details`}
+            style={{ padding: '12px 8px' }}
+        >
+            <div style={{ width: '64px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {spriteUrl ? (
+                    <img
+                        src={spriteUrl}
+                        alt={species.species}
+                        loading="lazy"
+                        style={{ width: '64px', height: '64px', imageRendering: 'pixelated', objectFit: 'contain' }}
+                        onError={e => { e.target.style.display = 'none'; }}
+                    />
+                ) : (
+                    <span style={{ fontSize: '28px', opacity: 0.35 }}>◌</span>
+                )}
+            </div>
+            <span style={{ fontWeight: 700, fontSize: '13px', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {species.species}
+            </span>
+            <DualTypeDisplay types={species.types} />
+            <span className="pokedex-bst" title="Base Stat Total" style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}>
+                {bst} BST
+            </span>
+        </button>
+    );
+});
+
 // ── Main component ────────────────────────────────────────────
 
 const PokedexSection = () => {
@@ -886,6 +924,7 @@ const PokedexSection = () => {
     const [sortDir,      setSortDir]      = useState('asc');
     const [expandedId,   setExpandedId]   = useState(null);
     const [page,         setPage]         = useState(0);
+    const [viewMode,     setViewMode]     = useState('list'); // 'list' | 'grid'
     const listRef = useRef(null);
 
     const PAGE_SIZE = 50;
@@ -1051,7 +1090,7 @@ const PokedexSection = () => {
                         }}
                     >
                         <option value="">All Types</option>
-                        {POKEMON_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+                        {POKEMON_TYPES.map(t => <option key={t} value={t}>{getTypeIcon(t)} {t}</option>)}
                     </select>
                 </div>
 
@@ -1076,7 +1115,7 @@ const PokedexSection = () => {
                         }}
                     >
                         <option value="">{typeFilter ? '2nd Type' : 'Select Type 1 first'}</option>
-                        {POKEMON_TYPES.filter(t => t !== typeFilter).map(t => <option key={t} value={t}>{t}</option>)}
+                        {POKEMON_TYPES.filter(t => t !== typeFilter).map(t => <option key={t} value={t}>{getTypeIcon(t)} {t}</option>)}
                     </select>
                 </div>
 
@@ -1183,11 +1222,30 @@ const PokedexSection = () => {
                         </span>
                     )}
                 </div>
-                {filtered.length > PAGE_SIZE && (
-                    <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
-                        {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} / {filtered.length}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {filtered.length > PAGE_SIZE && (
+                        <div style={{ fontSize: '12px', color: 'var(--text-muted)' }}>
+                            {page * PAGE_SIZE + 1}–{Math.min((page + 1) * PAGE_SIZE, filtered.length)} / {filtered.length}
+                        </div>
+                    )}
+                    {/* List/Grid toggle — grid is a sprite-forward "browse" view closer to
+                        how official Pokédex apps present species; list keeps the denser,
+                        spreadsheet-like layout for comparing many stats at once. */}
+                    <div style={{ display: 'flex', borderRadius: '6px', border: '1px solid var(--border-medium)', overflow: 'hidden', flexShrink: 0 }}>
+                        <button
+                            onClick={() => setViewMode('list')}
+                            aria-pressed={viewMode === 'list'}
+                            title="List view"
+                            style={{ padding: '4px 8px', border: 'none', cursor: 'pointer', fontSize: '13px', background: viewMode === 'list' ? 'var(--color-purple)' : 'var(--surface-bg)', color: viewMode === 'list' ? 'white' : 'var(--text-muted)' }}
+                        >☰</button>
+                        <button
+                            onClick={() => setViewMode('grid')}
+                            aria-pressed={viewMode === 'grid'}
+                            title="Sprite grid view"
+                            style={{ padding: '4px 8px', border: 'none', cursor: 'pointer', fontSize: '13px', background: viewMode === 'grid' ? 'var(--color-purple)' : 'var(--surface-bg)', color: viewMode === 'grid' ? 'white' : 'var(--text-muted)' }}
+                        >▦</button>
                     </div>
-                )}
+                </div>
             </div>
 
             {/* ── Species List ── */}
@@ -1199,6 +1257,14 @@ const PokedexSection = () => {
                             Reset filters
                         </button>
                     </div>
+                ) : viewMode === 'grid' ? (
+                    filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((s) => (
+                        <PokedexGridTile
+                            key={s.id ?? s.species}
+                            species={s}
+                            onClick={() => { setViewMode('list'); handleRowClick(s.id ?? s.species); }}
+                        />
+                    ))
                 ) : (
                     filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((s) => {
                         const rowId = s.id ?? s.species;

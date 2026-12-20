@@ -90,7 +90,16 @@ const MORE_NAV_ITEMS = [
 
 const MainNavigation = ({ activeTab, setActiveTab }) => {
     const [showMore, setShowMore] = useState(false);
+    const [justActivated, setJustActivated] = useState(null);
     const moreRef = useRef(null);
+
+    // Brief icon bounce the moment a tab is selected — cleared after the
+    // animation finishes so it doesn't replay on unrelated re-renders.
+    const activate = (tab) => {
+        setActiveTab(tab);
+        setJustActivated(tab);
+        setTimeout(() => setJustActivated(prev => (prev === tab ? null : prev)), 450);
+    };
 
     // Close the "More" popover on outside click/touch or Escape
     useEffect(() => {
@@ -121,10 +130,10 @@ const MainNavigation = ({ activeTab, setActiveTab }) => {
                 <button
                     key={tab}
                     className={`nav-button ${activeTab === tab ? 'active' : ''}`}
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => activate(tab)}
                     aria-current={activeTab === tab ? 'page' : undefined}
                 >
-                    <span className="nav-icon">{icon}</span>
+                    <span className={`nav-icon ${justActivated === tab ? 'nav-icon-bounce' : ''}`}>{icon}</span>
                     <span className="nav-label">{label}</span>
                     <span className="nav-mobile-label">{mobileLabel}</span>
                 </button>
@@ -135,10 +144,10 @@ const MainNavigation = ({ activeTab, setActiveTab }) => {
                 <button
                     key={tab}
                     className={`nav-button nav-overflow-item ${activeTab === tab ? 'active' : ''}`}
-                    onClick={() => setActiveTab(tab)}
+                    onClick={() => activate(tab)}
                     aria-current={activeTab === tab ? 'page' : undefined}
                 >
-                    <span className="nav-icon">{icon}</span>
+                    <span className={`nav-icon ${justActivated === tab ? 'nav-icon-bounce' : ''}`}>{icon}</span>
                     <span className="nav-label">{label}</span>
                     <span className="nav-mobile-label">{mobileLabel}</span>
                 </button>
@@ -165,9 +174,9 @@ const MainNavigation = ({ activeTab, setActiveTab }) => {
                                 key={tab}
                                 role="menuitem"
                                 className={`nav-button ${activeTab === tab ? 'active' : ''}`}
-                                onClick={() => { setActiveTab(tab); setShowMore(false); }}
+                                onClick={() => { activate(tab); setShowMore(false); }}
                             >
-                                <span className="nav-icon">{icon}</span>
+                                <span className={`nav-icon ${justActivated === tab ? 'nav-icon-bounce' : ''}`}>{icon}</span>
                                 <span className="nav-label">{label}</span>
                             </button>
                         ))}

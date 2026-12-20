@@ -859,7 +859,7 @@ const BattleTab = () => {
                                         (often off-screen) Roll History panel. See RollResultEntry.jsx. */}
                                     {lastPokemonRoll && (
                                         <div style={{ marginTop: '10px' }}>
-                                            <RollResultEntry roll={lastPokemonRoll} />
+                                            <RollResultEntry key={lastPokemonRoll.timestamp} roll={lastPokemonRoll} />
                                         </div>
                                     )}
                                 </div>
@@ -895,6 +895,24 @@ const BattleTab = () => {
                                                     <div style={{ fontSize: '12px', fontWeight: 'bold', color: stat.color }}>{stat.label}</div>
                                                     <div style={{ fontSize: '14px', fontWeight: 'bold' }}>{value}</div>
                                                     <div style={{ fontSize: '12px', color: mod >= 0 ? 'var(--color-success-text)' : 'var(--color-danger-text)' }}>{mod >= 0 ? '+' : ''}{mod}</div>
+                                                    {/* 5-pip modifier meter: center = 0, lit pips extend toward
+                                                        the sign of mod (capped at 2 each way) — a quick visual
+                                                        read alongside the exact number above. */}
+                                                    <div style={{ display: 'flex', gap: '2px', justifyContent: 'center', marginTop: '2px' }} aria-hidden="true">
+                                                        {[0, 1, 2, 3, 4].map(i => {
+                                                            const lit = i === 2
+                                                                ? true
+                                                                : mod > 0 && i > 2 ? (i - 2) <= Math.min(2, mod)
+                                                                : mod < 0 && i < 2 ? (2 - i) <= Math.min(2, -mod)
+                                                                : false;
+                                                            return (
+                                                                <span key={i} style={{
+                                                                    width: '5px', height: '5px', borderRadius: '1px',
+                                                                    background: lit ? stat.color : 'var(--border-light)'
+                                                                }} />
+                                                            );
+                                                        })}
+                                                    </div>
                                                 </div>
                                             );
                                         });
@@ -994,7 +1012,7 @@ const BattleTab = () => {
 
                             {lastTrainerSkillRoll && (
                                 <div style={{ marginTop: '10px' }}>
-                                    <RollResultEntry roll={lastTrainerSkillRoll} />
+                                    <RollResultEntry key={lastTrainerSkillRoll.timestamp} roll={lastTrainerSkillRoll} />
                                 </div>
                             )}
 
@@ -1054,7 +1072,7 @@ const BattleTab = () => {
 
                                 {lastTrainerAttackRoll && (
                                     <div style={{ marginTop: '10px' }}>
-                                        <RollResultEntry roll={lastTrainerAttackRoll} />
+                                        <RollResultEntry key={lastTrainerAttackRoll.timestamp} roll={lastTrainerAttackRoll} />
                                     </div>
                                 )}
                             </div>
@@ -1070,7 +1088,7 @@ const BattleTab = () => {
                             />
                             {lastCustomRoll && (
                                 <div style={{ marginTop: '10px' }}>
-                                    <RollResultEntry roll={lastCustomRoll} />
+                                    <RollResultEntry key={lastCustomRoll.timestamp} roll={lastCustomRoll} />
                                 </div>
                             )}
                         </>

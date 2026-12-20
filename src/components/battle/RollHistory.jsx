@@ -154,7 +154,7 @@ const RollHistory = ({ rollHistory, setRollHistory, mode, subMode }) => {
                     </div>
                 ) : (
                     filteredHistory.map((roll, idx) => (
-                        <RollResultEntry key={idx} roll={roll} />
+                        <RollResultEntry key={roll.timestamp ?? idx} roll={roll} />
                     ))
                 )}
             </div>

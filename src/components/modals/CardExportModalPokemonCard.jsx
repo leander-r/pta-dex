@@ -64,6 +64,32 @@ const PokemonCard = ({ poke }) => {
                 overflow: 'hidden',
             }}
         >
+            {/* Large, low-opacity sprite watermark behind all content — a premium
+                trading-card backdrop. Reuses the same sprite URL as the header image,
+                so it carries the same CORS/export guarantees html2canvas already relies on. */}
+            {(() => {
+                const watermarkUrl = getPokemonDisplayImage(poke);
+                return watermarkUrl ? (
+                    <img
+                        src={watermarkUrl}
+                        alt=""
+                        aria-hidden="true"
+                        style={{
+                            position: 'absolute',
+                            right: '-40px',
+                            bottom: '-40px',
+                            width: '220px',
+                            height: '220px',
+                            objectFit: 'contain',
+                            opacity: 0.14,
+                            filter: 'brightness(0) invert(1)',
+                            zIndex: 0,
+                            pointerEvents: 'none'
+                        }}
+                    />
+                ) : null;
+            })()}
+
             {/* Header */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '16px', marginBottom: '16px', position: 'relative', zIndex: 1 }}>
                 {(() => {

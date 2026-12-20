@@ -115,6 +115,7 @@ const AppLayout = () => {
     // keep them mounted (CSS-hidden) thereafter — preserving local component state
     // (combat stages, search filters, selected section, etc.) across tab switches.
     const [visitedTabs, setVisitedTabs] = useState(() => new Set([activeTab]));
+    const [showDataManagement, setShowDataManagement] = useState(false);
     useEffect(() => {
         setVisitedTabs(prev => {
             if (prev.has(activeTab)) return prev;
@@ -289,37 +290,54 @@ const AppLayout = () => {
                 fontSize: '11px',
                 lineHeight: '1.6'
             }}>
-                {/* Data Management Section */}
+                {/* Data Management Section — collapsed by default to a slim status-dot
+                    strip; expands to the full text + Clear Cache button on click. */}
                 <div style={{
                     marginBottom: '20px',
-                    padding: '15px',
+                    padding: showDataManagement ? '15px' : '8px 15px',
                     background: 'var(--bg-section)',
                     border: '1px solid var(--border-light)',
                     borderRadius: '8px',
                     maxWidth: '600px',
                     margin: '0 auto 20px auto'
                 }}>
-                    <div style={{ fontWeight: 'bold', marginBottom: '10px', color: 'var(--color-purple-text)', fontSize: '12px' }}>
+                    <button
+                        onClick={() => setShowDataManagement(v => !v)}
+                        aria-expanded={showDataManagement}
+                        style={{
+                            width: '100%', background: 'none', border: 'none', cursor: 'pointer',
+                            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px',
+                            color: 'var(--color-purple-text)', fontSize: '12px', fontWeight: 'bold', padding: 0
+                        }}
+                    >
                         📊 Data Management
-                    </div>
-                    <div style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '15px',
-                        flexWrap: 'wrap',
-                        marginBottom: '10px'
-                    }}>
-                        <span style={{ color: pokedex.length > 0 ? 'var(--color-success-text)' : 'var(--poke-orange-text)' }}>
-                            {pokedex.length > 0 ? `✓ Pokédex: ${pokedex.length} species` : '⏳ Loading Pokédex...'}
-                        </span>
-                        <span style={{ color: gameDataLoaded ? 'var(--color-success-text)' : 'var(--poke-orange-text)' }}>
-                            {gameDataLoaded
-                                ? `✓ Game Data: ${Object.keys(GAME_DATA.moves || {}).length} moves, ${Object.keys(GAME_DATA.features || {}).length} features`
-                                : '⏳ Loading Game Data...'}
-                        </span>
-                    </div>
-                    <ClearCacheButton />
+                        <span aria-hidden="true" style={{ width: '6px', height: '6px', borderRadius: '50%', background: pokedex.length > 0 ? 'var(--color-success-text)' : 'var(--poke-orange-text)' }} title={pokedex.length > 0 ? 'Pokédex loaded' : 'Loading Pokédex'} />
+                        <span aria-hidden="true" style={{ width: '6px', height: '6px', borderRadius: '50%', background: gameDataLoaded ? 'var(--color-success-text)' : 'var(--poke-orange-text)' }} title={gameDataLoaded ? 'Game data loaded' : 'Loading game data'} />
+                        <span aria-hidden="true" style={{ fontSize: '10px', color: 'var(--text-muted)', transform: showDataManagement ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>▼</span>
+                    </button>
+                    {showDataManagement && (
+                        <>
+                            <div style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: '15px',
+                                flexWrap: 'wrap',
+                                marginTop: '10px',
+                                marginBottom: '10px'
+                            }}>
+                                <span style={{ color: pokedex.length > 0 ? 'var(--color-success-text)' : 'var(--poke-orange-text)' }}>
+                                    {pokedex.length > 0 ? `✓ Pokédex: ${pokedex.length} species` : '⏳ Loading Pokédex...'}
+                                </span>
+                                <span style={{ color: gameDataLoaded ? 'var(--color-success-text)' : 'var(--poke-orange-text)' }}>
+                                    {gameDataLoaded
+                                        ? `✓ Game Data: ${Object.keys(GAME_DATA.moves || {}).length} moves, ${Object.keys(GAME_DATA.features || {}).length} features`
+                                        : '⏳ Loading Game Data...'}
+                                </span>
+                            </div>
+                            <ClearCacheButton />
+                        </>
+                    )}
                 </div>
 
                 <div className="mb-10">

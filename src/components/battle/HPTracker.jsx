@@ -88,8 +88,23 @@ const HPTracker = ({ label, currentHP, maxHP, onDamage, onHeal, onFull, level, i
 
             {/* HP Bar + percentage */}
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
-                <div style={{ flex: 1, background: 'var(--collapsed-hp-track)', borderRadius: '6px', height: '16px', overflow: 'hidden' }}>
-                    <div style={{ width: `${hpPercent}%`, height: '100%', background: barColor, borderRadius: '6px', transition: 'width 0.3s ease' }} />
+                <div style={{
+                    position: 'relative', flex: 1, background: 'var(--collapsed-hp-track)',
+                    borderRadius: '6px', height: '16px', overflow: 'hidden',
+                    boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.18)'
+                }}>
+                    <div style={{
+                        width: `${hpPercent}%`, height: '100%', borderRadius: '6px', transition: 'width 0.3s ease',
+                        background: `linear-gradient(180deg, rgba(255,255,255,0.35) 0%, transparent 45%, transparent 100%), ${barColor}`
+                    }} />
+                    {/* Tick marks at 25/50/75% — reference lines so a GM can eyeball
+                        "just under half" without reading the percentage text */}
+                    {[25, 50, 75].map(pos => (
+                        <div key={pos} aria-hidden="true" style={{
+                            position: 'absolute', top: 0, bottom: 0, left: `${pos}%`,
+                            width: '1px', background: 'rgba(0,0,0,0.18)'
+                        }} />
+                    ))}
                 </div>
                 <span style={{ fontSize: '11px', color: 'var(--text-muted)', width: '30px', textAlign: 'right', flexShrink: 0 }}>
                     {Math.round(hpPercent)}%

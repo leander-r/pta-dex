@@ -6,7 +6,7 @@ import { getTypeColor } from '../../utils/typeUtils.js';
 // inline result box, which this generalizes to the other roll types).
 const RollResultEntry = ({ roll }) => (
     <div
-        className={`roll-history-item ${roll.isCrit ? 'crit' : ''}`}
+        className={`roll-history-item roll-flash ${roll.isCrit ? 'crit' : ''}`}
         style={{
             padding: '10px', marginBottom: '8px', borderRadius: '6px',
             borderLeft: `4px solid ${
@@ -23,8 +23,8 @@ const RollResultEntry = ({ roll }) => (
             <>
                 <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>
                     {roll.pokemon} - {roll.move}
-                    {roll.isCrit && <span style={{ marginLeft: '8px', color: '#ff6f00' }}>CRITICAL!</span>}
-                    {!roll.isHit && <span style={{ marginLeft: '8px', color: 'var(--color-danger-text)', fontWeight: 'bold' }}>MISS!</span>}
+                    {roll.isCrit && <span className="result-badge crit" style={{ marginLeft: '8px' }}>⚡ CRIT</span>}
+                    {!roll.isHit && <span className="result-badge miss" style={{ marginLeft: '8px' }}>MISS</span>}
                 </div>
                 <div style={{ fontSize: '12px', padding: '4px 8px', background: roll.isHit ? (roll.isCrit ? 'var(--roll-crit-bg)' : 'var(--roll-hit-bg)') : 'var(--roll-miss-bg)', borderRadius: '4px', marginBottom: '4px', display: 'inline-block' }}>
                     <span style={{ fontWeight: 'bold' }}>AC Roll: </span>
@@ -87,8 +87,8 @@ const RollResultEntry = ({ roll }) => (
             <>
                 <div style={{ fontWeight: 'bold', marginBottom: '4px' }}>
                     ⚔ {roll.trainer} — {roll.weapon}
-                    {roll.isCrit && <span style={{ marginLeft: '8px', color: '#ff6f00' }}>CRITICAL!</span>}
-                    {!roll.isHit && <span style={{ marginLeft: '8px', color: 'var(--color-danger-text)', fontWeight: 'bold' }}>MISS!</span>}
+                    {roll.isCrit && <span className="result-badge crit" style={{ marginLeft: '8px' }}>⚡ CRIT</span>}
+                    {!roll.isHit && <span className="result-badge miss" style={{ marginLeft: '8px' }}>MISS</span>}
                 </div>
                 <div style={{ fontSize: '12px', padding: '4px 8px', background: roll.isHit ? (roll.isCrit ? 'var(--roll-crit-bg)' : 'var(--roll-hit-bg)') : 'var(--roll-miss-bg)', borderRadius: '4px', marginBottom: '4px', display: 'inline-block' }}>
                     <span style={{ fontWeight: 'bold' }}>AC Roll: </span>

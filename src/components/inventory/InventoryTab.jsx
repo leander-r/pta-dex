@@ -107,6 +107,28 @@ const InventoryTab = () => {
         return colors[t] || 'var(--color-purple)';
     };
 
+    // Small glyph per item category, next to the type pill/label
+    const getTypeIcon = (type) => {
+        const t = (type || '').toLowerCase();
+        const icons = {
+            'healing':   '💊',
+            'medicine':  '💊',
+            'ball':      '⚾',
+            'pokeball':  '⚾',
+            'battle':    '⚔️',
+            'berry':     '🍓',
+            'held':      '🔗',
+            'hold item': '🔗',
+            'evolution': '🌟',
+            'key':       '🔑',
+            'tm':        '📀',
+            'hm':        '📀',
+            'food':      '🍖',
+            'misc':      '📦',
+        };
+        return icons[t] || '📦';
+    };
+
     // Filtered inventory (sorting is done via sortInventory action, not here)
     const filteredInventory = useMemo(() => {
         let result = [...inventory];
@@ -536,7 +558,7 @@ const InventoryTab = () => {
                     >
                         {availableTypes.map(cat => (
                             <option key={cat} value={cat}>
-                                {cat === 'all' ? 'All Items' : cat.charAt(0).toUpperCase() + cat.slice(1)}
+                                {cat === 'all' ? 'All Items' : `${getTypeIcon(cat)} ${cat.charAt(0).toUpperCase() + cat.slice(1)}`}
                             </option>
                         ))}
                     </select>
@@ -644,7 +666,7 @@ const InventoryTab = () => {
                                 >
                                     {availableTypes.map(cat => (
                                         <option key={cat} value={cat}>
-                                            {cat === 'all' ? 'All Types' : cat.charAt(0).toUpperCase() + cat.slice(1)}
+                                            {cat === 'all' ? 'All Types' : `${getTypeIcon(cat)} ${cat.charAt(0).toUpperCase() + cat.slice(1)}`}
                                         </option>
                                     ))}
                                 </select>
@@ -711,7 +733,7 @@ const InventoryTab = () => {
                                                         fontSize: '11px',
                                                         textTransform: 'capitalize'
                                                     }}>
-                                                        {data.type || 'misc'}
+                                                        {getTypeIcon(data.type)} {data.type || 'misc'}
                                                     </span>
                                                 </div>
                                                 {data.effect && (
@@ -847,6 +869,24 @@ const InventoryTab = () => {
                                         gridColumn: showHealPanel ? '1 / -1' : undefined
                                     }}
                                 >
+                                    {/* Low-stock corner flag — the qty input's own color already
+                                        signals this, but it's easy to miss scanning a full grid of
+                                        cards; this surfaces it from the card itself. */}
+                                    {(item.quantity || 1) <= 2 && (
+                                        <span
+                                            aria-hidden="true"
+                                            title={(item.quantity || 1) <= 1 ? 'Last one!' : 'Running low'}
+                                            style={{
+                                                position: 'absolute', top: '-1px', right: '10px',
+                                                padding: '2px 8px', borderRadius: '0 0 6px 6px',
+                                                fontSize: '10px', fontWeight: 800, color: 'white',
+                                                background: (item.quantity || 1) <= 1 ? 'var(--color-danger-text)' : 'var(--poke-orange)',
+                                                letterSpacing: '0.3px', textTransform: 'uppercase'
+                                            }}
+                                        >
+                                            {(item.quantity || 1) <= 1 ? 'Last one' : 'Low'}
+                                        </span>
+                                    )}
                                     {/* Main row: item info + quantity controls */}
                                     <div className="inventory-main-row" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                                     {/* Item Info */}
@@ -861,7 +901,7 @@ const InventoryTab = () => {
                                                 fontSize: '11px',
                                                 textTransform: 'capitalize'
                                             }}>
-                                                {itemType}
+                                                {getTypeIcon(itemType)} {itemType}
                                             </span>
                                             <button
                                                 onClick={() => setDetailModal({ show: true, type: 'item', name: item.name, data: { type: item.type, price: item.price, effect: item.effect } })}

@@ -103,7 +103,7 @@ const CaptureCalculator = () => {
     const roll = () => {
         const r = Math.floor(Math.random() * 100) + 1;
         const success = r < target;
-        setRollResult({ value: r, success, target });
+        setRollResult({ value: r, success, target, ts: Date.now() });
         if (success) toast.success(`Rolled ${r} — Capture SUCCESS! (needed < ${target})`);
         else         toast.error(`Rolled ${r} — Capture FAILED (needed < ${target})`);
     };
@@ -282,17 +282,31 @@ const CaptureCalculator = () => {
                         <span>Capture chance (succeed on 1–{Math.max(0, Math.min(100, target - 1))})</span>
                         <span style={{ fontWeight: 700, color: barColor }}>{successPct}%</span>
                     </div>
-                    <div style={{ height: 10, background: 'var(--border-light)', borderRadius: 5, overflow: 'hidden' }}>
+                    <div style={{ position: 'relative', height: 10, background: 'var(--border-light)', borderRadius: 5, overflow: 'hidden' }}>
                         <div style={{
                             height: '100%', width: `${successPct}%`,
                             background: barColor, borderRadius: 5,
                             transition: 'width 0.3s, background 0.3s'
                         }} />
+                        {/* Marks where the last roll actually landed, relative to the threshold */}
+                        {rollResult && (
+                            <div
+                                key={rollResult.ts}
+                                title={`Rolled ${rollResult.value}`}
+                                className="roll-flash"
+                                style={{
+                                    position: 'absolute', top: '-2px', bottom: '-2px',
+                                    left: `calc(${Math.max(0, Math.min(100, rollResult.value - 1))}% - 1px)`,
+                                    width: '2px', background: 'var(--text-primary)',
+                                    boxShadow: '0 0 0 1px rgba(255,255,255,0.6)'
+                                }}
+                            />
+                        )}
                     </div>
                 </div>
 
                 {rollResult && (
-                    <div style={{
+                    <div key={rollResult.ts} className="roll-flash" style={{
                         marginTop: 14, padding: '12px 16px', borderRadius: 8,
                         background: rollResult.success ? 'var(--tint-success-bg)' : 'var(--tint-fail-bg)',
                         border: `1px solid ${rollResult.success ? 'var(--color-success-text)' : 'var(--color-danger-text)'}`,

@@ -17,7 +17,7 @@ const DeathSaves = () => {
     const rollTrainer = () => {
         const r = Math.floor(Math.random() * 20) + 1;
         const success = r <= trainerDC;
-        setTrainerRoll({ value: r, success, dc: trainerDC });
+        setTrainerRoll({ value: r, success, dc: trainerDC, ts: Date.now() });
         if (success) toast.success(`Trainer death save: rolled ${r} (≤ ${trainerDC}) — SURVIVED!`);
         else         toast.error(`Trainer death save: rolled ${r} (> ${trainerDC}) — DIED!`);
     };
@@ -27,7 +27,7 @@ const DeathSaves = () => {
     const rollPoke = () => {
         const r = Math.floor(Math.random() * 100) + 1;
         const success = r <= pokeDC;
-        setPokeRoll({ value: r, success, dc: pokeDC });
+        setPokeRoll({ value: r, success, dc: pokeDC, ts: Date.now() });
         if (success) toast.success(`Pokémon death save: rolled ${r} (≤ ${pokeDC}) — SURVIVED!`);
         else         toast.error(`Pokémon death save: rolled ${r} (> ${pokeDC}) — DIED!`);
     };
@@ -150,7 +150,7 @@ const DeathSaves = () => {
                         </button>
                     </div>
                     {trainerRoll && (
-                        <div style={{
+                        <div key={trainerRoll.ts} className="roll-flash" style={{
                             padding: '12px 16px', borderRadius: 8,
                             background: trainerRoll.success ? 'var(--tint-success-bg)' : 'var(--tint-fail-bg)',
                             border: `1px solid ${trainerRoll.success ? 'var(--color-success-text)' : 'var(--color-danger-text)'}`,
@@ -220,7 +220,7 @@ const DeathSaves = () => {
                         </button>
                     </div>
                     {pokeRoll && (
-                        <div style={{
+                        <div key={pokeRoll.ts} className="roll-flash" style={{
                             padding: '12px 16px', borderRadius: 8,
                             background: pokeRoll.success ? 'var(--tint-success-bg)' : 'var(--tint-fail-bg)',
                             border: `1px solid ${pokeRoll.success ? 'var(--color-success-text)' : 'var(--color-danger-text)'}`,

@@ -4,7 +4,7 @@
 
 import { useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
-import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
+import { getTypeColor, getContrastTextColor, getTypeIcon } from '../../utils/typeUtils.js';
 import { POKEMON_TYPES } from '../../data/typeChart.js';
 import { useDetailModal, useFilter } from '../../contexts/index.js';
 import { usePagination, PageRangeLabel, Pager } from './referenceShared.jsx';
@@ -101,7 +101,7 @@ const MovesSection = () => {
                     >
                         <option value="">All Types</option>
                         {POKEMON_TYPES.map(type => (
-                            <option key={type} value={type}>{type}</option>
+                            <option key={type} value={type}>{getTypeIcon(type)} {type}</option>
                         ))}
                     </select>
 
@@ -171,7 +171,7 @@ const MovesSection = () => {
                             opacity: filter.type && filter.type !== type ? 0.5 : 1
                         }}
                     >
-                        {type}
+                        {getTypeIcon(type)} {type}
                     </button>
                 ))}
             </div>
@@ -212,7 +212,7 @@ const MovesSection = () => {
                                         className={`type-pill-single type-${data.type.toLowerCase()}`}
                                         style={{ color: getContrastTextColor(getTypeColor(data.type)) }}
                                     >
-                                        {data.type}
+                                        {getTypeIcon(data.type)} {data.type}
                                     </span>
                                     <span style={{
                                         padding: '2px 8px',

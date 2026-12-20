@@ -69,7 +69,8 @@ const ContestPanel = ({ selectedPokemon, gameData, onRoll }) => {
             bonus = 0;
             total = 0;
         }
-        setRoll({ rolls, bonus, total });
+        const timestamp = Date.now();
+        setRoll({ rolls, bonus, total, timestamp });
         onRoll?.({
             type: 'contest',
             pokemon: selectedPokemon.name || selectedPokemon.species,
@@ -79,7 +80,7 @@ const ContestPanel = ({ selectedPokemon, gameData, onRoll }) => {
             contestEffect: selectedMove.contestEffect,
             contestTypeColor: CONTEST_COLORS[selectedMove.contestType] || '#667eea',
             rolls, bonus, total,
-            timestamp: Date.now(),
+            timestamp,
         });
     };
 
@@ -232,7 +233,7 @@ const ContestPanel = ({ selectedPokemon, gameData, onRoll }) => {
 
             {/* Result */}
             {roll && selectedMove && (
-                <div style={{ padding: '12px 14px', borderRadius: 8, background: `${color}14`, border: `1.5px solid ${color}55` }}>
+                <div key={roll.timestamp} className="roll-flash" style={{ padding: '12px 14px', borderRadius: 8, background: `${color}14`, border: `1.5px solid ${color}55` }}>
                     {/* Score + breakdown */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
                         <div style={{ flex: 1, minWidth: 0 }}>

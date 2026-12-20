@@ -142,6 +142,19 @@ const CombatStagesPanel = ({ selectedPokemon, combatStages, getStatsWithMega, up
                                             aria-label={`Increase ${stat.label} stage`}
                                         >+</button>
                                     </div>
+                                    {/* 13-tick (-6..+6) meter — scanning all 7 stats for what's
+                                        buffed/debuffed right now is a glance, not 7 separate reads */}
+                                    <div aria-hidden="true" style={{ display: 'flex', gap: '1px', justifyContent: 'center', marginTop: '4px' }}>
+                                        {Array.from({ length: 13 }, (_, i) => i - 6).map(tick => {
+                                            const lit = tick === 0 || (stages > 0 ? (tick > 0 && tick <= stages) : (stages < 0 && tick < 0 && tick >= stages));
+                                            return (
+                                                <span key={tick} style={{
+                                                    width: '4px', height: '8px', borderRadius: '1px',
+                                                    background: lit ? stat.color : 'var(--border-light)'
+                                                }} />
+                                            );
+                                        })}
+                                    </div>
                                 </div>
                             );
                         })}

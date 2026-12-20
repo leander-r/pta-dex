@@ -714,6 +714,17 @@
             transform: scale(1.15);
         }
 
+        @keyframes nav-icon-bounce {
+            0%   { transform: scale(1); }
+            35%  { transform: scale(1.35) rotate(-8deg); }
+            65%  { transform: scale(0.95) rotate(4deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .nav-icon-bounce {
+            animation: nav-icon-bounce 0.45s ease-out;
+        }
+
         /* Mobile-only label — hidden on desktop, shown in bottom bar via media query */
         .nav-mobile-label {
             display: none;
@@ -1430,6 +1441,18 @@
             gap: 12px;
         }
 
+        /* Open party slot — makes the 6-slot cap visually obvious without
+           counting tiles or reading the "X/6" label elsewhere. */
+        .party-slot-ghost {
+            min-height: 150px;
+            border: 2px dashed var(--border-medium);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+        }
+
         .detail-tile,
         .detail-tile-filled {
             border-radius: 12px;
@@ -1548,6 +1571,12 @@
 
         [data-compact="true"] .pokemon-roster-tile {
             padding: 8px;
+        }
+
+        /* Type-tinted hover glow on roster tiles — echoes the sprite's own
+           type-colored shadow instead of the generic grey .detail-tile:hover shadow. */
+        .pokemon-roster-tile:hover {
+            box-shadow: 0 6px 16px var(--tile-glow, rgba(0, 0, 0, 0.12));
         }
 
         [data-compact="true"] .pokemon-roster-grid {
@@ -3431,6 +3460,111 @@
             border-color: #a07800 !important;
         }
 
+        /* Foil-shine hover — a diagonal light sweep confined to the pseudo-element's
+           own box (so it works regardless of the tile's overflow:visible, which
+           .detail-tile relies on for its expanded remove-button tap target). */
+        .ribbon-tile::after,
+        .trainer-badge-chip::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.5) 48%, transparent 66%);
+            background-size: 250% 100%;
+            background-position: 150% 0;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .ribbon-tile:hover::after,
+        .trainer-badge-chip:hover::after {
+            opacity: 1;
+            animation: foil-shine-sweep 0.8s ease forwards;
+        }
+
+        @keyframes foil-shine-sweep {
+            from { background-position: 150% 0; }
+            to   { background-position: -50% 0; }
+        }
+
+        /* Brief scale-pulse flash on a displayed value changing (money/HP/feat
+           points etc.) — keyed by the caller so React remounts and replays it. */
+        @keyframes value-pulse {
+            0%   { transform: scale(1); }
+            40%  { transform: scale(1.22); }
+            100% { transform: scale(1); }
+        }
+
+        .value-pulse {
+            display: inline-block;
+            animation: value-pulse 0.35s ease-out;
+        }
+
+        /* Evolution-ready arrow — a slow shimmer sweep through the glyph itself,
+           signaling "this transformation is available" without a constant
+           attention-grabbing motion (color cycle only, no movement). */
+        @keyframes evolve-arrow-shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Species Detail stat bars — grow in from empty on first mount (each
+           expand/collapse remounts fresh) instead of appearing instantly at
+           their final width. */
+        @keyframes statbar-grow-in {
+            from { transform: scaleX(0); }
+            to   { transform: scaleX(1); }
+        }
+
+        .statbar-fill {
+            transform-origin: left;
+            animation: statbar-grow-in 0.5s ease-out;
+        }
+
+        /* Shiny sprite shimmer — a slow holo-foil sweep across the sprite's own
+           circular backplate (which already clips via overflow:hidden), on top
+           of the existing gold ring/sparkle badge. */
+        .shiny-shimmer {
+            position: relative;
+        }
+
+        .shiny-shimmer::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.55) 50%, transparent 65%);
+            background-size: 250% 100%;
+            animation: shiny-shimmer-sweep 3s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes shiny-shimmer-sweep {
+            from { background-position: 200% 0; }
+            to   { background-position: -100% 0; }
+        }
+
+        /* Severity-tiered status chip (e.g. Badly Poisoned vs Poisoned) — a slow
+           pulsing ring on top of the gradient fill so severity reads from the
+           chip itself, not just its label text. */
+        @keyframes status-chip-severe-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(106, 27, 154, 0.55); }
+            50%      { box-shadow: 0 0 0 3px rgba(106, 27, 154, 0); }
+        }
+
+        .status-chip-severe {
+            animation: status-chip-severe-pulse 1.8s ease-in-out infinite;
+        }
+
+        .evolve-arrow-ready {
+            background: linear-gradient(90deg, var(--stat-hp), #8bc34a, var(--stat-hp));
+            background-size: 200% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: evolve-arrow-shimmer 2.4s linear infinite;
+        }
+
         /* Age input — hide spinner arrows */
         .trainer-age-input::-webkit-inner-spin-button,
         .trainer-age-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
@@ -4880,9 +5014,14 @@
             color: rgba(255, 255, 255, 0.65);
         }
 
+        .pokemon-expanded-sprite-backplate {
+            width: 100px;
+            height: 100px;
+        }
+
         .pokemon-expanded-sprite {
-            width: 88px;
-            height: 88px;
+            width: 86px;
+            height: 86px;
         }
 
         /* Expanded card header, mobile: stack name block above the action
@@ -4903,9 +5042,14 @@
                 flex-wrap: nowrap;
             }
 
+            .pokemon-expanded-sprite-backplate {
+                width: 64px;
+                height: 64px;
+            }
+
             .pokemon-expanded-sprite {
-                width: 56px;
-                height: 56px;
+                width: 54px;
+                height: 54px;
             }
         }
 
@@ -5756,6 +5900,49 @@
 
         [data-theme="dark"] .roll-history-item.crit {
             background: linear-gradient(135deg, #b8960b, #c97800) !important;
+        }
+
+        /* Roll-landed flash — a brief highlight pulse so a fresh dice result
+           visually announces itself instead of silently appearing. Triggered
+           by mounting a new RollResultEntry (caller keys it by roll.timestamp). */
+        @keyframes roll-flash {
+            0%   { box-shadow: 0 0 0 2px var(--color-purple, #667eea); }
+            100% { box-shadow: 0 0 0 2px transparent; }
+        }
+
+        .roll-flash {
+            animation: roll-flash 0.7s ease-out;
+        }
+
+        .result-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 1px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            vertical-align: middle;
+        }
+
+        .result-badge.crit {
+            background: linear-gradient(135deg, #ffd700, #ff9800);
+            color: #5c3a00;
+            animation: crit-badge-pop 0.5s ease-out;
+        }
+
+        .result-badge.miss {
+            background: var(--roll-miss-bg);
+            color: var(--color-danger-text);
+            border: 1px solid var(--color-danger-text);
+            opacity: 0.85;
+        }
+
+        @keyframes crit-badge-pop {
+            0%   { transform: scale(0.6); }
+            60%  { transform: scale(1.15); }
+            100% { transform: scale(1); }
         }
 
         /* HP status banners */

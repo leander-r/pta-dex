@@ -8,6 +8,22 @@ import { RIBBON_TYPES } from '../../data/ribbons.js';
 import { resizeImageFile } from '../../utils/imageUtils.js';
 import toast from '../../utils/toast.js';
 
+// Distinguishable gradients for a multi-class trainer's class pills, built from
+// colors already used elsewhere (stat/poke accents) rather than new hex values.
+const CLASS_PILL_GRADIENTS = [
+    'linear-gradient(135deg, #667eea, #764ba2)',   // purple — var(--gradient-purple)
+    'linear-gradient(135deg, #2196f3, #1565c0)',   // blue — var(--gradient-blue)
+    'linear-gradient(135deg, #00bcd4, #0097a7)',   // teal
+    'linear-gradient(135deg, var(--poke-orange), var(--poke-orange-dark))',
+    'linear-gradient(135deg, #f44336, #c62828)',   // red
+    'linear-gradient(135deg, #4caf50, #2e7d32)',   // green
+];
+const classPillGradient = (name) => {
+    let hash = 0;
+    for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) | 0;
+    return CLASS_PILL_GRADIENTS[Math.abs(hash) % CLASS_PILL_GRADIENTS.length];
+};
+
 /**
  * TrainerProfile - Trainer profile management
  * Uses TrainerContext for state management
@@ -88,20 +104,52 @@ const TrainerProfile = () => {
                     onClick={() => document.getElementById('trainerAvatarInput').click()}
                     title="Click to change avatar"
                 >
-                    <div className="trainer-avatar-circle" style={{
-                        borderRadius: '50%',
-                        background: trainer.avatar ? 'transparent' : 'var(--gradient-purple)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        overflow: 'hidden',
-                        border: '2px solid var(--tint-purple-border)'
-                    }}>
-                        {trainer.avatar
-                            ? <img src={trainer.avatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                            : <span className="trainer-avatar-placeholder-icon">👤</span>
-                        }
-                    </div>
+                    {isLevel0 ? (
+                        // Character-creation progress ring — only meaningful while there's an
+                        // actual continuous metric to show (creation points spent). PTA levels
+                        // up by GM-granted milestones, not continuous XP, so there's no honest
+                        // "progress to next level" fraction once creation is done — the ring
+                        // simply isn't rendered past level 0 rather than faking one.
+                        <div
+                            className="trainer-avatar-ring"
+                            style={{
+                                borderRadius: '50%',
+                                padding: '3px',
+                                background: `conic-gradient(var(--color-purple) ${Math.round(((CREATION_STAT_POINTS - creationPointsRemaining) / CREATION_STAT_POINTS) * 100)}%, var(--border-light) 0%)`,
+                                transition: 'background 0.3s ease'
+                            }}
+                        >
+                            <div className="trainer-avatar-circle" style={{
+                                borderRadius: '50%',
+                                background: trainer.avatar ? 'transparent' : 'var(--gradient-purple)',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                overflow: 'hidden',
+                                border: '2px solid var(--bg-primary)'
+                            }}>
+                                {trainer.avatar
+                                    ? <img src={trainer.avatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                    : <span className="trainer-avatar-placeholder-icon">👤</span>
+                                }
+                            </div>
+                        </div>
+                    ) : (
+                        <div className="trainer-avatar-circle" style={{
+                            borderRadius: '50%',
+                            background: trainer.avatar ? 'transparent' : 'var(--gradient-purple)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            overflow: 'hidden',
+                            border: '2px solid var(--tint-purple-border)'
+                        }}>
+                            {trainer.avatar
+                                ? <img src={trainer.avatar} alt="Avatar" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                                : <span className="trainer-avatar-placeholder-icon">👤</span>
+                            }
+                        </div>
+                    )}
                     <span className="trainer-avatar-photo-badge" style={{
                         position: 'absolute', bottom: '-2px', right: '-4px',
                         lineHeight: 1,
@@ -197,7 +245,7 @@ const TrainerProfile = () => {
                                 borderRadius: '8px',
                                 fontSize: '12px',
                                 fontWeight: '700',
-                                background: 'var(--gradient-purple)',
+                                background: classPillGradient(cls),
                                 color: 'white',
                                 cursor: 'pointer'
                             }}
@@ -273,14 +321,14 @@ const TrainerProfile = () => {
                     title="Max HP = (HP stat × 4) + (Level × 4)"
                 >
                     <div style={{ fontSize: '12px', color: 'var(--stat-hp)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Max HP</div>
-                    <div style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--stat-hp)', lineHeight: 1.2 }}>{calculateMaxHP()}</div>
+                    <div key={calculateMaxHP()} className="value-pulse" style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--stat-hp)', lineHeight: 1.2 }}>{calculateMaxHP()}</div>
                 </div>
                 <div
                     style={{ textAlign: 'center', padding: '10px 6px', background: 'linear-gradient(180deg, var(--tint-orange-bg) 0%, transparent 70%)', borderRadius: '8px', border: '1px solid var(--tint-orange-border)', borderTop: '3px solid var(--poke-orange)' }}
                     title="Feat points are used to buy features. Gain points from leveling up."
                 >
                     <div style={{ fontSize: '12px', color: 'var(--poke-orange-dark)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Feat Pts</div>
-                    <div style={{ fontSize: '20px', fontWeight: 'bold', color: (trainer.featPoints || 0) > 0 ? 'var(--poke-orange-text)' : 'var(--text-muted)', lineHeight: 1.2 }}>{trainer.featPoints || 0}</div>
+                    <div key={trainer.featPoints || 0} className="value-pulse" style={{ fontSize: '20px', fontWeight: 'bold', color: (trainer.featPoints || 0) > 0 ? 'var(--poke-orange-text)' : 'var(--text-muted)', lineHeight: 1.2 }}>{trainer.featPoints || 0}</div>
                 </div>
                 <div
                     style={{ textAlign: 'center', padding: '10px 6px', background: 'var(--tint-purple-bg)', borderRadius: '8px', border: '1px solid var(--tint-purple-border)', borderTop: '3px solid var(--color-purple)', cursor: 'pointer' }}
@@ -288,7 +336,7 @@ const TrainerProfile = () => {
                     onClick={() => document.getElementById('trainer-badges-section')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })}
                 >
                     <div style={{ fontSize: '12px', color: 'var(--color-purple)', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: '0.5px' }}>🏅 Badges</div>
-                    <div style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--color-purple)', lineHeight: 1.2 }}>{badges.length}</div>
+                    <div key={badges.length} className="value-pulse" style={{ fontSize: '20px', fontWeight: 'bold', color: 'var(--color-purple)', lineHeight: 1.2 }}>{badges.length}</div>
                 </div>
             </div>
 
@@ -454,7 +502,7 @@ const TrainerProfile = () => {
                             {RIBBON_TYPES.map(({ key, icon, label }) => {
                                 const count = ribbons[key] || 0;
                                 return (
-                                    <div key={key} className="detail-tile" style={{ cursor: 'default', padding: '8px 6px' }}>
+                                    <div key={key} className="detail-tile ribbon-tile" style={{ cursor: 'default', padding: '8px 6px' }}>
                                         <div style={{ fontSize: '12px', fontWeight: 'bold', color: 'var(--text-muted)' }}>
                                             {icon} {label}
                                         </div>
@@ -482,7 +530,7 @@ const TrainerProfile = () => {
                             {customRibbons.map((ribbon) => {
                                 const count = ribbon.count || 0;
                                 return (
-                                    <div key={ribbon.id} className="detail-tile" style={{ cursor: 'default', padding: '8px 6px' }}>
+                                    <div key={ribbon.id} className="detail-tile ribbon-tile" style={{ cursor: 'default', padding: '8px 6px' }}>
                                         <button
                                             onClick={() => handleRemoveCustomRibbon(ribbon)}
                                             className="detail-tile-remove"

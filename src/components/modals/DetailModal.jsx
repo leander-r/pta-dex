@@ -5,7 +5,7 @@
 // The actual per-type layout lives in sibling DetailModal*Details.jsx
 // files — this is just the modal chrome + type dispatch.
 
-import { getTypeColor } from '../../utils/typeUtils.js';
+import { getTypeColor, getTypeIcon } from '../../utils/typeUtils.js';
 import useModalKeyboard from '../../hooks/useModalKeyboard.js';
 import { useDetailModal } from '../../contexts/index.js';
 import MoveDetails from './DetailModalMoveDetails.jsx';
@@ -34,7 +34,7 @@ const DetailModal = () => {
 
     const getIcon = () => {
         switch (detailModal.type) {
-            case 'move': return '⚔️';
+            case 'move': return getTypeIcon(detailModal.data?.type) || '⚔️';
             case 'feature': return '⚡';
             case 'trainerClass': return '🎓';
             case 'ability': return '✨';

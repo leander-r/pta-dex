@@ -13,6 +13,14 @@ export const TYPE_COLORS = {
     steel: '#B8B8D0', fairy: '#EE99AC'
 };
 
+export const TYPE_ICONS = {
+    normal: '⭐', fire: '🔥', water: '💧', electric: '⚡',
+    grass: '🌿', ice: '❄️', fighting: '🥊', poison: '☠️',
+    ground: '⛰️', flying: '🪽', psychic: '🔮', bug: '🐛',
+    rock: '🪨', ghost: '👻', dragon: '🐉', dark: '🌑',
+    steel: '⚙️', fairy: '✨'
+};
+
 export const STAT_COLORS = {
     HP: '#4caf50', ATK: '#f44336', DEF: '#2196f3',
     SATK: '#9c27b0', SDEF: '#ff9800', SPD: '#00bcd4',
@@ -24,6 +32,11 @@ export const STAT_COLORS = {
  * Get type color for styling
  */
 export const getTypeColor = (type) => TYPE_COLORS[type?.toLowerCase()] || '#999';
+
+/**
+ * Get type icon glyph for display next to a type name/pill
+ */
+export const getTypeIcon = (type) => TYPE_ICONS[type?.toLowerCase()] || '';
 
 /**
  * Returns 'white' or a dark text color for best WCAG contrast against hexColor.

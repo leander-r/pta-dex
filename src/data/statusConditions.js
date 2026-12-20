@@ -25,6 +25,7 @@ export const STATUS_CONDITIONS = [
         label: 'Badly Poisoned',
         icon: '💀',
         color: '#6a1b9a',
+        severe: true,
         mechanic: 'SDEF treated as −2 combat stages for damage calculations. Damage increases each round.'
     },
     {

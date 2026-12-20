@@ -100,8 +100,15 @@ const PokemonCard = ({
                 secondaryType={secondaryType}
             />
 
-            {/* Tab Content */}
-            <div style={{ padding: '15px', overflowY: 'auto', maxHeight: 'calc(100vh - 240px)' }}>
+            {/* Tab Content — a faint type-tinted wash bleeds down from the header so
+                the type identity carries past the 4px side borders, fading to the
+                plain surface before it could affect content legibility. */}
+            <div style={{
+                padding: '15px',
+                overflowY: 'auto',
+                maxHeight: 'calc(100vh - 240px)',
+                background: `linear-gradient(180deg, var(--type-shadow-color) 0%, transparent 140px)`
+            }}>
 
                 {editTab === 'info' && (
                     <PokemonCardInfoTab pokemon={pokemon} updatePokemon={updatePokemon} deletePokemon={deletePokemon} />

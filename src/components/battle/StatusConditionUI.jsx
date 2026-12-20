@@ -32,7 +32,14 @@ const StatusConditionUI = ({ selectedPokemon, updatePokemon }) => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '13px', fontWeight: 'bold', color: 'var(--text-secondary)' }}>Status Conditions</span>
                     {activeConditions.map(c => (
-                        <span key={c.key} style={{ fontSize: '11px', padding: '1px 6px', borderRadius: '10px', background: c.color, color: 'white', fontWeight: 'bold' }}>
+                        <span
+                            key={c.key}
+                            className={c.severe ? 'status-chip-severe' : ''}
+                            style={{
+                                fontSize: '11px', padding: '1px 6px', borderRadius: '10px', color: 'white', fontWeight: 'bold',
+                                background: c.severe ? `linear-gradient(135deg, ${c.color}, #2d0a40)` : c.color,
+                            }}
+                        >
                             {c.icon} {c.label}
                         </span>
                     ))}
@@ -55,10 +62,11 @@ const StatusConditionUI = ({ selectedPokemon, updatePokemon }) => {
                                     onClick={() => updatePokemon && updatePokemon(selectedPokemon.id, {
                                         statusConditions: { ...conditions, [cond.key]: !isActive }
                                     })}
+                                    className={isActive && cond.severe ? 'status-chip-severe' : ''}
                                     style={{
                                         padding: '3px 8px', borderRadius: '12px',
                                         border: isActive ? `2px solid ${cond.color}` : '1px solid var(--border-medium, #ccc)',
-                                        background: isActive ? cond.color : 'transparent',
+                                        background: isActive ? (cond.severe ? `linear-gradient(135deg, ${cond.color}, #2d0a40)` : cond.color) : 'transparent',
                                         color: isActive ? 'white' : 'var(--text-secondary)',
                                         cursor: 'pointer', fontSize: '12px',
                                         fontWeight: isActive ? 'bold' : 'normal',

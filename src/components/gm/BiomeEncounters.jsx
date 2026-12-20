@@ -5,6 +5,41 @@
 
 import { useState, useMemo, useCallback } from 'react';
 import toast from '../../utils/toast.js';
+import { getPokemonSprite } from '../../utils/pokemonSprite.js';
+
+// Sprite-grid tile with a load-failure fallback — same pattern as the collapsed
+// roster tile's avatar, since these are plain species-name strings with no
+// guarantee every name resolves to a real Showdown sprite slug.
+const BiomeSpriteTile = ({ species }) => {
+    const [failed, setFailed] = useState(false);
+    const src = getPokemonSprite({ species });
+    return (
+        <div
+            className="biome-chip"
+            style={{
+                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2,
+                padding: '6px 4px 4px', borderRadius: 6,
+                background: 'var(--surface-bg)', border: '1px solid var(--border-light)',
+                transition: 'background 0.15s',
+            }}
+        >
+            <div style={{ width: 32, height: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                {src && !failed ? (
+                    <img
+                        src={src}
+                        alt=""
+                        loading="lazy"
+                        onError={() => setFailed(true)}
+                        style={{ width: 32, height: 32, imageRendering: 'pixelated', objectFit: 'contain' }}
+                    />
+                ) : (
+                    <span style={{ fontSize: 16, opacity: 0.35 }}>⬤</span>
+                )}
+            </div>
+            <span style={{ fontSize: 11, color: 'var(--text-secondary)', textAlign: 'center', lineHeight: 1.2 }}>{species}</span>
+        </div>
+    );
+};
 
 const BIOMES = [
     {
@@ -91,6 +126,8 @@ const BiomeEncounters = () => {
     const [selectedBiome, setSelectedBiome] = useState('forest');
     const [search, setSearch] = useState('');
     const [rolled, setRolled] = useState(null);
+    const [rollTs, setRollTs] = useState(0);
+    const [spriteView, setSpriteView] = useState(false);
 
     const biome = BIOMES.find(b => b.id === selectedBiome);
 
@@ -104,6 +141,7 @@ const BiomeEncounters = () => {
         const pool = search.trim() && filtered.length > 0 ? filtered : biome.pokemon;
         const pick = pool[Math.floor(Math.random() * pool.length)];
         setRolled(pick);
+        setRollTs(Date.now());
         toast.success(`Rolled: ${pick}`);
     }, [biome, filtered, search]);
 
@@ -168,7 +206,7 @@ const BiomeEncounters = () => {
                     </button>
                 </h3>
                 {rolled && (
-                    <div style={{
+                    <div key={rollTs} className="roll-flash" style={{
                         margin: '10px 0 0', padding: '8px 14px', borderRadius: 8,
                         background: 'var(--tint-purple-bg)', border: '1px solid var(--tint-purple-border)',
                         fontSize: 14, fontWeight: 700, color: 'var(--color-purple)',
@@ -191,24 +229,47 @@ const BiomeEncounters = () => {
                     </div>
                 )}
                 <div style={{ paddingTop: 14 }}>
-                    <input
-                        type="search"
-                        placeholder="Filter Pokémon…"
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                        style={{
-                            width: '100%', padding: '7px 12px',
-                            borderRadius: 8, marginBottom: 12,
-                            border: '1px solid var(--border-light)',
-                            background: 'var(--surface-bg)',
-                            color: 'var(--text-primary)', fontSize: 14,
-                            boxSizing: 'border-box',
-                        }}
-                    />
+                    <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+                        <input
+                            type="search"
+                            placeholder="Filter Pokémon…"
+                            value={search}
+                            onChange={e => setSearch(e.target.value)}
+                            style={{
+                                flex: 1, padding: '7px 12px',
+                                borderRadius: 8,
+                                border: '1px solid var(--border-light)',
+                                background: 'var(--surface-bg)',
+                                color: 'var(--text-primary)', fontSize: 14,
+                                boxSizing: 'border-box',
+                            }}
+                        />
+                        <button
+                            onClick={() => setSpriteView(v => !v)}
+                            title={spriteView ? 'Switch to text list' : 'Switch to sprite grid'}
+                            style={{
+                                flexShrink: 0, padding: '7px 12px', borderRadius: 8,
+                                border: '1px solid var(--border-light)',
+                                background: spriteView ? 'var(--gradient-purple)' : 'var(--surface-bg)',
+                                color: spriteView ? 'white' : 'var(--text-secondary)',
+                                fontSize: 13, fontWeight: 700, cursor: 'pointer', whiteSpace: 'nowrap',
+                            }}
+                        >
+                            {spriteView ? '🖼️ Sprites' : '📝 Text'}
+                        </button>
+                    </div>
                     {filtered.length === 0 ? (
                         <p style={{ fontSize: 13, color: 'var(--text-muted)', textAlign: 'center', padding: '12px 0' }}>
                             No Pokémon match "{search}"
                         </p>
+                    ) : spriteView ? (
+                        <div style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))',
+                            gap: 6,
+                        }}>
+                            {filtered.map(p => <BiomeSpriteTile key={p} species={p} />)}
+                        </div>
                     ) : (
                         <div style={{
                             display: 'grid',
