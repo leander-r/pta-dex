@@ -76,15 +76,18 @@ const PokemonCardHeader = ({
                 dropped Discard's contrast under 3:1). The second type is shown via
                 the type badges below and a thin two-tone strip along the bottom
                 edge, not by discoloring the whole header. */}
-            <div style={{
-                position: 'relative',
-                background: `repeating-linear-gradient(135deg, rgba(255,255,255,0.09) 0px, rgba(255,255,255,0.09) 2px, transparent 2px, transparent 14px), ${primaryColor}`,
-                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.1)',
-                padding: '15px',
-                paddingBottom: secondaryType ? '19px' : '15px',
-                color: headerTextColor,
-                textShadow: headerTextColor === 'white' ? '0 1px 3px rgba(0,0,0,0.5)' : 'none'
-            }}>
+            <div
+                className="pokemon-expanded-header-bg"
+                style={{
+                    position: 'relative',
+                    background: `radial-gradient(circle at var(--header-glow-pos, 65px 50%), color-mix(in srgb, ${primaryColor} 55%, white) 0%, transparent 65%), ${primaryColor}`,
+                    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.1)',
+                    padding: '15px',
+                    paddingBottom: secondaryType ? '19px' : '15px',
+                    color: headerTextColor,
+                    textShadow: headerTextColor === 'white' ? '0 1px 3px rgba(0,0,0,0.5)' : 'none'
+                }}
+            >
                 {secondaryType && (
                     <div aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '4px', display: 'flex' }}>
                         <div style={{ flex: 1, background: primaryColor }} />

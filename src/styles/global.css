@@ -5051,6 +5051,12 @@
                 width: 54px;
                 height: 54px;
             }
+
+            /* Header glow (below) is centered behind the sprite's medallion — its
+               position has to track the sprite's own mobile size/position override. */
+            .pokemon-expanded-header-bg {
+                --header-glow-pos: 47px 47px;
+            }
         }
 
         /* EXP/Nature info grid */
