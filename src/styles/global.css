@@ -5087,10 +5087,11 @@
         /* The header keeps its own light-on-type-color scheme regardless of
            page theme, but the site-wide `[data-theme="dark"] input` rule
            (higher up, same !important) would otherwise paint this field
-           near-black. Higher specificity (class + attribute) wins it back. */
+           near-black with a visible box. Higher specificity (class + attribute)
+           wins it back to blending in as plain text, same as light mode. */
         [data-theme="dark"] .pokemon-expanded-nickname {
-            background: rgba(255, 255, 255, 0.2) !important;
-            border-color: rgba(255, 255, 255, 0.45) !important;
+            background: none !important;
+            border: none !important;
             color: inherit !important;
         }
 
