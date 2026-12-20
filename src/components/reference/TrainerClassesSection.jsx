@@ -5,6 +5,13 @@
 import { useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
 import { useDetailModal, useFilter } from '../../contexts/index.js';
+import { usePagination, PageRangeLabel, Pager } from './referenceShared.jsx';
+
+// This section groups classes by Base Class family rather than a flat list, so
+// pagination here paginates by FAMILY (not individual class) to avoid splitting a
+// family's base + advanced classes across two pages. A smaller page size than the
+// other Reference sections' 50/page suits the family-group unit.
+const FAMILIES_PER_PAGE = 6;
 
 const STAT_LABELS = { hp: 'HP', atk: 'ATK', def: 'DEF', satk: 'SATK', sdef: 'SDEF', spd: 'SPD' };
 
@@ -42,6 +49,17 @@ const TrainerClassesSection = () => {
 
     const filteredNames = useMemo(() => new Set(filteredClasses.map(([name]) => name)), [filteredClasses]);
     const totalClasses = allClasses.length;
+
+    // Only families with at least one visible (filtered-in) member — matches what
+    // actually renders, so the pager's page count reflects what's really there.
+    const visibleFamilies = useMemo(() =>
+        baseClasses.filter(([baseName, baseData]) =>
+            [baseName, ...(baseData.advancedClasses || [])].some(n => filteredNames.has(n))
+        ),
+    [baseClasses, filteredNames]);
+
+    const { page, setPage, totalPages, pageItems: pagedFamilies, listRef } =
+        usePagination(visibleFamilies, filter, FAMILIES_PER_PAGE);
 
     return (
         <div>
@@ -94,12 +112,13 @@ const TrainerClassesSection = () => {
             </div>
 
             {/* Results Count */}
-            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                Showing {filteredClasses.length} of {totalClasses} classes
+            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <span>Showing {filteredClasses.length} of {totalClasses} classes</span>
+                <PageRangeLabel page={page} pageSize={FAMILIES_PER_PAGE} total={visibleFamilies.length} />
             </div>
 
             {/* Classes List — grouped by Base Class family */}
-            <div style={{ maxHeight: 'min(600px, 70vh)', overflowY: 'auto' }}>
+            <div ref={listRef}>
                 {filteredClasses.length === 0 ? (
                     <div className="empty-state">
                         <span className="empty-state-icon">🎓</span>
@@ -107,7 +126,7 @@ const TrainerClassesSection = () => {
                         <p className="empty-state-description">Try a different search term.</p>
                     </div>
                 ) : (
-                    baseClasses.map(([baseName, baseData]) => {
+                    pagedFamilies.map(([baseName, baseData]) => {
                         const advNames = baseData.advancedClasses || [];
                         const groupNames = [baseName, ...advNames].filter(n => filteredNames.has(n));
                         if (groupNames.length === 0) return null;
@@ -170,6 +189,8 @@ const TrainerClassesSection = () => {
                     })
                 )}
             </div>
+
+            <Pager page={page} setPage={setPage} totalPages={totalPages} total={visibleFamilies.length} pageSize={FAMILIES_PER_PAGE} listRef={listRef} />
         </div>
     );
 };

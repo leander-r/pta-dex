@@ -450,6 +450,7 @@ export const DataProvider = ({ children }) => {
                 title: `Overwrite Slot ${index + 1}?`,
                 message: `This will replace the existing save "${saveSlots[index].slotName}". Continue?`,
                 confirmLabel: 'Overwrite',
+                danger: true,
                 onConfirm: () => doSave(slotName || saveSlots[index].slotName)
             });
         } else {
@@ -464,6 +465,7 @@ export const DataProvider = ({ children }) => {
             title: `Load Slot ${index + 1}?`,
             message: `"${slot.slotName}" — Current progress will be replaced. Continue?`,
             confirmLabel: 'Load',
+            danger: true,
             onConfirm: () => {
                 try {
                     // A slot saved before a schema change (e.g. the old `pokemon` array ->

@@ -159,7 +159,7 @@ const CardExportModal = () => {
                 </div>
 
                 {/* Scrollable content: tabs + card preview */}
-                <div style={{ overflowY: 'auto', flex: 1, padding: '20px 25px' }}>
+                <div className="modal-body" style={{ overflowY: 'auto', flex: 1, padding: '20px 25px' }}>
                     <div role="tablist" className="tabs" onKeyDown={handleTabKeyDown}>
                         <button
                             role="tab"

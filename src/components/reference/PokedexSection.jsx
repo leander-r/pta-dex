@@ -762,7 +762,7 @@ const SpeciesDetail = ({ species, evolvedFromMap, allSpecies }) => {
 
 const inputStyle = {
     padding: '7px 10px', borderRadius: '8px',
-    border: '1px solid var(--input-border)',
+    border: '1px solid var(--border-medium)',
     background: 'var(--input-bg)', fontSize: '13px',
     color: 'var(--text-primary)', outline: 'none',
     boxSizing: 'border-box', width: '100%'

@@ -817,7 +817,7 @@ const BattleTab = () => {
                                                 value={acOverride}
                                                 onChange={(e) => setAcOverride(e.target.value)}
                                                 placeholder={selectedMove ? defaultACLabel : 'default'}
-                                                style={{ width: '70px', padding: '4px 8px', borderRadius: '4px', border: acOverride !== '' ? '2px solid var(--color-purple)' : '1px solid var(--border-medium)', fontSize: '13px', textAlign: 'center', background: acOverride !== '' ? 'var(--input-bg-hover)' : 'var(--input-bg)', color: 'var(--text-primary)' }}
+                                                style={{ width: '70px', padding: '4px 8px', borderRadius: '4px', border: acOverride !== '' ? '2px solid var(--color-purple)' : '1px solid var(--border-medium)', fontSize: '13px', textAlign: 'center', background: 'var(--input-bg)', color: 'var(--text-primary)' }}
                                             />
                                             {acOverride !== '' ? (
                                                 <button onClick={() => setAcOverride('')} style={{ padding: '4px 8px', background: 'var(--tint-fail-bg)', color: 'var(--color-danger-text)', border: '1px solid var(--tint-fail-border)', borderRadius: '4px', cursor: 'pointer', fontSize: '13px' }} title="Clear AC override" aria-label="Clear AC override">✕ Clear</button>

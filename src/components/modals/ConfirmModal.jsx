@@ -122,7 +122,7 @@ const ConfirmModal = () => {
                     </button>
                 </div>
 
-                <div style={{ padding: '16px 25px 8px 25px', overflowY: 'auto', flex: 1 }}>
+                <div className="modal-body" style={{ padding: '16px 25px 8px 25px', overflowY: 'auto', flex: 1 }}>
                     {message.split('\n').map((line, i) => (
                         <p key={i} style={{ margin: '0 0 6px 0', lineHeight: '1.5' }}>{line}</p>
                     ))}

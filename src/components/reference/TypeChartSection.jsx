@@ -22,6 +22,14 @@ const TypeBadge = ({ type, size = 'md', onClick, style = {} }) => {
                 background: getTypeColor(type),
                 color: getContrastTextColor(getTypeColor(type)),
                 fontWeight: 'bold',
+                // Match the same uppercase/letter-spacing/shadow "pill" language used by
+                // .type-pill-single everywhere else type chips appear — this component
+                // keeps its own sm/md/lg sizes (used deliberately for density reasons:
+                // "lg" for the type-selector row, "sm" for the dense weak/resist/immune
+                // lists), so it can't adopt the fixed-size shared class directly.
+                textTransform: 'uppercase',
+                letterSpacing: '0.4px',
+                boxShadow: '0 2px 5px rgba(0, 0, 0, 0.2)',
                 display: 'inline-flex',
                 alignItems: 'center',
                 cursor: onClick ? 'pointer' : 'default',

@@ -466,7 +466,7 @@ const CustomSpeciesModal = () => {
                         ×
                     </button>
                 </div>
-                <div className="modal-content" style={{ overflowY: 'auto', flex: 1 }}>
+                <div className="modal-content modal-body" style={{ overflowY: 'auto', flex: 1 }}>
                     {/* Data Status */}
                     <div style={{ fontSize: '10px', color: 'var(--text-secondary)', marginBottom: '10px' }}>
                         Game Data: {totalMoves} moves, {totalAbilities} abilities loaded

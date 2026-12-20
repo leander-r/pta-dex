@@ -67,7 +67,7 @@ const PrintSheetModal = () => {
                 </div>
 
                 {/* Body */}
-                <div style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
+                <div className="modal-body" style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
                     <p style={{ margin: '0 0 16px', fontSize: '13px', color: 'var(--text-secondary)' }}>
                         Click <strong>Print / Save as PDF</strong> to open a print-ready sheet in a new tab.
                         Your browser's print dialog will appear — choose "Save as PDF" to export.

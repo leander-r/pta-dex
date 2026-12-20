@@ -7,6 +7,7 @@
 import { useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
 import { useDetailModal, useFilter } from '../../contexts/index.js';
+import { usePagination, PageRangeLabel, Pager } from './referenceShared.jsx';
 
 const GENERAL_CATEGORIES = ['General', 'General (Free)', 'Arms'];
 
@@ -53,6 +54,7 @@ const TrainerFeaturesSection = () => {
     }, [allFeatures, filter]);
 
     const totalFeatures = allFeatures.length;
+    const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredFeatures, filter);
 
     return (
         <div>
@@ -111,12 +113,13 @@ const TrainerFeaturesSection = () => {
             </div>
 
             {/* Results Count */}
-            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                Showing {filteredFeatures.length} of {totalFeatures} features
+            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <span>Showing {filteredFeatures.length} of {totalFeatures} features</span>
+                <PageRangeLabel page={page} total={filteredFeatures.length} />
             </div>
 
             {/* Features List */}
-            <div style={{ maxHeight: 'min(550px, 65vh)', overflowY: 'auto' }}>
+            <div ref={listRef}>
                 {filteredFeatures.length === 0 ? (
                     <div className="empty-state">
                         <span className="empty-state-icon">🌟</span>
@@ -125,7 +128,7 @@ const TrainerFeaturesSection = () => {
                     </div>
                 ) : (
                     <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', padding: '2px' }}>
-                    {filteredFeatures.map(([name, data]) => (
+                    {pageItems.map(([name, data]) => (
                         <div
                             key={name}
                             className="detail-tile"
@@ -174,6 +177,8 @@ const TrainerFeaturesSection = () => {
                     </div>
                 )}
             </div>
+
+            <Pager page={page} setPage={setPage} totalPages={totalPages} total={filteredFeatures.length} listRef={listRef} />
         </div>
     );
 };

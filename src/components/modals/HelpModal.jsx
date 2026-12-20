@@ -278,7 +278,7 @@ const HelpModal = () => {
                     </button>
                 </div>
 
-                <div style={{ padding: '20px 25px 25px', fontSize: '14px', lineHeight: '1.6', color: 'var(--text-color)', overflowY: 'auto', flex: 1 }}>
+                <div className="modal-body" style={{ padding: '20px 25px 25px', fontSize: '14px', lineHeight: '1.6', color: 'var(--text-color)', overflowY: 'auto', flex: 1 }}>
                     <Body />
                 </div>
             </div>

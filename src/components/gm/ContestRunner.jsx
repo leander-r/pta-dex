@@ -912,7 +912,7 @@ const ContestRunner = () => {
                     )}
                 </div>
                 <button
-                    onClick={() => showConfirm({ title: 'Start New Contest?', message: 'This will discard the final standings and appeal log from this contest. Are you sure?', onConfirm: handleReset })}
+                    onClick={() => showConfirm({ title: 'Start New Contest?', message: 'This will discard the final standings and appeal log from this contest. Are you sure?', danger: true, onConfirm: handleReset })}
                     style={{ width: '100%', padding: '10px', borderRadius: 8, border: '1px solid var(--border-light)', background: 'var(--surface-bg)', color: 'var(--text-primary)', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
                 >
                     ↺ New Contest
@@ -976,7 +976,7 @@ const ContestRunner = () => {
                         </label>
                     )}
                     <button
-                        onClick={() => showConfirm({ title: 'Abandon Contest?', message: 'This will reset all scores, judges, and turn history. Are you sure?', onConfirm: handleReset })}
+                        onClick={() => showConfirm({ title: 'Abandon Contest?', message: 'This will reset all scores, judges, and turn history. Are you sure?', danger: true, onConfirm: handleReset })}
                         title="Abandon this contest and return to setup"
                         style={{ padding: '5px 12px', borderRadius: 6, border: '1px solid var(--border-light)', background: 'var(--surface-bg)', color: 'var(--text-muted)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
                     >

@@ -5,6 +5,7 @@
 import { useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
 import { useDetailModal, useFilter } from '../../contexts/index.js';
+import { usePagination, PageRangeLabel, Pager } from './referenceShared.jsx';
 
 /**
  * AbilitiesSection - Display and search abilities database
@@ -29,6 +30,7 @@ const AbilitiesSection = () => {
     }, [filter]);
 
     const totalAbilities = Object.keys(GAME_DATA.abilities || {}).length;
+    const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredAbilities, filter);
 
     const quickTerms = ['weather', 'contact', 'stat', 'damage', 'STAB', 'immunity', 'heal', 'status'];
 
@@ -100,12 +102,13 @@ const AbilitiesSection = () => {
             </div>
 
             {/* Results Count */}
-            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                Showing {filteredAbilities.length} of {totalAbilities} abilities
+            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <span>Showing {filteredAbilities.length} of {totalAbilities} abilities</span>
+                <PageRangeLabel page={page} total={filteredAbilities.length} />
             </div>
 
             {/* Abilities List */}
-            <div style={{ maxHeight: 'min(500px, 65vh)', overflowY: 'auto' }}>
+            <div ref={listRef}>
                 {filteredAbilities.length === 0 ? (
                     <div className="empty-state">
                         <span className="empty-state-icon">🔍</span>
@@ -114,7 +117,7 @@ const AbilitiesSection = () => {
                     </div>
                 ) : (
                     <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', padding: '2px' }}>
-                    {filteredAbilities.map(([name, desc]) => (
+                    {pageItems.map(([name, desc]) => (
                         <div
                             key={name}
                             className="detail-tile"
@@ -141,6 +144,8 @@ const AbilitiesSection = () => {
                     </div>
                 )}
             </div>
+
+            <Pager page={page} setPage={setPage} totalPages={totalPages} total={filteredAbilities.length} listRef={listRef} />
         </div>
     );
 };

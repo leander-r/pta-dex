@@ -1047,8 +1047,8 @@
         }
 
         select:focus-visible {
-            outline: 2px solid var(--poke-orange);
-            outline-offset: 1px;
+            outline: none;
+            box-shadow: var(--focus-ring);
         }
         
         /* Styled select with gradient border accent */
@@ -1575,6 +1575,14 @@
 
         @media (max-width: 360px) {
             .pokemon-roster-grid {
+                gap: 6px;
+            }
+
+            /* [data-compact="true"] .pokemon-roster-grid (above) has higher specificity
+               than the plain class selector just above, so it always wins regardless of
+               viewport width — without this override, a ≤360px phone with Compact Mode
+               on gets the compact tier's 8px instead of this breakpoint's tighter 6px. */
+            [data-compact="true"] .pokemon-roster-grid {
                 gap: 6px;
             }
         }
@@ -5609,8 +5617,8 @@
             transform: scale(0.96);
         }
         .hp-btn:focus-visible {
-            outline: 2px solid var(--poke-orange);
-            outline-offset: 2px;
+            outline: none;
+            box-shadow: var(--focus-ring);
         }
 
         /* Hide spinner arrows on the HP tracker custom amount input */
@@ -5718,8 +5726,8 @@
             background: var(--bg-secondary) !important;
         }
         .move-select-btn:focus-visible {
-            outline: 2px solid var(--poke-orange);
-            outline-offset: -2px;
+            outline: none;
+            box-shadow: var(--focus-ring);
         }
 
         .skill-select-btn {
@@ -6068,7 +6076,21 @@
         }
 
         [data-compact="true"] .inventory-item-card {
-            padding: 8px 10px;
+            padding: 8px;
+        }
+
+        /* Compact: the shared tile/grid primitive used by the Reference tab's
+           Pokédex/Moves/Abilities/Natures/Trainer-Classes/Trainer-Features grids,
+           Trainer badges/ribbons, and Custom Species pickers — previously had no
+           compact override at all even though its .pokemon-roster-tile/
+           .inventory-item-card subclasses did, so most of the app ignored this
+           toggle. */
+        [data-compact="true"] .detail-tile,
+        [data-compact="true"] .detail-tile-filled {
+            padding: 7px;
+        }
+        [data-compact="true"] .detail-tile-grid {
+            gap: 7px;
         }
 
         [data-compact="true"] .section-title {
@@ -6180,6 +6202,16 @@
         /* Compact: form groups */
         [data-compact="true"] .form-group {
             margin-bottom: 8px;
+        }
+
+        /* Compact: modal body content. Modal headers rely on a -25px inline negative
+           margin to span the outer .modal shell's 25px padding edge-to-edge, so that
+           outer shell's own padding can't be safely reduced here without also touching
+           every modal's header margin — this targets the scrollable body section below
+           the header instead, which has no such coupling. Needs !important since each
+           modal sets its own inline padding for the non-compact case. */
+        [data-compact="true"] .modal-body {
+            padding: 14px 18px !important;
         }
 
         /* ============================================================

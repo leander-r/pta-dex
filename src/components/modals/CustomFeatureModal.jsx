@@ -143,7 +143,7 @@ const CustomFeatureModal = () => {
                         ×
                     </button>
                 </div>
-                <div className="modal-content" style={{ overflowY: 'auto', flex: 1 }}>
+                <div className="modal-content modal-body" style={{ overflowY: 'auto', flex: 1 }}>
                     <div className="form-group">
                         <label>Feature Name *</label>
                         <input

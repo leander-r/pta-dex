@@ -123,7 +123,7 @@ const DetailModal = () => {
                     </button>
                 </div>
 
-                <div className="p-20" style={{ overflowY: 'auto', flex: 1, padding: '20px 25px' }}>
+                <div className="p-20 modal-body" style={{ overflowY: 'auto', flex: 1, padding: '20px 25px' }}>
                     {/* Move Details */}
                     {detailModal.type === 'move' && detailModal.data && (
                         <MoveDetails data={detailModal.data} moveName={detailModal.name} />

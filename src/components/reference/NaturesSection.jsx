@@ -4,6 +4,7 @@
 
 import { useState, useMemo } from 'react';
 import { GAME_DATA } from '../../data/configs.js';
+import { usePagination, PageRangeLabel, Pager } from './referenceShared.jsx';
 
 const STAT_OPTIONS = ['', 'hp', 'atk', 'def', 'satk', 'sdef', 'spd'];
 const STAT_LABELS = { '': 'All', 'hp': 'HP', 'atk': 'ATK', 'def': 'DEF', 'satk': 'SATK', 'sdef': 'SDEF', 'spd': 'SPD' };
@@ -66,6 +67,8 @@ const NaturesSection = () => {
 
         return entries;
     }, [filter]);
+
+    const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredNatures, filter);
 
     const quickStats = ['atk', 'def', 'satk', 'sdef', 'spd'];
 
@@ -183,11 +186,12 @@ const NaturesSection = () => {
             </div>
 
             {/* Results Count */}
-            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                Showing {filteredNatures.length} of {totalNatures} natures
+            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <span>Showing {filteredNatures.length} of {totalNatures} natures</span>
+                <PageRangeLabel page={page} total={filteredNatures.length} />
             </div>
 
-            <div style={{ position: 'relative' }}>
+            <div style={{ position: 'relative' }} ref={listRef}>
             <div style={{ overflowX: 'auto' }} className="natures-table-scroll">
                 {filteredNatures.length === 0 ? (
                     <div className="empty-state">
@@ -207,7 +211,7 @@ const NaturesSection = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            {filteredNatures.map(([nature, data], index) => (
+                            {pageItems.map(([nature, data], index) => (
                                 <tr key={nature} style={{ background: index % 2 === 0 ? 'var(--bg-light)' : 'var(--input-bg)' }}>
                                     <td style={{ padding: '8px', fontWeight: 'bold', color: 'var(--text-primary)' }}>{nature}</td>
                                     <td style={{ padding: '8px', textAlign: 'center', color: data.buff ? 'var(--stat-hp)' : 'var(--text-muted)', fontWeight: 'bold' }}>
@@ -234,6 +238,8 @@ const NaturesSection = () => {
                 pointerEvents: 'none'
             }} />
             </div>
+
+            <Pager page={page} setPage={setPage} totalPages={totalPages} total={filteredNatures.length} listRef={listRef} />
         </div>
     );
 };

@@ -872,7 +872,7 @@ const PokemonCardInfoTab = ({ pokemon, updatePokemon, deletePokemon }) => {
                         min="1"
                         max="100"
                         aria-label="Set Pokémon level"
-                        style={{ width: '90px', padding: '10px', borderRadius: '6px', border: `1px solid ${hasLevelChange ? 'var(--color-purple)' : 'var(--border-medium)'}`, background: 'var(--input-bg)', color: 'var(--text-primary)', boxSizing: 'border-box' }}
+                        style={{ width: '90px', padding: '10px', borderRadius: '6px', border: hasLevelChange ? '2px solid var(--color-purple)' : '1px solid var(--border-medium)', background: 'var(--input-bg)', color: 'var(--text-primary)', boxSizing: 'border-box' }}
                     />
                     {hasLevelChange && (
                         <>

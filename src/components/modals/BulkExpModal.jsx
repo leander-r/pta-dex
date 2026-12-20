@@ -178,7 +178,7 @@ const BulkExpModal = () => {
                     </button>
                 </div>
 
-                <div className="modal-content" style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
+                <div className="modal-content modal-body" style={{ padding: '20px', overflowY: 'auto', flex: 1 }}>
                     {/* Party Pokemon List */}
                     {party.length === 0 ? (
                         <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-muted)' }}>

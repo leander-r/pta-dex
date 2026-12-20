@@ -7,6 +7,7 @@ import { GAME_DATA } from '../../data/configs.js';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { POKEMON_TYPES } from '../../data/typeChart.js';
 import { useDetailModal, useFilter } from '../../contexts/index.js';
+import { usePagination, PageRangeLabel, Pager } from './referenceShared.jsx';
 
 /**
  * MovesSection - Display and search moves database
@@ -56,6 +57,7 @@ const MovesSection = () => {
     }, [filter]);
 
     const totalMoves = Object.keys(GAME_DATA.moves || {}).length;
+    const { page, setPage, totalPages, pageItems, listRef } = usePagination(filteredMoves, filter);
 
     return (
         <div>
@@ -160,16 +162,12 @@ const MovesSection = () => {
                 {POKEMON_TYPES.map(type => (
                     <button
                         key={type}
+                        className={`type-pill-single type-${type.toLowerCase()}`}
                         onClick={() => setFilter(prev => ({ ...prev, type: prev.type === type ? '' : type }))}
                         style={{
-                            padding: '4px 8px',
-                            borderRadius: '4px',
-                            border: filter.type === type ? '2px solid var(--moves-type-btn-border)' : '1px solid transparent',
-                            background: getTypeColor(type),
+                            border: filter.type === type ? '2px solid var(--moves-type-btn-border)' : '2px solid transparent',
                             color: getContrastTextColor(getTypeColor(type)),
                             cursor: 'pointer',
-                            fontSize: '12px',
-                            fontWeight: 'bold',
                             opacity: filter.type && filter.type !== type ? 0.5 : 1
                         }}
                     >
@@ -179,12 +177,13 @@ const MovesSection = () => {
             </div>
 
             {/* Results Count */}
-            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)' }}>
-                Showing {filteredMoves.length} of {totalMoves} moves
+            <div style={{ marginBottom: '10px', fontSize: '13px', color: 'var(--text-muted)', display: 'flex', justifyContent: 'space-between', gap: '10px', flexWrap: 'wrap' }}>
+                <span>Showing {filteredMoves.length} of {totalMoves} moves</span>
+                <PageRangeLabel page={page} total={filteredMoves.length} />
             </div>
 
             {/* Moves List */}
-            <div style={{ maxHeight: 'min(550px, 65vh)', overflowY: 'auto' }}>
+            <div ref={listRef}>
                 {filteredMoves.length === 0 ? (
                     <div className="empty-state">
                         <span className="empty-state-icon">⚔️</span>
@@ -193,7 +192,7 @@ const MovesSection = () => {
                     </div>
                 ) : (
                     <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', padding: '2px' }}>
-                    {filteredMoves.map(([move, data]) => (
+                    {pageItems.map(([move, data]) => (
                         <div
                             key={move}
                             className="detail-tile"
@@ -209,14 +208,10 @@ const MovesSection = () => {
 
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
                                     <strong style={{ fontSize: '14px', color: 'var(--text-primary)' }}>{move}</strong>
-                                    <span style={{
-                                        padding: '2px 8px',
-                                        borderRadius: '4px',
-                                        fontSize: '12px',
-                                        fontWeight: 'bold',
-                                        background: getTypeColor(data.type),
-                                        color: getContrastTextColor(getTypeColor(data.type))
-                                    }}>
+                                    <span
+                                        className={`type-pill-single type-${data.type.toLowerCase()}`}
+                                        style={{ color: getContrastTextColor(getTypeColor(data.type)) }}
+                                    >
                                         {data.type}
                                     </span>
                                     <span style={{
@@ -254,6 +249,8 @@ const MovesSection = () => {
                     </div>
                 )}
             </div>
+
+            <Pager page={page} setPage={setPage} totalPages={totalPages} total={filteredMoves.length} listRef={listRef} />
         </div>
     );
 };

@@ -455,7 +455,7 @@ const SaveLoadModal = () => {
                 </div>
 
                 {/* Body */}
-                <div style={{ padding: '16px 25px 20px 25px', overflowY: 'auto', flex: 1 }}>
+                <div className="modal-body" style={{ padding: '16px 25px 20px 25px', overflowY: 'auto', flex: 1 }}>
                     {/* Auto-save */}
                     <AutoBackupSection backups={autoBackups} onLoad={restoreAutoBackup} />
 
