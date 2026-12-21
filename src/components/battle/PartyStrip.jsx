@@ -89,9 +89,10 @@ const PartyStrip = ({ party, selectedPokemonId, onSelect }) => {
         </div>
         {/* Scroll-affordance fade — with up to 6 members this strip can overflow and,
             unlike other scrollable lists in the app, had no hint that there's more
-            to scroll to. Purely decorative (pointer-events none), so it's harmless
-            on a strip that happens to fit without overflowing. */}
-        <div aria-hidden="true" style={{
+            to scroll to. Purely decorative (pointer-events none). Hidden on mobile
+            portrait via CSS below, since .party-strip wraps to a non-scrolling grid
+            there and the fade would otherwise mask the 3rd/6th (rightmost) member. */}
+        <div aria-hidden="true" className="party-strip-fade" style={{
             position: 'absolute', top: 0, right: 0, bottom: '4px', width: '24px',
             background: 'linear-gradient(to right, transparent, var(--surface-bg))',
             pointerEvents: 'none'

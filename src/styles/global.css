@@ -1435,6 +1435,20 @@
             gap: 10px;
         }
 
+        /* Pokédex list view — actual stacked rows, as opposed to the card-grid
+           layout .detail-tile-grid produces. .pokedex-list-row overrides
+           .detail-tile's centered column layout with the inline flex-row style
+           on the button itself; this just controls the row-to-row stacking. */
+        .pokedex-list {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .pokedex-list-row {
+            border-radius: 10px;
+        }
+
         .pokemon-roster-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -4382,6 +4396,11 @@
                 min-width: unset !important;
                 max-width: unset !important;
             }
+            /* Strip no longer scrolls once wrapped into a grid — the fade would
+               otherwise mask the rightmost column (3rd/6th party member). */
+            .party-strip-fade {
+                display: none !important;
+            }
 
             /* Inventory item rows: stack info above quantity controls */
             .inventory-main-row {
@@ -4436,6 +4455,21 @@
             }
             .pokedex-filter-reset {
                 align-self: center;
+            }
+
+            /* Pokédex list rows: a dual-type pill (two badges) is wide enough to crowd
+               the name down to nothing at this width — same fix as the ≤360px BST hide
+               below, just needed earlier here since list rows are a full-width flex row
+               (not a centered card) and so actually compete for horizontal space. */
+            .pokedex-list-row .pokedex-bst {
+                display: none !important;
+            }
+            .pokedex-list-row {
+                gap: 6px !important;
+                padding: 8px 8px !important;
+            }
+            .pokedex-list-row .pokedex-row-id {
+                width: 24px !important;
             }
         }
 

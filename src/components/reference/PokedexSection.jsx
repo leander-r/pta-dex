@@ -783,6 +783,7 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
                     onClick={onRowClick}
                     aria-label={`${species.species} — click to collapse`}
                     aria-expanded={true}
+                    className="pokedex-list-row"
                     style={{
                         width: '100%', display: 'flex', alignItems: 'center', gap: '10px',
                         padding: '10px 12px', border: 'none', cursor: 'pointer',
@@ -801,10 +802,10 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
                             />
                         )}
                     </div>
-                    <span style={{ fontSize: '12px', color: typeof species.id === 'number' ? 'var(--text-muted)' : 'var(--color-purple)', fontWeight: 600, width: '34px', flexShrink: 0, textAlign: 'right' }}>
+                    <span className="pokedex-row-id" style={{ fontSize: '12px', color: typeof species.id === 'number' ? 'var(--text-muted)' : 'var(--color-purple)', fontWeight: 600, width: '34px', flexShrink: 0, textAlign: 'right' }}>
                         {typeof species.id === 'number' ? `#${species.id}` : 'Custom'}
                     </span>
-                    <span style={{ fontWeight: 700, fontSize: '14px', flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <span style={{ fontWeight: 700, fontSize: '14px', flex: 1, minWidth: '48px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {species.species}
                     </span>
                     <DualTypeDisplay types={species.types} />
@@ -831,19 +832,23 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
     return (
         <button
             onClick={onRowClick}
-            className="detail-tile"
+            className="detail-tile pokedex-list-row"
             aria-label={`${species.species} — click to expand`}
             aria-expanded={false}
-            style={{ borderLeft: `4px solid ${getTypeColor(species.types?.[0])}` }}
+            style={{
+                borderLeft: `4px solid ${getTypeColor(species.types?.[0])}`,
+                width: '100%', display: 'flex', flexDirection: 'row', alignItems: 'center',
+                justifyContent: 'flex-start', textAlign: 'left', gap: '10px', padding: '8px 12px',
+            }}
         >
-            <div style={{ width: '44px', height: '44px', flexShrink: 0, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <div style={{ width: '40px', height: '40px', flexShrink: 0, position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <div style={{ position: 'absolute', inset: 0, borderRadius: '8px', background: 'var(--border-light)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: 'var(--text-muted)', opacity: 0.4 }}>◌</div>
                 {spriteUrl && (
                     <img
                         src={spriteUrl}
                         alt={species.species}
                         loading="lazy"
-                        style={{ width: '44px', height: '44px', imageRendering: 'pixelated', objectFit: 'contain', position: 'relative', zIndex: 1 }}
+                        style={{ width: '40px', height: '40px', imageRendering: 'pixelated', objectFit: 'contain', position: 'relative', zIndex: 1 }}
                         onError={e => { e.target.style.display = 'none'; }}
                     />
                 )}
@@ -856,17 +861,17 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
                     )}
                 </div>
             </div>
-            <span style={{ fontSize: '11px', color: typeof species.id === 'number' ? 'var(--text-muted)' : 'var(--color-purple)', fontWeight: 600 }}>
+            <span className="pokedex-row-id" style={{ fontSize: '12px', color: typeof species.id === 'number' ? 'var(--text-muted)' : 'var(--color-purple)', fontWeight: 600, width: '34px', flexShrink: 0, textAlign: 'right' }}>
                 {typeof species.id === 'number' ? `#${species.id}` : 'Custom'}
             </span>
-            <span style={{ fontWeight: 700, fontSize: '13px', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+            <span style={{ fontWeight: 700, fontSize: '14px', flex: 1, minWidth: '48px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {species.species}
             </span>
             <DualTypeDisplay types={species.types} />
             <span
                 className="pokedex-bst"
                 title="Base Stat Total"
-                style={{ fontSize: '11px', color: 'var(--text-muted)', fontWeight: 600 }}
+                style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 600, flexShrink: 0, minWidth: '44px', textAlign: 'right' }}
             >
                 {bst} BST
             </span>
@@ -1249,7 +1254,7 @@ const PokedexSection = () => {
             </div>
 
             {/* ── Species List ── */}
-            <div ref={listRef} className="detail-tile-grid">
+            <div ref={listRef} className={viewMode === 'grid' ? 'detail-tile-grid' : 'pokedex-list'}>
                 {filtered.length === 0 ? (
                     <div style={{ gridColumn: '1 / -1', padding: '40px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px', border: '1px solid var(--border-light)', borderRadius: '10px' }}>
                         No species found.{' '}
