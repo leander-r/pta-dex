@@ -59,6 +59,110 @@ const MenuItem = ({ id, icon, label, onClick, danger, disabled, hoveredItem, set
     </button>
 );
 
+// A MenuItem that expands in place to reveal two SubMenuItems (e.g. "As File" / "To
+// Clipboard") instead of performing an action itself — keeps Export/Import down to one
+// top-level row each while still offering both transports.
+const ExpandableMenuItem = ({ id, icon, label, tint, expanded, onClick, hoveredItem, setHoveredItem }) => (
+    <button
+        role="menuitem"
+        aria-haspopup="true"
+        aria-expanded={expanded}
+        onClick={onClick}
+        onMouseEnter={() => setHoveredItem(id)}
+        onMouseLeave={() => setHoveredItem(null)}
+        onTouchStart={() => setHoveredItem(id)}
+        onTouchEnd={() => setTimeout(() => setHoveredItem(null), 150)}
+        className={`header-menu-item ${hoveredItem === id ? 'hovered' : ''}`}
+        style={{
+            width: '100%',
+            padding: '14px 18px',
+            border: 'none',
+            textAlign: 'left',
+            cursor: 'pointer',
+            fontSize: '14px',
+            fontWeight: 600,
+            display: 'flex',
+            alignItems: 'center',
+            gap: '12px',
+            transition: 'all 0.15s ease',
+            borderLeft: hoveredItem === id ? '3px solid var(--poke-orange)' : '3px solid transparent',
+            WebkitTapHighlightColor: 'transparent',
+            touchAction: 'manipulation'
+        }}
+    >
+        <span style={{
+            width: '20px',
+            display: 'flex',
+            justifyContent: 'center',
+            color: hoveredItem === id ? 'var(--poke-orange)' : (tint || 'inherit')
+        }}>{icon}</span>
+        <span style={{ flex: 1 }}>{label}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"
+            style={{ flexShrink: 0, color: 'var(--text-muted)', transform: expanded ? 'rotate(90deg)' : 'none', transition: 'transform 0.15s' }}>
+            <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+    </button>
+);
+
+const SUBMENU_ITEM_STYLE = {
+    width: '100%',
+    padding: '10px 18px 10px 48px',
+    border: 'none',
+    textAlign: 'left',
+    cursor: 'pointer',
+    fontSize: '13px',
+    fontWeight: 500,
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    background: 'var(--bg-secondary, rgba(0,0,0,0.03))',
+    transition: 'all 0.15s ease',
+    boxSizing: 'border-box',
+    WebkitTapHighlightColor: 'transparent',
+    touchAction: 'manipulation'
+};
+
+// A sub-option under an ExpandableMenuItem (e.g. "To Clipboard") — same look/feel as
+// MenuItem, just indented and slightly smaller to read as nested.
+const SubMenuItem = ({ id, icon, label, onClick, hoveredItem, setHoveredItem }) => (
+    <button
+        role="menuitem"
+        onClick={onClick}
+        onMouseEnter={() => setHoveredItem(id)}
+        onMouseLeave={() => setHoveredItem(null)}
+        onTouchStart={() => setHoveredItem(id)}
+        onTouchEnd={() => setTimeout(() => setHoveredItem(null), 150)}
+        className={`header-menu-item ${hoveredItem === id ? 'hovered' : ''}`}
+        style={SUBMENU_ITEM_STYLE}
+    >
+        <span style={{ width: '16px', display: 'flex', justifyContent: 'center', color: 'var(--text-muted)' }}>{icon}</span>
+        {label}
+    </button>
+);
+
+// Same as SubMenuItem, but for the one sub-option that needs a hidden file input
+// (Import → From File) instead of a plain onClick.
+const SubMenuFileItem = ({ id, icon, label, onFile, hoveredItem, setHoveredItem }) => (
+    <label
+        role="menuitem"
+        onMouseEnter={() => setHoveredItem(id)}
+        onMouseLeave={() => setHoveredItem(null)}
+        onTouchStart={() => setHoveredItem(id)}
+        onTouchEnd={() => setTimeout(() => setHoveredItem(null), 150)}
+        className={`header-menu-item ${hoveredItem === id ? 'hovered' : ''}`}
+        style={SUBMENU_ITEM_STYLE}
+    >
+        <span style={{ width: '16px', display: 'flex', justifyContent: 'center', color: 'var(--text-muted)' }}>{icon}</span>
+        {label}
+        <input
+            type="file"
+            accept=".json"
+            onChange={(e) => { if (e.target.files[0]) onFile(e.target.files[0]); }}
+            style={{ display: 'none' }}
+        />
+    </label>
+);
+
 /**
  * Header - App header with trainer selector and character menu
  * Uses TrainerContext for trainer data, DataContext for import/export, UIContext for theme
@@ -94,6 +198,9 @@ const Header = () => {
     };
     const [showCharacterMenu, setShowCharacterMenu] = useState(false);
     const [showDataMenu, setShowDataMenu] = useState(false);
+    // Which Export/Import row (if any) currently has its File/Clipboard sub-options
+    // expanded — 'export-trainer' | 'export-all' | 'import' | null.
+    const [expandedDataSubmenu, setExpandedDataSubmenu] = useState(null);
     // Defaults open — un-archiving is a plausible "undo" action and archived
     // rows already read as de-emphasized (dimmed, dashed separator), so there's
     // no clutter cost to skipping the extra disclosure click before Restore.
@@ -226,6 +333,12 @@ const Header = () => {
             document.removeEventListener('touchstart', handleClickOutside);
             document.removeEventListener('keydown', handleKeyDown);
         };
+    }, [showDataMenu]);
+
+    // Collapse any open Export/Import sub-options whenever the Data menu itself closes,
+    // so reopening it always starts from the collapsed top-level list.
+    useEffect(() => {
+        if (!showDataMenu) setExpandedDataSubmenu(null);
     }, [showDataMenu]);
 
     const menuItemProps = { hoveredItem, setHoveredItem };
@@ -583,8 +696,8 @@ const Header = () => {
                                     setShowDataMenu(false);
                                 }}
                             />
-                            <MenuItem {...dataMenuItemProps}
-                                id="export-one"
+                            <ExpandableMenuItem {...dataMenuItemProps}
+                                id="export-trainer"
                                 icon={
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -592,29 +705,44 @@ const Header = () => {
                                         <line x1="12" y1="15" x2="12" y2="3"></line>
                                     </svg>
                                 }
-                                label="Export Trainer JSON"
+                                label="Export Trainer"
                                 tint="var(--poke-blue)"
-                                onClick={() => {
-                                    exportSingleTrainer(trainer);
-                                    setShowDataMenu(false);
-                                }}
+                                expanded={expandedDataSubmenu === 'export-trainer'}
+                                onClick={() => setExpandedDataSubmenu(p => p === 'export-trainer' ? null : 'export-trainer')}
                             />
-                            <MenuItem {...dataMenuItemProps}
-                                id="copy-trainer"
-                                icon={
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                    </svg>
-                                }
-                                label="Copy Trainer to Clipboard"
-                                title="Copy this trainer as text — paste it anywhere that syncs to your other devices"
-                                onClick={() => {
-                                    copyTrainerToClipboard(trainer, inventory);
-                                    setShowDataMenu(false);
-                                }}
-                            />
-                            <MenuItem {...dataMenuItemProps}
+                            {expandedDataSubmenu === 'export-trainer' && (
+                                <>
+                                    <SubMenuItem {...dataMenuItemProps}
+                                        id="export-trainer-file"
+                                        icon={
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                <polyline points="14 2 14 8 20 8"></polyline>
+                                            </svg>
+                                        }
+                                        label="As File"
+                                        onClick={() => {
+                                            exportSingleTrainer(trainer);
+                                            setShowDataMenu(false);
+                                        }}
+                                    />
+                                    <SubMenuItem {...dataMenuItemProps}
+                                        id="export-trainer-clipboard"
+                                        icon={
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                            </svg>
+                                        }
+                                        label="To Clipboard"
+                                        onClick={() => {
+                                            copyTrainerToClipboard(trainer, inventory);
+                                            setShowDataMenu(false);
+                                        }}
+                                    />
+                                </>
+                            )}
+                            <ExpandableMenuItem {...dataMenuItemProps}
                                 id="export-all"
                                 icon={
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -625,26 +753,41 @@ const Header = () => {
                                 }
                                 label="Export All Data"
                                 tint="var(--poke-blue)"
-                                onClick={() => {
-                                    exportAllData();
-                                    setShowDataMenu(false);
-                                }}
+                                expanded={expandedDataSubmenu === 'export-all'}
+                                onClick={() => setExpandedDataSubmenu(p => p === 'export-all' ? null : 'export-all')}
                             />
-                            <MenuItem {...dataMenuItemProps}
-                                id="copy-all"
-                                icon={
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-                                    </svg>
-                                }
-                                label="Copy All Data to Clipboard"
-                                title="Copy your full backup as text — paste it anywhere that syncs to your other devices"
-                                onClick={() => {
-                                    copyAllDataToClipboard(trainers, activeTrainerId, inventory, customSpecies);
-                                    setShowDataMenu(false);
-                                }}
-                            />
+                            {expandedDataSubmenu === 'export-all' && (
+                                <>
+                                    <SubMenuItem {...dataMenuItemProps}
+                                        id="export-all-file"
+                                        icon={
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                <polyline points="14 2 14 8 20 8"></polyline>
+                                            </svg>
+                                        }
+                                        label="As File"
+                                        onClick={() => {
+                                            exportAllData();
+                                            setShowDataMenu(false);
+                                        }}
+                                    />
+                                    <SubMenuItem {...dataMenuItemProps}
+                                        id="export-all-clipboard"
+                                        icon={
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                            </svg>
+                                        }
+                                        label="To Clipboard"
+                                        onClick={() => {
+                                            copyAllDataToClipboard(trainers, activeTrainerId, inventory, customSpecies);
+                                            setShowDataMenu(false);
+                                        }}
+                                    />
+                                </>
+                            )}
                             <MenuItem {...dataMenuItemProps}
                                 id="export-cards"
                                 icon={
@@ -705,58 +848,8 @@ const Header = () => {
                                     setShowDataMenu(false);
                                 }}
                             />
-                            <label
-                                role="menuitem"
-                                onMouseEnter={() => setHoveredDataItem('import')}
-                                onMouseLeave={() => setHoveredDataItem(null)}
-                                onTouchStart={() => setHoveredDataItem('import')}
-                                onTouchEnd={() => setTimeout(() => setHoveredDataItem(null), 150)}
-                                className={`header-menu-item ${hoveredDataItem === 'import' ? 'hovered' : ''}`}
-                                style={{
-                                    width: '100%',
-                                    padding: '14px 18px',
-                                    border: 'none',
-                                    textAlign: 'left',
-                                    cursor: 'pointer',
-                                    fontSize: '14px',
-                                    fontWeight: 600,
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '12px',
-                                    transition: 'all 0.15s ease',
-                                    boxSizing: 'border-box',
-                                    borderLeft: hoveredDataItem === 'import' ? '3px solid var(--poke-orange)' : '3px solid transparent',
-                                    WebkitTapHighlightColor: 'transparent',
-                                    touchAction: 'manipulation'
-                                }}
-                            >
-                                <span style={{
-                                    width: '20px',
-                                    display: 'flex',
-                                    justifyContent: 'center',
-                                    color: hoveredDataItem === 'import' ? 'var(--poke-orange)' : 'inherit'
-                                }}>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                        <polyline points="17 8 12 3 7 8"></polyline>
-                                        <line x1="12" y1="3" x2="12" y2="15"></line>
-                                    </svg>
-                                </span>
-                                <span>Import Data</span>
-                                <input
-                                    type="file"
-                                    accept=".json"
-                                    onChange={(e) => {
-                                        if (e.target.files[0]) {
-                                            importData(e.target.files[0]);
-                                            setShowDataMenu(false);
-                                        }
-                                    }}
-                                    style={{ display: 'none' }}
-                                />
-                            </label>
-                            <MenuItem {...dataMenuItemProps}
-                                id="paste-import"
+                            <ExpandableMenuItem {...dataMenuItemProps}
+                                id="import"
                                 icon={
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -764,18 +857,47 @@ const Header = () => {
                                         <line x1="12" y1="3" x2="12" y2="15"></line>
                                     </svg>
                                 }
-                                label="Paste from Clipboard"
-                                title="Import data you copied from another device"
-                                onClick={async () => {
-                                    try {
-                                        const text = await navigator.clipboard.readText();
-                                        importDataFromText(text);
-                                    } catch {
-                                        toast.error('Could not read from clipboard. Please use "Import Data" instead.');
-                                    }
-                                    setShowDataMenu(false);
-                                }}
+                                label="Import Data"
+                                expanded={expandedDataSubmenu === 'import'}
+                                onClick={() => setExpandedDataSubmenu(p => p === 'import' ? null : 'import')}
                             />
+                            {expandedDataSubmenu === 'import' && (
+                                <>
+                                    <SubMenuFileItem {...dataMenuItemProps}
+                                        id="import-file"
+                                        icon={
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                                <polyline points="14 2 14 8 20 8"></polyline>
+                                            </svg>
+                                        }
+                                        label="From File"
+                                        onFile={(file) => {
+                                            importData(file);
+                                            setShowDataMenu(false);
+                                        }}
+                                    />
+                                    <SubMenuItem {...dataMenuItemProps}
+                                        id="import-clipboard"
+                                        icon={
+                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                            </svg>
+                                        }
+                                        label="From Clipboard"
+                                        onClick={async () => {
+                                            try {
+                                                const text = await navigator.clipboard.readText();
+                                                importDataFromText(text);
+                                            } catch {
+                                                toast.error('Could not read from clipboard. Please use "From File" instead.');
+                                            }
+                                            setShowDataMenu(false);
+                                        }}
+                                    />
+                                </>
+                            )}
                         </div>
                     </div>
                 )}
