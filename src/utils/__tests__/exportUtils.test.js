@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { importSinglePokemon, sanitizeImportedInventory, sanitizeImportedCustomSpecies } from '../exportUtils.js';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { importSinglePokemon, sanitizeImportedInventory, sanitizeImportedCustomSpecies, canShareFiles, shareOrDownloadBlob } from '../exportUtils.js';
 
 const validPokemonData = {
     type: 'pta-pokemon',
@@ -119,6 +119,81 @@ describe('sanitizeImportedInventory', () => {
         const huge = Array.from({ length: 2000 }, (_, i) => ({ name: `Item ${i}`, quantity: 1 }));
         const result = sanitizeImportedInventory(huge);
         expect(result.length).toBeLessThanOrEqual(1000);
+    });
+});
+
+describe('canShareFiles', () => {
+    afterEach(() => {
+        delete navigator.share;
+        delete navigator.canShare;
+    });
+
+    it('returns false when the Web Share API is unavailable (jsdom default / older browsers)', () => {
+        expect(canShareFiles(new File(['x'], 'x.json'))).toBe(false);
+    });
+
+    it('returns false when navigator.canShare throws for this file shape', () => {
+        navigator.share = vi.fn();
+        navigator.canShare = vi.fn(() => { throw new Error('unsupported'); });
+        expect(canShareFiles(new File(['x'], 'x.json'))).toBe(false);
+    });
+
+    it('returns true when the API is available and reports this file as shareable', () => {
+        navigator.share = vi.fn();
+        navigator.canShare = vi.fn(() => true);
+        expect(canShareFiles(new File(['x'], 'x.json'))).toBe(true);
+    });
+});
+
+describe('shareOrDownloadBlob', () => {
+    beforeEach(() => {
+        global.URL.createObjectURL = vi.fn(() => 'blob:mock-url');
+        global.URL.revokeObjectURL = vi.fn();
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+    });
+
+    afterEach(() => {
+        delete navigator.share;
+        delete navigator.canShare;
+        vi.restoreAllMocks();
+    });
+
+    it('falls back to the anchor-click download when the Web Share API is unavailable', async () => {
+        await shareOrDownloadBlob(new Blob(['data']), 'backup.json');
+        expect(global.URL.createObjectURL).toHaveBeenCalled();
+        expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled();
+    });
+
+    it('shares via navigator.share with a File when supported, and skips the download fallback', async () => {
+        navigator.canShare = vi.fn(() => true);
+        navigator.share = vi.fn().mockResolvedValue(undefined);
+
+        await shareOrDownloadBlob(new Blob(['data']), 'backup.json', { title: 'T', text: 'desc' });
+
+        expect(navigator.share).toHaveBeenCalledTimes(1);
+        const sharedArgs = navigator.share.mock.calls[0][0];
+        expect(sharedArgs.files[0]).toBeInstanceOf(File);
+        expect(sharedArgs.files[0].name).toBe('backup.json');
+        expect(sharedArgs.title).toBe('T');
+        expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
+    });
+
+    it('silently does nothing (no download fallback) when the user cancels the share sheet', async () => {
+        navigator.canShare = vi.fn(() => true);
+        navigator.share = vi.fn().mockRejectedValue(Object.assign(new Error('cancelled'), { name: 'AbortError' }));
+
+        await shareOrDownloadBlob(new Blob(['data']), 'backup.json');
+
+        expect(HTMLAnchorElement.prototype.click).not.toHaveBeenCalled();
+    });
+
+    it('falls back to download when navigator.share fails for a reason other than user cancellation', async () => {
+        navigator.canShare = vi.fn(() => true);
+        navigator.share = vi.fn().mockRejectedValue(new Error('NotAllowedError'));
+
+        await shareOrDownloadBlob(new Blob(['data']), 'backup.json');
+
+        expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled();
     });
 });
 

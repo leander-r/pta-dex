@@ -33,6 +33,50 @@ export const copyToClipboard = (text) => {
 };
 
 /**
+ * Feature-detect whether the Web Share API can share a file of this shape.
+ * navigator.canShare is spec-permitted to throw for unsupported file types,
+ * so this is wrapped defensively rather than assumed safe to call directly.
+ */
+export const canShareFiles = (file) => {
+    try {
+        return typeof navigator.share === 'function'
+            && typeof navigator.canShare === 'function'
+            && navigator.canShare({ files: [file] });
+    } catch {
+        return false;
+    }
+};
+
+/**
+ * Share a Blob via the native Share Sheet when supported (lets the user hand
+ * an export straight to their own Drive/iCloud/email/etc. without needing
+ * both devices present at once); otherwise falls back to the classic
+ * <a download> click. Never throws — any share failure other than a
+ * deliberate user cancel falls back to the download, so callers can treat
+ * this as "always succeeds" exactly like the old download-only behavior.
+ */
+export const shareOrDownloadBlob = async (blob, filename, { title, text } = {}) => {
+    const file = new File([blob], filename, { type: blob.type });
+
+    if (canShareFiles(file)) {
+        try {
+            await navigator.share({ files: [file], title, text });
+            return;
+        } catch (err) {
+            if (err?.name === 'AbortError') return; // user cancelled the share sheet
+            // any other failure falls through to the download path below
+        }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
+};
+
+/**
  * Download card as image using html2canvas
  * Throws an error with card text attached if export fails, so callers can handle the fallback UX.
  */
@@ -914,4 +958,42 @@ export const copyPokemonToClipboard = (pokemon) => {
             toast.error('Could not copy to clipboard');
         }
     });
+};
+
+/**
+ * Copy a single trainer (same shape as exportSingleTrainer) to the clipboard as JSON —
+ * lets the user paste it somewhere that already syncs across their own devices
+ * (a notes app, a message to themselves) without needing a file at all.
+ */
+export const copyTrainerToClipboard = (trainerToExport, inventory) => {
+    const exportData = {
+        trainer: {
+            ...trainerToExport,
+            money: trainerToExport.money || 0,
+            party: trainerToExport.party || [],
+            reserve: trainerToExport.reserve || []
+        },
+        pokemon: [...(trainerToExport.party || []), ...(trainerToExport.reserve || [])],
+        inventory,
+        exportedAt: new Date().toISOString(),
+        version: '1.1',
+        _m: { c: 'leander_rsr', h: '6c65616e6465725f727372' }
+    };
+    copyToClipboard(JSON.stringify(exportData));
+};
+
+/**
+ * Copy the full backup (same shape as DataContext's exportAllData) to the clipboard as JSON.
+ */
+export const copyAllDataToClipboard = (trainers, activeTrainerId, inventory, customSpecies) => {
+    const exportData = {
+        trainers,
+        activeTrainerId,
+        inventory,
+        customSpecies,
+        exportedAt: new Date().toISOString(),
+        version: '2.1',
+        _m: { c: 'leander_rsr', h: '6c65616e6465725f727372' }
+    };
+    copyToClipboard(JSON.stringify(exportData));
 };

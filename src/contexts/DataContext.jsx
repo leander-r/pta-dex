@@ -6,7 +6,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { safeLocalStorageGet, safeLocalStorageSet } from '../utils/storageUtils.js';
 import { getActualStats, calculatePokemonHP, getBaseRelationViolations, calculateTrainerMaxHP } from '../utils/dataUtils.js';
-import { sanitizeImportedTrainer, sanitizeImportedInventory, sanitizeImportedCustomSpecies } from '../utils/exportUtils.js';
+import { sanitizeImportedTrainer, sanitizeImportedInventory, sanitizeImportedCustomSpecies, shareOrDownloadBlob } from '../utils/exportUtils.js';
 import { buildSpeciesUpdateFields } from '../utils/speciesFields.js';
 import { buildEmbed } from '../utils/discordEmbeds.js';
 import toast from '../utils/toast.js';
@@ -516,8 +516,10 @@ export const DataProvider = ({ children }) => {
 
     // ── End Save Slot helpers ──────────────────────────────────
 
-    // Export all data as JSON file
-    const exportAllData = useCallback(() => {
+    // Export all data as JSON file — shared via the native Share Sheet when
+    // supported (lets a mobile user hand it straight to their own Drive/iCloud/
+    // etc.), falling back to a plain download everywhere else.
+    const exportAllData = useCallback(async () => {
         const exportData = {
             trainers,
             activeTrainerId,
@@ -536,17 +538,13 @@ export const DataProvider = ({ children }) => {
         };
         const dataStr = JSON.stringify(exportData, null, 2);
         const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `pta-all-trainers-${new Date().toISOString().split('T')[0]}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const filename = `pta-all-trainers-${new Date().toISOString().split('T')[0]}.json`;
+        await shareOrDownloadBlob(blob, filename, { title: 'PTA Dex Backup', text: 'Full PTA Dex data backup' });
         try { localStorage.setItem('pta-last-backup', Date.now().toString()); } catch {}
     }, [trainers, activeTrainerId, inventory, customSpecies]);
 
     // Export single trainer (no global inventory — use exportAllData for that)
-    const exportSingleTrainer = useCallback((trainerToExport) => {
+    const exportSingleTrainer = useCallback(async (trainerToExport) => {
         const exportData = {
             trainer: {
                 ...trainerToExport,
@@ -568,15 +566,156 @@ export const DataProvider = ({ children }) => {
         };
         const dataStr = JSON.stringify(exportData, null, 2);
         const blob = new Blob([dataStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${trainerToExport.name || 'trainer'}-pta-data.json`;
-        a.click();
-        URL.revokeObjectURL(url);
+        const filename = `${trainerToExport.name || 'trainer'}-pta-data.json`;
+        await shareOrDownloadBlob(blob, filename, { title: `${trainerToExport.name || 'Trainer'} — PTA Dex`, text: 'PTA Dex trainer export' });
     }, []);
 
-    // Import data from JSON file
+    // Parse → migrate → sanitize → showConfirm-gated apply for an already-parsed
+    // import payload. Shared by importData(file) and importDataFromText(text) so
+    // both entry points funnel through identical sanitization — no new/duplicated
+    // validation logic per import source.
+    const applyImportedData = useCallback((data) => {
+        const migrateSkills = (skills) => {
+            if (!skills) return {};
+            if (Array.isArray(skills)) {
+                return skills.reduce((acc, s) => ({ ...acc, [s]: 1 }), {});
+            }
+            return skills;
+        };
+
+        // Whether there's anything meaningful to lose if we overwrite current data.
+        // Deliberately NOT gated on trainer name — naming a trainer is optional, so an
+        // unnamed trainer can still have a full party, spent stat points, and inventory.
+        const hasExistingProgress = trainers.some(t =>
+            (t.party?.length || 0) > 0 ||
+            (t.reserve?.length || 0) > 0 ||
+            (t.level || 0) > 0 ||
+            (t.statPoints ?? 30) < 30 ||
+            (t.classes?.length || 0) > 0 ||
+            (t.money || 0) > 0
+        ) || inventory.length > 0;
+
+        if (data.trainers) {
+            const migratedTrainers = data.trainers.map(t => sanitizeImportedTrainer({
+                ...t,
+                money: t.money || 0,
+                party: t.party || t.pokemon?.slice(0, 6) || [],
+                reserve: t.reserve || t.pokemon?.slice(6) || [],
+                skills: migrateSkills(t.skills)
+            }));
+
+            const applyFullImport = () => {
+                setTrainers(migratedTrainers);
+                // Don't trust the imported activeTrainerId blindly — a hand-edited or
+                // malformed backup file could reference an id that isn't actually in
+                // this file's own trainers array.
+                const validActiveId = migratedTrainers.some(t => t.id === data.activeTrainerId)
+                    ? data.activeTrainerId
+                    : migratedTrainers[0]?.id;
+                setActiveTrainerId(validActiveId);
+                if (data.inventory) setInventory(sanitizeImportedInventory(data.inventory));
+                if (data.customSpecies) setCustomSpecies(sanitizeImportedCustomSpecies(data.customSpecies));
+
+                const totalPokemon = migratedTrainers.reduce((sum, t) => sum + (t.party?.length || 0) + (t.reserve?.length || 0), 0);
+                const inventoryCount = data.inventory?.length || 0;
+
+                toast.success(`Data imported successfully!\n${migratedTrainers.length} trainer(s), ${totalPokemon} Pokemon, ${inventoryCount} item(s)`);
+            };
+
+            if (hasExistingProgress) {
+                showConfirm({
+                    title: 'Replace All Data?',
+                    message: `This backup file contains ${migratedTrainers.length} trainer(s). Importing it will replace all ${trainers.length} of your current trainer(s), including their Pokémon, inventory, and custom species.\n\nThis cannot be undone. Continue?`,
+                    confirmLabel: 'Replace All',
+                    danger: true,
+                    onConfirm: applyFullImport
+                });
+            } else {
+                applyFullImport();
+            }
+        } else if (data.trainer) {
+            let trainerData = data.trainer;
+
+            if (!trainerData.classes) {
+                const migratedClasses = [];
+                if (trainerData.class) migratedClasses.push(trainerData.class);
+                if (trainerData.advancedClass) migratedClasses.push(trainerData.advancedClass);
+                trainerData = { ...trainerData, classes: migratedClasses };
+            }
+
+            trainerData = sanitizeImportedTrainer({
+                ...trainerData,
+                id: trainerData.id || Date.now(),
+                money: trainerData.money || 0,
+                party: trainerData.party || data.pokemon?.slice(0, 6) || trainerData.pokemon?.slice(0, 6) || [],
+                reserve: trainerData.reserve || data.pokemon?.slice(6) || trainerData.pokemon?.slice(6) || [],
+                skills: migrateSkills(trainerData.skills)
+            });
+
+            const doInventoryImport = () => {
+                if (data.inventory && data.inventory.length > 0) {
+                    const sanitizedInventory = sanitizeImportedInventory(data.inventory);
+                    if (inventory.length > 0) {
+                        showConfirm({
+                            title: 'Import Inventory',
+                            message: `The import file contains ${sanitizedInventory.length} inventory item(s).\n\nHow would you like to handle your existing inventory?`,
+                            confirmLabel: 'Merge',
+                            cancelLabel: 'Replace All',
+                            onConfirm: () => {
+                                const mergedInventory = [...inventory];
+                                sanitizedInventory.forEach(importItem => {
+                                    const existingIndex = mergedInventory.findIndex(i => i.name === importItem.name);
+                                    if (existingIndex >= 0) {
+                                        mergedInventory[existingIndex] = {
+                                            ...mergedInventory[existingIndex],
+                                            quantity: (mergedInventory[existingIndex].quantity || 1) + (importItem.quantity || 1)
+                                        };
+                                    } else {
+                                        mergedInventory.push(importItem);
+                                    }
+                                });
+                                setInventory(mergedInventory);
+                            },
+                            onCancel: () => setInventory(sanitizedInventory)
+                        });
+                    } else {
+                        setInventory(sanitizedInventory);
+                    }
+                }
+            };
+
+            const pokemonCount = (trainerData.party?.length || 0) + (trainerData.reserve?.length || 0);
+            toast.success(`Trainer "${trainerData.name || 'Unnamed'}" imported! (Lv ${trainerData.level || 0}, ${pokemonCount} Pokemon)`);
+
+            if (hasExistingProgress) {
+                showConfirm({
+                    title: 'Import Trainers',
+                    message: `You have existing trainers. How would you like to import "${trainerData.name || 'Imported Trainer'}"?`,
+                    confirmLabel: 'Add as New',
+                    cancelLabel: 'Replace All',
+                    onConfirm: () => {
+                        trainerData.id = Date.now();
+                        setTrainers(prev => [...prev, trainerData]);
+                        setActiveTrainerId(trainerData.id);
+                        doInventoryImport();
+                    },
+                    onCancel: () => {
+                        setTrainers([trainerData]);
+                        setActiveTrainerId(trainerData.id);
+                        doInventoryImport();
+                    }
+                });
+            } else {
+                setTrainers([trainerData]);
+                setActiveTrainerId(trainerData.id);
+                doInventoryImport();
+            }
+        } else {
+            toast.error('No trainer data found in file.');
+        }
+    }, [trainers, inventory, setTrainers, setActiveTrainerId, setInventory, setCustomSpecies, showConfirm]);
+
+    // Import data from a JSON file
     const importData = useCallback((file) => {
         if (isImportingRef.current) return;
         if (file.size > MAX_TRAINER_IMPORT_BYTES) {
@@ -588,145 +727,7 @@ export const DataProvider = ({ children }) => {
         reader.onload = (e) => {
             try {
                 const data = JSON.parse(e.target.result);
-
-                const migrateSkills = (skills) => {
-                    if (!skills) return {};
-                    if (Array.isArray(skills)) {
-                        return skills.reduce((acc, s) => ({ ...acc, [s]: 1 }), {});
-                    }
-                    return skills;
-                };
-
-                // Whether there's anything meaningful to lose if we overwrite current data.
-                // Deliberately NOT gated on trainer name — naming a trainer is optional, so an
-                // unnamed trainer can still have a full party, spent stat points, and inventory.
-                const hasExistingProgress = trainers.some(t =>
-                    (t.party?.length || 0) > 0 ||
-                    (t.reserve?.length || 0) > 0 ||
-                    (t.level || 0) > 0 ||
-                    (t.statPoints ?? 30) < 30 ||
-                    (t.classes?.length || 0) > 0 ||
-                    (t.money || 0) > 0
-                ) || inventory.length > 0;
-
-                if (data.trainers) {
-                    const migratedTrainers = data.trainers.map(t => sanitizeImportedTrainer({
-                        ...t,
-                        money: t.money || 0,
-                        party: t.party || t.pokemon?.slice(0, 6) || [],
-                        reserve: t.reserve || t.pokemon?.slice(6) || [],
-                        skills: migrateSkills(t.skills)
-                    }));
-
-                    const applyFullImport = () => {
-                        setTrainers(migratedTrainers);
-                        // Don't trust the imported activeTrainerId blindly — a hand-edited or
-                        // malformed backup file could reference an id that isn't actually in
-                        // this file's own trainers array.
-                        const validActiveId = migratedTrainers.some(t => t.id === data.activeTrainerId)
-                            ? data.activeTrainerId
-                            : migratedTrainers[0]?.id;
-                        setActiveTrainerId(validActiveId);
-                        if (data.inventory) setInventory(sanitizeImportedInventory(data.inventory));
-                        if (data.customSpecies) setCustomSpecies(sanitizeImportedCustomSpecies(data.customSpecies));
-
-                        const totalPokemon = migratedTrainers.reduce((sum, t) => sum + (t.party?.length || 0) + (t.reserve?.length || 0), 0);
-                        const inventoryCount = data.inventory?.length || 0;
-
-                        toast.success(`Data imported successfully!\n${migratedTrainers.length} trainer(s), ${totalPokemon} Pokemon, ${inventoryCount} item(s)`);
-                    };
-
-                    if (hasExistingProgress) {
-                        showConfirm({
-                            title: 'Replace All Data?',
-                            message: `This backup file contains ${migratedTrainers.length} trainer(s). Importing it will replace all ${trainers.length} of your current trainer(s), including their Pokémon, inventory, and custom species.\n\nThis cannot be undone. Continue?`,
-                            confirmLabel: 'Replace All',
-                            danger: true,
-                            onConfirm: applyFullImport
-                        });
-                    } else {
-                        applyFullImport();
-                    }
-                } else if (data.trainer) {
-                    let trainerData = data.trainer;
-
-                    if (!trainerData.classes) {
-                        const migratedClasses = [];
-                        if (trainerData.class) migratedClasses.push(trainerData.class);
-                        if (trainerData.advancedClass) migratedClasses.push(trainerData.advancedClass);
-                        trainerData = { ...trainerData, classes: migratedClasses };
-                    }
-
-                    trainerData = sanitizeImportedTrainer({
-                        ...trainerData,
-                        id: trainerData.id || Date.now(),
-                        money: trainerData.money || 0,
-                        party: trainerData.party || data.pokemon?.slice(0, 6) || trainerData.pokemon?.slice(0, 6) || [],
-                        reserve: trainerData.reserve || data.pokemon?.slice(6) || trainerData.pokemon?.slice(6) || [],
-                        skills: migrateSkills(trainerData.skills)
-                    });
-
-                    const doInventoryImport = () => {
-                        if (data.inventory && data.inventory.length > 0) {
-                            const sanitizedInventory = sanitizeImportedInventory(data.inventory);
-                            if (inventory.length > 0) {
-                                showConfirm({
-                                    title: 'Import Inventory',
-                                    message: `The import file contains ${sanitizedInventory.length} inventory item(s).\n\nHow would you like to handle your existing inventory?`,
-                                    confirmLabel: 'Merge',
-                                    cancelLabel: 'Replace All',
-                                    onConfirm: () => {
-                                        const mergedInventory = [...inventory];
-                                        sanitizedInventory.forEach(importItem => {
-                                            const existingIndex = mergedInventory.findIndex(i => i.name === importItem.name);
-                                            if (existingIndex >= 0) {
-                                                mergedInventory[existingIndex] = {
-                                                    ...mergedInventory[existingIndex],
-                                                    quantity: (mergedInventory[existingIndex].quantity || 1) + (importItem.quantity || 1)
-                                                };
-                                            } else {
-                                                mergedInventory.push(importItem);
-                                            }
-                                        });
-                                        setInventory(mergedInventory);
-                                    },
-                                    onCancel: () => setInventory(sanitizedInventory)
-                                });
-                            } else {
-                                setInventory(sanitizedInventory);
-                            }
-                        }
-                    };
-
-                    const pokemonCount = (trainerData.party?.length || 0) + (trainerData.reserve?.length || 0);
-                    toast.success(`Trainer "${trainerData.name || 'Unnamed'}" imported! (Lv ${trainerData.level || 0}, ${pokemonCount} Pokemon)`);
-
-                    if (hasExistingProgress) {
-                        showConfirm({
-                            title: 'Import Trainers',
-                            message: `You have existing trainers. How would you like to import "${trainerData.name || 'Imported Trainer'}"?`,
-                            confirmLabel: 'Add as New',
-                            cancelLabel: 'Replace All',
-                            onConfirm: () => {
-                                trainerData.id = Date.now();
-                                setTrainers(prev => [...prev, trainerData]);
-                                setActiveTrainerId(trainerData.id);
-                                doInventoryImport();
-                            },
-                            onCancel: () => {
-                                setTrainers([trainerData]);
-                                setActiveTrainerId(trainerData.id);
-                                doInventoryImport();
-                            }
-                        });
-                    } else {
-                        setTrainers([trainerData]);
-                        setActiveTrainerId(trainerData.id);
-                        doInventoryImport();
-                    }
-                } else {
-                    toast.error('No trainer data found in file.');
-                }
+                applyImportedData(data);
             } catch (err) {
                 console.error('Import error:', err);
                 toast.error('Error importing data: Invalid file format');
@@ -736,7 +737,36 @@ export const DataProvider = ({ children }) => {
         };
         reader.onerror = () => { isImportingRef.current = false; };
         reader.readAsText(file);
-    }, [trainers, inventory, setTrainers, setActiveTrainerId, setInventory, setCustomSpecies, showConfirm]);
+    }, [applyImportedData]);
+
+    // Import data from a pasted/clipboard JSON string — same sanitize/apply path as
+    // importData(file), just skipping FileReader. Lets a user sync data between
+    // devices that aren't both present at once (paste into/out of a notes app,
+    // message-to-self, etc. that already syncs across their own devices).
+    const importDataFromText = useCallback((text) => {
+        if (isImportingRef.current) return;
+        if (typeof text !== 'string' || !text.trim()) {
+            toast.error('Clipboard is empty.');
+            return;
+        }
+        if (text.length > MAX_TRAINER_IMPORT_BYTES) {
+            toast.error('Clipboard data too large. Maximum import size is 5MB.');
+            return;
+        }
+        isImportingRef.current = true;
+        try {
+            const data = JSON.parse(text);
+            applyImportedData(data);
+        } catch (err) {
+            console.error('Import error:', err);
+            const message = err instanceof SyntaxError
+                ? "This doesn't look like valid JSON. Make sure you copied a PTA Dex export."
+                : 'Error importing data: Invalid file format';
+            toast.error(message);
+        } finally {
+            isImportingRef.current = false;
+        }
+    }, [applyImportedData]);
 
     // Export text functions
     const ribbonsSummary = useCallback((entity) => {
@@ -1014,6 +1044,7 @@ export const DataProvider = ({ children }) => {
         exportAllData,
         exportSingleTrainer,
         importData,
+        importDataFromText,
 
         // Save Slots
         saveSlots,
@@ -1034,7 +1065,7 @@ export const DataProvider = ({ children }) => {
         sendToDiscord
     }), [
         inventory, setInventory,
-        saveData, loadData, restoreAutoBackup, loadDemoTrainer, exportAllData, exportSingleTrainer, importData,
+        saveData, loadData, restoreAutoBackup, loadDemoTrainer, exportAllData, exportSingleTrainer, importData, importDataFromText,
         saveSlots, saveToSlot, loadFromSlot, deleteSlot, renameSlot,
         exportTrainerText, exportPokemonText, exportTeamText, copyToClipboard,
         discordWebhook, setDiscordWebhook, sendToDiscord

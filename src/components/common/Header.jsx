@@ -4,7 +4,9 @@
 // App header with trainer selector and menu
 
 import { useState, useRef, useEffect } from 'react';
-import { useTrainerContext, useData, useUI, useTheme, useModal, useConfirmModal } from '../../contexts/index.js';
+import { useTrainerContext, useData, useUI, useTheme, useModal, useConfirmModal, usePokedex } from '../../contexts/index.js';
+import { copyTrainerToClipboard, copyAllDataToClipboard } from '../../utils/exportUtils.js';
+import toast from '../../utils/toast.js';
 
 const MenuItem = ({ id, icon, label, onClick, danger, disabled, hoveredItem, setHoveredItem, title, tint }) => (
     <button
@@ -74,7 +76,8 @@ const Header = () => {
         archiveTrainer,
         unarchiveTrainer
     } = useTrainerContext();
-    const { exportSingleTrainer, exportAllData, importData, restoreAutoBackup, loadDemoTrainer } = useData();
+    const { exportSingleTrainer, exportAllData, importData, importDataFromText, restoreAutoBackup, loadDemoTrainer, inventory } = useData();
+    const { customSpecies } = usePokedex();
     const { setEditingPokemon } = useUI();
     const { theme, setTheme, compactMode, setCompactMode } = useTheme();
     const { showConfirm } = useConfirmModal();
@@ -597,6 +600,21 @@ const Header = () => {
                                 }}
                             />
                             <MenuItem {...dataMenuItemProps}
+                                id="copy-trainer"
+                                icon={
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                }
+                                label="Copy Trainer to Clipboard"
+                                title="Copy this trainer as text — paste it anywhere that syncs to your other devices"
+                                onClick={() => {
+                                    copyTrainerToClipboard(trainer, inventory);
+                                    setShowDataMenu(false);
+                                }}
+                            />
+                            <MenuItem {...dataMenuItemProps}
                                 id="export-all"
                                 icon={
                                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -609,6 +627,21 @@ const Header = () => {
                                 tint="var(--poke-blue)"
                                 onClick={() => {
                                     exportAllData();
+                                    setShowDataMenu(false);
+                                }}
+                            />
+                            <MenuItem {...dataMenuItemProps}
+                                id="copy-all"
+                                icon={
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                                    </svg>
+                                }
+                                label="Copy All Data to Clipboard"
+                                title="Copy your full backup as text — paste it anywhere that syncs to your other devices"
+                                onClick={() => {
+                                    copyAllDataToClipboard(trainers, activeTrainerId, inventory, customSpecies);
                                     setShowDataMenu(false);
                                 }}
                             />
@@ -722,6 +755,27 @@ const Header = () => {
                                     style={{ display: 'none' }}
                                 />
                             </label>
+                            <MenuItem {...dataMenuItemProps}
+                                id="paste-import"
+                                icon={
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                }
+                                label="Paste from Clipboard"
+                                title="Import data you copied from another device"
+                                onClick={async () => {
+                                    try {
+                                        const text = await navigator.clipboard.readText();
+                                        importDataFromText(text);
+                                    } catch {
+                                        toast.error('Could not read from clipboard. Please use "Import Data" instead.');
+                                    }
+                                    setShowDataMenu(false);
+                                }}
+                            />
                         </div>
                     </div>
                 )}

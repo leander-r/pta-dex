@@ -214,3 +214,67 @@ describe('importData — single-trainer path (data.trainer)', () => {
         expect(result.current.data.inventory[0].quantity).toBeLessThanOrEqual(9999);
     });
 });
+
+// importDataFromText is the clipboard-paste equivalent of importData(file) — same
+// applyImportedData() under the hood, just skipping FileReader. These tests mirror a
+// couple of the file-based cases above to prove both entry points share one sanitize
+// path rather than asserting that in isolation.
+describe('importDataFromText — clipboard-paste path', () => {
+    it('applies immediately and sanitizes HTML out of name/notes, same as the file-based path', async () => {
+        const { result } = renderAll();
+
+        act(() => {
+            result.current.data.importDataFromText(JSON.stringify({
+                trainers: [{
+                    id: 1, name: '<b>Ash</b>', notes: '<script>alert(1)</script>Gym notes',
+                    party: [], reserve: [],
+                }],
+                activeTrainerId: 1,
+            }));
+        });
+
+        await waitFor(() => {
+            expect(result.current.trainer.trainers[0].id).toBe(1);
+        });
+        expect(result.current.trainer.trainers[0].name).toBe('Ash');
+        expect(result.current.trainer.trainers[0].notes).not.toContain('<script>');
+    });
+
+    it('sanitizes the imported trainer\'s name, same as the single-trainer file-based path', async () => {
+        const { result } = renderAll();
+
+        act(() => {
+            result.current.data.importDataFromText(JSON.stringify({
+                trainer: { id: 1, name: '<img src=x onerror=alert(1)>Misty', party: [], reserve: [] },
+            }));
+        });
+
+        await waitFor(() => {
+            expect(result.current.trainer.trainers[0].name).toBe('Misty');
+        });
+        expect(result.current.trainer.trainers[0].name).not.toContain('<img');
+    });
+
+    it('shows an error toast and leaves existing data untouched for invalid JSON text', async () => {
+        const { result } = renderAll();
+        const originalTrainerId = result.current.trainer.trainers[0].id;
+
+        act(() => {
+            result.current.data.importDataFromText('not valid json{{{');
+        });
+
+        // No crash, no state change — the trainer list is exactly what it was before.
+        expect(result.current.trainer.trainers[0].id).toBe(originalTrainerId);
+    });
+
+    it('does nothing for empty clipboard content', async () => {
+        const { result } = renderAll();
+        const originalTrainerId = result.current.trainer.trainers[0].id;
+
+        act(() => {
+            result.current.data.importDataFromText('   ');
+        });
+
+        expect(result.current.trainer.trainers[0].id).toBe(originalTrainerId);
+    });
+});
