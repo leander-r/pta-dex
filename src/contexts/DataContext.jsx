@@ -49,6 +49,21 @@ const readBackupHistory = () => {
     return [];
 };
 
+// One-line "what is this trainer" summary for import confirm dialogs — lets the user
+// sanity-check what they're about to bring in (or lose) before confirming an overwrite,
+// instead of just a bare trainer count.
+const summarizeTrainerForConfirm = (t) => {
+    const bits = [`Lv. ${t?.level ?? '?'}`, `${t?.party?.length || 0}/6 party`];
+    if (t?.quests?.length) bits.push(`${t.quests.length} quest${t.quests.length === 1 ? '' : 's'}`);
+    return `${t?.name || 'Unnamed'} (${bits.join(', ')})`;
+};
+
+const formatExportedAt = (iso) => {
+    if (!iso) return null;
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? null : d.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+};
+
 const DataContext = createContext(null);
 
 export const useData = () => {
@@ -623,9 +638,20 @@ export const DataProvider = ({ children }) => {
             };
 
             if (hasExistingProgress) {
+                // Cap the listed names so a backup/current roster with many trainers
+                // doesn't turn the confirm dialog into a wall of text.
+                const describeTrainers = (list) => {
+                    const named = list.slice(0, 4).map(summarizeTrainerForConfirm).join('; ');
+                    return list.length > 4 ? `${named}; +${list.length - 4} more` : named;
+                };
+                const exportedAtStr = formatExportedAt(data.exportedAt);
+
                 showConfirm({
                     title: 'Replace All Data?',
-                    message: `This backup file contains ${migratedTrainers.length} trainer(s). Importing it will replace all ${trainers.length} of your current trainer(s), including their Pokémon, inventory, and custom species.\n\nThis cannot be undone. Continue?`,
+                    message: `Incoming (${migratedTrainers.length}): ${describeTrainers(migratedTrainers)}`
+                        + (exportedAtStr ? ` — exported ${exportedAtStr}` : '')
+                        + `\n\nThis will replace your current (${trainers.length}): ${describeTrainers(trainers)}`
+                        + `, including their Pokémon, inventory, and custom species.\n\nThis cannot be undone. Continue?`,
                     confirmLabel: 'Replace All',
                     danger: true,
                     onConfirm: applyFullImport
@@ -688,9 +714,16 @@ export const DataProvider = ({ children }) => {
             toast.success(`Trainer "${trainerData.name || 'Unnamed'}" imported! (Lv ${trainerData.level || 0}, ${pokemonCount} Pokemon)`);
 
             if (hasExistingProgress) {
+                const exportedAtStr = formatExportedAt(data.exportedAt);
+                const currentNames = trainers.slice(0, 4).map(summarizeTrainerForConfirm).join('; ')
+                    + (trainers.length > 4 ? `; +${trainers.length - 4} more` : '');
+
                 showConfirm({
                     title: 'Import Trainers',
-                    message: `You have existing trainers. How would you like to import "${trainerData.name || 'Imported Trainer'}"?`,
+                    message: `Incoming: ${summarizeTrainerForConfirm(trainerData)}`
+                        + (exportedAtStr ? ` — exported ${exportedAtStr}` : '')
+                        + `\n\nYou currently have: ${currentNames}`
+                        + `\n\nHow would you like to import it?`,
                     confirmLabel: 'Add as New',
                     cancelLabel: 'Replace All',
                     onConfirm: () => {

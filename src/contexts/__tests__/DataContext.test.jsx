@@ -145,6 +145,32 @@ describe('importData — full-backup path (data.trainers)', () => {
             expect(result.current.trainer.trainers[0].name).toBe('NewTrainer');
         });
     });
+
+    it('includes a per-trainer summary (name, level, party, quests) and the export timestamp in the confirm message, so the user can tell incoming from current before overwriting', async () => {
+        const { result } = renderAll();
+        act(() => result.current.trainer.setParty([{ id: 'p1', species: 'Bulbasaur', name: 'Bulby' }]));
+
+        act(() => {
+            result.current.data.importData(jsonFile({
+                trainers: [{
+                    id: 999, name: 'Misty', level: 12,
+                    party: [{ id: 'q1', species: 'Starmie' }],
+                    reserve: [],
+                    quests: [{ id: 1, title: 'Catch a Magikarp', status: 'active' }],
+                }],
+                activeTrainerId: 999,
+                exportedAt: '2026-01-01T12:00:00.000Z',
+            }));
+        });
+
+        await waitFor(() => expect(result.current.confirmModal.confirmModal.show).toBe(true));
+        const msg = result.current.confirmModal.confirmModal.message;
+        expect(msg).toContain('Misty');
+        expect(msg).toContain('Lv. 12');
+        expect(msg).toContain('1/6 party');
+        expect(msg).toContain('1 quest');
+        expect(msg).toContain('exported');
+    });
 });
 
 describe('importData — single-trainer path (data.trainer)', () => {
@@ -192,6 +218,29 @@ describe('importData — single-trainer path (data.trainer)', () => {
             expect(result.current.trainer.trainers[0].party).toHaveLength(6);
         });
         expect(result.current.trainer.trainers[0].reserve).toHaveLength(1);
+    });
+
+    it('includes a summary of the incoming trainer and the export timestamp in the confirm message', async () => {
+        const { result } = renderAll();
+        act(() => result.current.trainer.setParty([{ id: 'p1', species: 'Bulbasaur', name: 'Bulby' }]));
+
+        act(() => {
+            result.current.data.importData(jsonFile({
+                trainer: {
+                    id: 1, name: 'Brock', level: 8,
+                    party: [], reserve: [],
+                    quests: [{ id: 1, title: 'Gym badge', status: 'active' }, { id: 2, title: 'Rock hunt', status: 'completed' }],
+                },
+                exportedAt: '2026-01-02T08:30:00.000Z',
+            }));
+        });
+
+        await waitFor(() => expect(result.current.confirmModal.confirmModal.show).toBe(true));
+        const msg = result.current.confirmModal.confirmModal.message;
+        expect(msg).toContain('Brock');
+        expect(msg).toContain('Lv. 8');
+        expect(msg).toContain('2 quests');
+        expect(msg).toContain('exported');
     });
 
     it('sanitizes the imported inventory, same as the full-backup path', async () => {

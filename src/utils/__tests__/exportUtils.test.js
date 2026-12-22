@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { importSinglePokemon, sanitizeImportedInventory, sanitizeImportedCustomSpecies, canShareFiles, shareOrDownloadBlob } from '../exportUtils.js';
+import { importSinglePokemon, sanitizeImportedInventory, sanitizeImportedCustomSpecies, sanitizeImportedTrainer, canShareFiles, shareOrDownloadBlob } from '../exportUtils.js';
 
 const validPokemonData = {
     type: 'pta-pokemon',
@@ -194,6 +194,22 @@ describe('shareOrDownloadBlob', () => {
         await shareOrDownloadBlob(new Blob(['data']), 'backup.json');
 
         expect(HTMLAnchorElement.prototype.click).toHaveBeenCalled();
+    });
+});
+
+describe('sanitizeImportedTrainer', () => {
+    it('backfills a default stats object when the imported trainer has none at all — this used to crash TrainerStats downstream', () => {
+        const result = sanitizeImportedTrainer({ id: 1, name: 'Ash', party: [], reserve: [] });
+        expect(result.stats).toEqual({ hp: 10, atk: 10, def: 10, satk: 10, sdef: 10, spd: 10 });
+    });
+
+    it('still validates/clamps stats when present, same as before', () => {
+        const result = sanitizeImportedTrainer({
+            id: 1, name: 'Ash', party: [], reserve: [],
+            stats: { hp: 999, atk: 5, def: 5, satk: 5, sdef: 5, spd: 5 },
+        });
+        expect(result.stats.hp).toBe(50); // MAX_STAT
+        expect(result.stats.atk).toBe(5);
     });
 });
 

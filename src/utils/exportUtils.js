@@ -623,7 +623,11 @@ export const sanitizeImportedTrainer = (trainerData) => {
         avatar: validateAvatar(trainerData.avatar),
         level: trainerData.level != null ? clampNumber(trainerData.level, 1, 100, 1) : trainerData.level,
         money: trainerData.money != null ? clampNumber(trainerData.money, 0, 999999999, 0) : trainerData.money,
-        stats: trainerData.stats != null ? validateStats(trainerData.stats, IMPORT_LIMITS.MAX_STAT) : trainerData.stats,
+        // Unlike level/money/party/reserve above, stats isn't optional downstream —
+        // TrainerContext's HP calc and TrainerStats both assume trainer.stats.hp etc.
+        // exist unconditionally, so a trainer missing stats entirely (hand-edited or
+        // malformed import) must still get a safe default, not pass through as undefined.
+        stats: validateStats(trainerData.stats, IMPORT_LIMITS.MAX_STAT),
         party: Array.isArray(trainerData.party) ? trainerData.party.map(sanitizeImportedPokemonFields) : trainerData.party,
         reserve: Array.isArray(trainerData.reserve) ? trainerData.reserve.map(sanitizeImportedPokemonFields) : trainerData.reserve
     };
