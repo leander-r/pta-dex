@@ -62,11 +62,15 @@ export const getCombinedTypeEffectiveness = (types) => {
         const effectiveness = TYPE_CHART[defType];
         if (!effectiveness) return;
 
+        // multipliers[t] is already seeded to a number for every type above, so plain
+        // multiplication (not `|| 1`) is required here — `0 || 1` is `1` in JS, which
+        // would silently undo an immunity set by an earlier-processed type the moment
+        // the other type's weak/resist pass touches the same attack type.
         effectiveness.weak.forEach(t => {
-            multipliers[t] = (multipliers[t] || 1) * 2;
+            multipliers[t] *= 2;
         });
         effectiveness.resist.forEach(t => {
-            multipliers[t] = (multipliers[t] || 1) * 0.5;
+            multipliers[t] *= 0.5;
         });
         effectiveness.immune.forEach(t => {
             multipliers[t] = 0;
