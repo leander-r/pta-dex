@@ -74,6 +74,7 @@ const PokemonCard = ({ poke }) => {
                         src={watermarkUrl}
                         alt=""
                         aria-hidden="true"
+                        onError={e => { e.target.style.visibility = 'hidden'; }}
                         style={{
                             position: 'absolute',
                             right: '-40px',
@@ -110,7 +111,12 @@ const PokemonCard = ({ poke }) => {
                             position: 'relative'
                         }}>
                             {spriteUrl
-                                ? <img src={spriteUrl} alt={poke.species || poke.name} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                                ? <img
+                                    src={spriteUrl}
+                                    alt={poke.species || poke.name}
+                                    onError={e => { e.target.style.visibility = 'hidden'; }}
+                                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                                  />
                                 : '?'
                             }
                             {poke.shiny && <ShinySparkleBadge offset="2px" fontSize="18px" />}
