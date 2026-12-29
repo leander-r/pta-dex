@@ -338,15 +338,13 @@ const CaptureCalculator = () => {
                                 <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>Add the catch to your roster:</span>
                                 <button
                                     onClick={() => addCaptured(true)}
-                                    className="btn btn-secondary"
-                                    style={{ padding: '6px 14px', fontSize: 13 }}
+                                    className="btn btn-secondary btn-sm"
                                 >
                                     Add to Party
                                 </button>
                                 <button
                                     onClick={() => addCaptured(false)}
-                                    className="btn btn-secondary"
-                                    style={{ padding: '6px 14px', fontSize: 13 }}
+                                    className="btn btn-secondary btn-sm"
                                 >
                                     Add to Reserve
                                 </button>

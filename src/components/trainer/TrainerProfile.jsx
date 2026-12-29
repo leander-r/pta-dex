@@ -405,8 +405,7 @@ const TrainerProfile = () => {
                     </span>
                     <button
                         onClick={handleAddBadge}
-                        className="btn btn-primary"
-                        style={{ padding: '6px 12px', fontSize: '12px' }}
+                        className="btn btn-primary btn-sm"
                     >
                         + Add
                     </button>
@@ -509,8 +508,7 @@ const TrainerProfile = () => {
                             <button
                                 type="button"
                                 onClick={handleAddCustomRibbon}
-                                className="btn btn-secondary"
-                                style={{ padding: '4px 10px', fontSize: '11px' }}
+                                className="btn btn-secondary btn-sm"
                             >+ Custom</button>
                         </div>
                         <div className="detail-tile-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(72px, 1fr))', gap: '6px' }}>

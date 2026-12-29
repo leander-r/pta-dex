@@ -150,6 +150,7 @@ const BulkExpModal = () => {
                         onClick={handleClose}
                         aria-label="Close modal"
                         title="Close"
+                        className="modal-close-btn"
                         style={{
                             background: 'rgba(255,255,255,0.2)',
                             border: '2px solid rgba(255,255,255,0.3)',
@@ -190,15 +191,13 @@ const BulkExpModal = () => {
                             <div style={{ display: 'flex', gap: '10px', marginBottom: '15px' }}>
                                 <button
                                     onClick={selectAll}
-                                    className="btn btn-secondary"
-                                    style={{ padding: '6px 12px', fontSize: '12px' }}
+                                    className="btn btn-secondary btn-sm"
                                 >
                                     Select All
                                 </button>
                                 <button
                                     onClick={clearSelection}
-                                    className="btn btn-secondary"
-                                    style={{ padding: '6px 12px', fontSize: '12px' }}
+                                    className="btn btn-secondary btn-sm"
                                     disabled={selectedIds.size === 0}
                                 >
                                     Clear

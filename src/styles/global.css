@@ -1021,7 +1021,15 @@
         .btn-ghost:hover:not(:disabled) {
             background: rgba(245, 166, 35, 0.1);
         }
-        
+
+        /* Size modifier — combine with a color variant, e.g. "btn btn-secondary btn-sm".
+           Consolidates what used to be ~6 different hand-picked inline padding overrides
+           for "small button" scattered across the app into one shared size. */
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: var(--font-xs);
+        }
+
         /* ========== ENHANCED SELECT STYLING ========== */
         /* This fixes the inconsistent select/dropdown appearance */
         
