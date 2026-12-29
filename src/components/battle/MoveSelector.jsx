@@ -1,5 +1,6 @@
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import { parseACFromFrequency } from '../../utils/dataUtils.js';
+import MoveCategoryIcon from '../common/MoveCategoryIcon.jsx';
 
 const parseFreqLabel = (freq) => {
     if (!freq) return null;
@@ -21,7 +22,6 @@ const FREQ_STYLE = {
     'Shift':   { background: 'var(--freq-shift-bg)',   color: 'var(--freq-shift-text)' },
 };
 
-const CATEGORY_ICON  = { Physical: '⚔', Special: '✦', Status: '◎' };
 const CATEGORY_COLOR = {
     Physical: 'var(--stat-atk, #f44336)',
     Special:  'var(--stat-satk, #9c27b0)',
@@ -55,7 +55,6 @@ const MoveSelector = ({ selectedPokemon, selectedMove, onSelectMove, showDetail,
                 const ac = parseACFromFrequency(freq);
                 const freqLabel = parseFreqLabel(freq);
                 const freqStyle = freqLabel ? (FREQ_STYLE[freqLabel] || {}) : {};
-                const catIcon = CATEGORY_ICON[category] || '';
                 const catColor = CATEGORY_COLOR[category] || 'var(--text-muted)';
                 return (
                     <div
@@ -97,8 +96,8 @@ const MoveSelector = ({ selectedPokemon, selectedMove, onSelectMove, showDetail,
                                 >{move.type}</span>
 
                                 {category && (
-                                    <span style={{ fontSize: '11px', color: catColor, fontWeight: 600 }}>
-                                        {catIcon} {category}
+                                    <span style={{ fontSize: '11px', color: catColor, fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                                        <MoveCategoryIcon category={category} /> {category}
                                     </span>
                                 )}
 

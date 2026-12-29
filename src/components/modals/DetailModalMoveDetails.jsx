@@ -8,6 +8,7 @@ import { parseDice } from '../../utils/dataUtils.js';
 import { getSpeciesThatLearnMove } from '../../utils/speciesFields.js';
 import toast from '../../utils/toast.js';
 import { InfoBox, StatBox, DetailBadge, LinkBadge } from './detailModalShared.jsx';
+import MoveCategoryIcon from '../common/MoveCategoryIcon.jsx';
 
 const getContestTypeColor = (contestType) => {
     switch (contestType) {
@@ -61,7 +62,7 @@ const MoveDetails = ({ data, moveName, allSpecies, onViewFullEntry, onJumpToSpec
                 {data.type}
             </DetailBadge>
             <DetailBadge color={data.category === 'Physical' ? '#f44336' : data.category === 'Special' ? '#2196f3' : '#9e9e9e'}>
-                {data.category === 'Physical' ? '💪' : data.category === 'Special' ? '✨' : '🔄'} {data.category}
+                <MoveCategoryIcon category={data.category} /> {data.category}
             </DetailBadge>
             {data.frequency && (
                 <DetailBadge color="#ff9800">

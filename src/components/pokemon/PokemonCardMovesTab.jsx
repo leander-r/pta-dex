@@ -7,26 +7,10 @@ import { useState, useMemo } from 'react';
 import { getTypeColor, getContrastTextColor } from '../../utils/typeUtils.js';
 import toast from '../../utils/toast.js';
 import { HELP_BTN_STYLE } from '../common/helpBtnStyle.js';
+import MoveCategoryIcon from '../common/MoveCategoryIcon.jsx';
 import { MAX_NATURAL_MOVES, MAX_TAUGHT_MOVES, MAX_TOTAL_MOVES } from '../../data/constants.js';
 import { useGameData, useModal, useDetailModal, useHelp } from '../../contexts/index.js';
 import { POKEMON_TYPES_LIST } from './pokemonCardShared.js';
-
-// Same icon set the card-export view already uses for category pills — Pokémon
-// Showdown's category icons have no baked-in text, so they render identically
-// across platforms, unlike OS-dependent emoji.
-const CATEGORY_ICONS = {
-    Physical: 'https://play.pokemonshowdown.com/sprites/categories/Physical.png',
-    Special: 'https://play.pokemonshowdown.com/sprites/categories/Special.png',
-    Status: 'https://play.pokemonshowdown.com/sprites/categories/Status.png'
-};
-const CategoryIcon = ({ category }) => (
-    <img
-        src={CATEGORY_ICONS[category] || CATEGORY_ICONS.Status}
-        alt=""
-        onError={e => { e.target.style.visibility = 'hidden'; }}
-        style={{ height: '10px', width: 'auto', imageRendering: 'pixelated', borderRadius: '2px', verticalAlign: 'middle' }}
-    />
-);
 
 const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
     const { GAME_DATA } = useGameData();
@@ -312,7 +296,7 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
                                         : 'var(--stat-hp)',
                                     color: 'white'
                                 }}>{move.source === 'taught' ? 'Taught' : move.source === 'egg' ? 'Egg' : move.source === 'custom' ? 'Custom' : 'Nat'}</span>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '1px 5px', borderRadius: '8px', fontSize: '10px', fontWeight: 'bold', background: move.category === 'Physical' ? 'var(--move-cat-physical)' : move.category === 'Special' ? 'var(--move-cat-special)' : 'var(--move-cat-status)', color: 'white' }}><CategoryIcon category={move.category} /> {move.category || 'Status'}</span>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px', padding: '1px 5px', borderRadius: '8px', fontSize: '10px', fontWeight: 'bold', background: move.category === 'Physical' ? 'var(--move-cat-physical)' : move.category === 'Special' ? 'var(--move-cat-special)' : 'var(--move-cat-status)', color: 'white' }}><MoveCategoryIcon category={move.category} /> {move.category || 'Status'}</span>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
                                 {move.damage && (
@@ -597,7 +581,7 @@ const PokemonCardMovesTab = ({ pokemon, updatePokemon, isInParty }) => {
                                                 borderRadius: '8px',
                                                 fontSize: '12px',
                                                 fontWeight: 'bold'
-                                            }}><CategoryIcon category={data.category} /> {data.category || 'Status'}</span>
+                                            }}><MoveCategoryIcon category={data.category} /> {data.category || 'Status'}</span>
                                             <button
                                                 onClick={() => addMoveWithSource(name, data, 'natural')}
                                                 disabled={!canReplaceNatural && totalAtCap}
