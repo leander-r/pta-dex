@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Maskable variant: OS launchers crop this icon into a circle/squircle/rounded-square/
+       teardrop and only guarantee the inner 80%-diameter circle survives uncropped. The
+       default icon.svg draws the ring almost edge-to-edge (safe for the plain "any" icon,
+       which is never cropped), so it gets clipped here. Fix: solid background fill to the
+       full edges (so cropping to any mask shape still looks intentional) + the same artwork
+       scaled to 75% around the center, keeping it well inside the safe zone. -->
+  <rect width="100" height="100" fill="#ffffff"/>
+  <g transform="translate(50 50) scale(0.75) translate(-50 -50)">
+    <path d="M50 5 A45 45 0 0 1 95 50 L5 50 A45 45 0 0 1 50 5 Z" fill="#e53935"/>
+    <path d="M50 95 A45 45 0 0 1 5 50 L95 50 A45 45 0 0 1 50 95 Z" fill="#ffffff"/>
+    <line x1="5" y1="50" x2="95" y2="50" stroke="#212121" stroke-width="4"/>
+    <circle cx="50" cy="50" r="45" fill="none" stroke="#212121" stroke-width="4"/>
+    <circle cx="50" cy="50" r="13" fill="#ffffff" stroke="#212121" stroke-width="4"/>
+    <circle cx="50" cy="50" r="6" fill="#bdbdbd"/>
+  </g>
+</svg>
