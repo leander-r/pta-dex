@@ -304,7 +304,14 @@ const PokemonCard = ({ poke }) => {
                                         fontSize: '10px',
                                         opacity: 0.85
                                     }}>
-                                        {catIcon && <span style={{ fontSize: '10px' }}>{catIcon}</span>}
+                                        {catIcon && (
+                                            <img
+                                                src={catIcon}
+                                                alt=""
+                                                onError={e => { e.target.style.visibility = 'hidden'; }}
+                                                style={{ height: '10px', width: 'auto', imageRendering: 'pixelated', borderRadius: '2px' }}
+                                            />
+                                        )}
                                         <span style={{ fontWeight: 600 }}>{move.category || move.type}</span>
                                         {move.damage && (
                                             <span style={{

@@ -21,10 +21,12 @@ export const CARD_TOKENS = {
         SDEF: '#ab47bc',
         SPD: '#26c6da'
     },
+    // Pokémon Showdown's category icons (no baked-in text, unlike its type badges) —
+    // render identically across platforms, unlike OS-dependent emoji.
     categoryIcons: {
-        Physical: '💥',
-        Special: '✨',
-        Status: '🔄'
+        Physical: 'https://play.pokemonshowdown.com/sprites/categories/Physical.png',
+        Special: 'https://play.pokemonshowdown.com/sprites/categories/Special.png',
+        Status: 'https://play.pokemonshowdown.com/sprites/categories/Status.png'
     },
     frequencyMap: {
         'At-Will': 'AW',
