@@ -439,15 +439,8 @@ const SaveLoadModal = () => {
                             onClick={closeSaveLoadModal}
                             aria-label="Close modal"
                             title="Close"
+                            className="modal-close-btn"
                             style={CLOSE_BTN_STYLE}
-                            onMouseEnter={e => {
-                                e.currentTarget.style.background = 'rgba(255,255,255,0.35)';
-                                e.currentTarget.style.transform = 'rotate(90deg)';
-                            }}
-                            onMouseLeave={e => {
-                                e.currentTarget.style.background = 'rgba(255,255,255,0.2)';
-                                e.currentTarget.style.transform = 'rotate(0deg)';
-                            }}
                         >
                             ×
                         </button>

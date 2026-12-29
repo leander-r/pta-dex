@@ -439,6 +439,7 @@ const CustomSpeciesModal = () => {
                         onClick={handleClose}
                         aria-label="Close modal"
                         title="Close"
+                        className="modal-close-btn"
                         style={{
                             background: 'rgba(255,255,255,0.2)',
                             border: '2px solid rgba(255,255,255,0.3)',

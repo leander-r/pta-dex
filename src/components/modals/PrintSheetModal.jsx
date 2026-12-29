@@ -57,6 +57,7 @@ const PrintSheetModal = () => {
                     <button
                         aria-label="Close modal"
                         onClick={closePrintSheet}
+                        className="modal-close-btn"
                         style={{
                             background: 'rgba(255,255,255,0.2)', border: '2px solid rgba(255,255,255,0.3)',
                             fontSize: '18px', cursor: 'pointer', color: 'white', borderRadius: '50%',
