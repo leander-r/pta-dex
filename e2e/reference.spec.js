@@ -52,6 +52,28 @@ test('clicking a species row expands it in place', async ({ page }) => {
     await expect(page.getByLabel('Bulbasaur — click to expand')).toBeVisible();
 });
 
+test('opening a species entry from grid view stays in grid view', async ({ page }) => {
+    const gridToggle = page.getByTitle('Sprite grid view');
+    await gridToggle.click();
+    await page.getByLabel('Bulbasaur — click to view details').click();
+
+    const openEntry = page.getByLabel('Bulbasaur — click to collapse');
+    await expect(openEntry).toBeVisible();
+    await expect(gridToggle).toHaveAttribute('aria-pressed', 'true');
+
+    // The entry spans the whole grid without overflowing it (matters most on mobile)
+    const widths = await openEntry.evaluate(el => {
+        const grid = el.closest('.detail-tile-grid');
+        return { entry: el.parentElement.offsetWidth, grid: grid.clientWidth, scroll: grid.scrollWidth };
+    });
+    expect(Math.abs(widths.entry - widths.grid)).toBeLessThanOrEqual(1);
+    expect(widths.scroll).toBeLessThanOrEqual(widths.grid + 1);
+
+    await openEntry.click();
+    await expect(page.getByLabel('Bulbasaur — click to view details')).toBeVisible();
+    await expect(gridToggle).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('switching to Type Chart shows the effectiveness chart', async ({ page }) => {
     await page.getByRole('tab', { name: 'Type Chart' }).click();
     await expect(page.getByRole('heading', { name: 'Type Effectiveness Chart' })).toBeVisible();

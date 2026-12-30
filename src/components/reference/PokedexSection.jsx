@@ -778,7 +778,7 @@ const PokedexRow = memo(({ species, isExpanded, onRowClick, evolvedFromMap, allS
 
     if (isExpanded) {
         return (
-            <div className="detail-tile" style={{ gridColumn: '1 / -1', alignItems: 'stretch', textAlign: 'left', padding: 0, cursor: 'default', borderLeft: `4px solid ${getTypeColor(species.types?.[0])}` }}>
+            <div className="detail-tile" style={{ gridColumn: '1 / -1', minWidth: 0, alignItems: 'stretch', textAlign: 'left', padding: 0, cursor: 'default', borderLeft: `4px solid ${getTypeColor(species.types?.[0])}` }}>
                 <button
                     onClick={onRowClick}
                     aria-label={`${species.species} — click to collapse`}
@@ -889,6 +889,7 @@ const PokedexGridTile = memo(({ species, onClick }) => {
             onClick={onClick}
             className="detail-tile"
             aria-label={`${species.species} — click to view details`}
+            aria-expanded={false}
             style={{ padding: '12px 8px' }}
         >
             <div style={{ width: '64px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -1254,7 +1255,9 @@ const PokedexSection = () => {
             </div>
 
             {/* ── Species List ── */}
-            <div ref={listRef} className={viewMode === 'grid' ? 'detail-tile-grid' : 'pokedex-list'}>
+            <div ref={listRef} className={viewMode === 'grid' ? 'detail-tile-grid' : 'pokedex-list'}
+                // dense: later tiles backfill the gap left before a full-width open entry
+                style={viewMode === 'grid' ? { gridAutoFlow: 'dense' } : undefined}>
                 {filtered.length === 0 ? (
                     <div style={{ gridColumn: '1 / -1', padding: '40px', textAlign: 'center', color: 'var(--text-muted)', fontSize: '14px', border: '1px solid var(--border-light)', borderRadius: '10px' }}>
                         No species found.{' '}
@@ -1263,13 +1266,27 @@ const PokedexSection = () => {
                         </button>
                     </div>
                 ) : viewMode === 'grid' ? (
-                    filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((s) => (
-                        <PokedexGridTile
-                            key={s.id ?? s.species}
-                            species={s}
-                            onClick={() => { setViewMode('list'); handleRowClick(s.id ?? s.species); }}
-                        />
-                    ))
+                    filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((s) => {
+                        const rowId = s.id ?? s.species;
+                        // The open entry spans the full grid width in place, so
+                        // viewing details doesn't kick the user out of grid view.
+                        return expandedId === rowId ? (
+                            <PokedexRow
+                                key={rowId}
+                                species={s}
+                                isExpanded
+                                onRowClick={() => handleRowClick(rowId)}
+                                evolvedFromMap={evolvedFromMap}
+                                allSpecies={allSpecies}
+                            />
+                        ) : (
+                            <PokedexGridTile
+                                key={rowId}
+                                species={s}
+                                onClick={() => handleRowClick(rowId)}
+                            />
+                        );
+                    })
                 ) : (
                     filtered.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((s) => {
                         const rowId = s.id ?? s.species;
